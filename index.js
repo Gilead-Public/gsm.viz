@@ -32625,6 +32625,11 @@ var gsmViz = (() => {
       const seenGroups = order ? new Set((line.order || []).map((value) => getGroupKey(value))) : void 0;
       line.data.forEach((row, rowIndex) => {
         if (facetAware) {
+          if (complete && (row === null || typeof row !== "object" || !Object.prototype.hasOwnProperty.call(row, field))) {
+            throw new Error(
+              `spec.annotations.lines[${lineIndex}].data[${rowIndex}] omits ${field} in a facet-aware layer; set ${field} to null for the missing facet or move common rows to a separate layer`
+            );
+          }
           const partition = partitions.get(
             normalizeFacetValue(row?.[field])
           );
