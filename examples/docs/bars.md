@@ -113,6 +113,7 @@ The spec mirrors ggplot2's `aes()` + `geom_bar()` + `scale_*` + `labs()` + `them
         dynamicCategoryAxis: false,  // legend toggles remove categories that are only present in hidden fill groups
         dynamicValueAxis: false,     // percent modes: value axis fits visible stacks instead of fixed 0–100%
         pxPerCategory: 30,           // pixels allocated per category when dynamicSizing is true
+        minBarLength: 2,             // minimum rendered bar length in px so zero-value bars stay visible and hoverable; 0 disables
     },
     zoom: {
         enabled: false,       // true | false — enable/disable zoom & pan
@@ -156,6 +157,7 @@ The spec mirrors ggplot2's `aes()` + `geom_bar()` + `scale_*` + `labs()` + `them
 | `theme.dynamicCategoryAxis`                 | `false`                                                       |
 | `theme.dynamicValueAxis`                    | `false`                                                       |
 | `theme.pxPerCategory`                       | `30`                                                          |
+| `theme.minBarLength`                        | `2`                                                           |
 | `tooltip.format`                            | `undefined`                                                   |
 | `tooltip.formatter`                         | `undefined`                                                   |
 | `callbacks.onClick`                         | `null`                                                        |
@@ -282,6 +284,8 @@ Use `placement: 'end'` to annotate individual segments outside the bar — usefu
 | `'inside'`  | Total label placed inside the bar at the end (`anchor: end, align: start`) |
 
 Use `placement: 'inside'` when `total` labels would overlap the legend (e.g., `position: 'fill'` with `orientation: 'vertical'`). The raw stack total is always shown regardless of placement.
+
+With `placement: 'outside'`, the value axis is extended just far enough that the longest bar's total label fits inside the chart instead of being clipped at the edge. Percent axes keep their 0–100% ticks. The axis is not extended when `scales.y.max` is set or while the chart is zoomed or panned.
 
 `segment.value` accepts:
 
@@ -1026,7 +1030,7 @@ suitable for inclusion in documents and reports.
 ### Updating the chart
 
 ```js
-// Replace data
+// Replace data; fill groups hidden via the legend stay hidden
 chart.helpers.updateData(chart, newData, chart.data._spec_);
 
 // Apply a partial spec update (merges into existing spec)
