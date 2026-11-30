@@ -5,6 +5,7 @@ import validateSpec from './bars/validateSpec.js';
 import mergeSpec from './bars/mergeSpec.js';
 import structureData from './bars/structureData.js';
 import getScales from './bars/getScales.js';
+import { settleTotalLabelSpace } from './bars/reserveTotalLabelSpace.js';
 import getPlugins from './bars/getPlugins.js';
 import addCanvas from './util/addCanvas.js';
 import displayWhiteBackground from './util/displayWhiteBackground.js';
@@ -116,6 +117,9 @@ export default function bars(element = 'body', data = [], spec = {}) {
 
     // Attach chart to canvas element.
     canvas.chart = chart;
+
+    // Outside total labels can only be measured once layout exists.
+    settleTotalLabelSpace(chart);
 
     // Reset any previously applied dynamic sizing before re-evaluating.
     // This ensures switching orientation or disabling dynamicSizing restores

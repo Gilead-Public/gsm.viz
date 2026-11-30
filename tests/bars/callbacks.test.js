@@ -258,6 +258,21 @@ describe('bars zero-value bars (#564)', () => {
     });
 });
 
+// jsdom has no layout, so report a fixed container size to Chart.js.
+function sizedContainer() {
+    const container = document.createElement('div');
+    container.getBoundingClientRect = () => ({
+        width: 400,
+        height: 300,
+        top: 0,
+        left: 0,
+        right: 400,
+        bottom: 300,
+    });
+    document.body.appendChild(container);
+    return container;
+}
+
 describe('bars outside total labels (#565)', () => {
     afterEach(() => {
         document.body.innerHTML = '';
@@ -269,10 +284,8 @@ describe('bars outside total labels (#565)', () => {
     ])(
         'a %s chart extends its value axis past the tallest bar',
         (orientation, valueAxis) => {
-            const container = document.createElement('div');
-            document.body.appendChild(container);
             const chart = bars(
-                container,
+                sizedContainer(),
                 [
                     { category: 'A', value: 100 },
                     { category: 'B', value: 40 },
@@ -283,8 +296,6 @@ describe('bars outside total labels (#565)', () => {
                     annotations: { labels: { total: { display: true } } },
                 }
             );
-            // jsdom canvases have no layout size, so give the chart one.
-            chart.resize(400, 300);
             const scale = chart.scales[valueAxis];
             expect(scale.max).toBeGreaterThan(100);
             const end = scale.getPixelForValue(100);
@@ -292,4 +303,58 @@ describe('bars outside total labels (#565)', () => {
             expect(Math.abs(edge - end)).toBeGreaterThanOrEqual(12);
         }
     );
+});
+
+describe('bars outside total labels at creation (#565)', () => {
+    afterEach(() => {
+        document.body.innerHTML = '';
+    });
+
+    test('label callbacks that read the chart area do not break creation', () => {
+        const usesChartArea = (context) => context.chart.chartArea.width;
+        const chart = bars(
+            sizedContainer(),
+            [
+                { category: 'A', value: 100 },
+                { category: 'B', value: 40 },
+            ],
+            {
+                ...spec,
+                annotations: {
+                    labels: {
+                        total: {
+                            display: true,
+                            font: (context) => ({
+                                size: usesChartArea(context) > 0 ? 12 : 10,
+                            }),
+                            formatter: (value, context) =>
+                                usesChartArea(context) > 0 ? `${value}` : '',
+                        },
+                    },
+                },
+            }
+        );
+        expect(chart.scales.y.max).toBeGreaterThan(100);
+    });
+
+    test('labels hidden to avoid category overlap reserve no space', () => {
+        const manyBars = Array.from({ length: 20 }, (_, i) => ({
+            category: `C${i}`,
+            value: i === 0 ? 100 : 10,
+        }));
+        const total = {
+            display: true,
+            formatter: () => 'a total label far wider than its bar',
+        };
+        const render = (avoidCategoryOverlap) =>
+            bars(sizedContainer(), manyBars, {
+                ...spec,
+                annotations: {
+                    labels: { total: { ...total, avoidCategoryOverlap } },
+                },
+            });
+
+        expect(render(true).scales.y.max).toBe(100);
+        expect(render(false).scales.y.max).toBeGreaterThan(100);
+    });
 });

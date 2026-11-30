@@ -1,7 +1,7 @@
 import { toFont } from 'chart.js/helpers';
 import {
     TOTAL_LABEL_OFFSET,
-    isLastVisibleDatasetForCategory,
+    isLargeEnoughForTotal,
     resolveLabelText,
 } from './getPlugins/dataLabels.js';
 
@@ -29,20 +29,46 @@ function measureLabel(ctx, lines, font, horizontal) {
     return width;
 }
 
-// Where the bar carrying the category's total label ends on the value axis.
-function getBarEnd(chart, scale, context) {
+// Value-axis span of the bar carrying the category's total label. Stacked
+// bars start where the visible segments before them end.
+function getBarSpan(chart, scale, context) {
     const valueKey = scale.axis;
     const point = context.dataset.data[context.dataIndex];
-    if (!scale.options?.stacked) return Number(point?.[valueKey]) || 0;
+    const value = Number(point?.[valueKey]) || 0;
+    if (!scale.options?.stacked) return { start: 0, end: value };
 
     const categoryKey = valueKey === 'x' ? 'y' : 'x';
     const category = point?.[categoryKey];
-    return chart.data.datasets.reduce((end, dataset, i) => {
-        if (dataset._backup_ || !chart.isDatasetVisible(i)) return end;
-        const match = dataset.data.find((p) => p?.[categoryKey] === category);
-        const value = Number(match?.[valueKey]) || 0;
-        return value > 0 ? end + value : end;
-    }, 0);
+    const start = chart.data.datasets
+        .slice(0, context.datasetIndex)
+        .reduce((sum, dataset, i) => {
+            if (dataset._backup_ || !chart.isDatasetVisible(i)) return sum;
+            const match = dataset.data.find(
+                (p) => p?.[categoryKey] === category
+            );
+            const segment = Number(match?.[valueKey]) || 0;
+            return segment > 0 ? sum + segment : sum;
+        }, 0);
+    return { start, end: start + Math.max(value, 0) };
+}
+
+// Charts whose first layout ran before Chart.js had a chart area or bar
+// geometry, so their labels could not be measured yet.
+const pendingCharts = new WeakSet();
+
+export function needsTotalLabelSpace(chart) {
+    return pendingCharts.has(chart);
+}
+
+/**
+ * Re-run layout once for a chart whose total labels could not be measured on
+ * its first layout. Called by `bars()` right after creating the chart.
+ *
+ * @param {Object} chart - Chart.js instance
+ */
+export function settleTotalLabelSpace(chart) {
+    if (!pendingCharts.delete(chart)) return;
+    chart.update('none');
 }
 
 /**
@@ -51,6 +77,9 @@ function getBarEnd(chart, scale, context) {
  * formatted and measured exactly as the datalabels plugin will draw it, and
  * the maximum grows only as far as the widest (or tallest) label requires.
  * Ticks are left as built, so a percent axis still ends its ticks at 100%.
+ * Labels hidden to avoid category overlap reserve no space. The first layout
+ * has no chart area or bar geometry yet, so it is skipped and flagged for
+ * `settleTotalLabelSpace`.
  *
  * @param {Object} spec - merged bars spec
  * @returns {Function} Chart.js scale callback
@@ -61,6 +90,10 @@ export default function reserveTotalLabelSpace(spec) {
         const options = spec.annotations?.labels?.total;
         if (!chart || !options) return;
         if (chart.isZoomedOrPanned?.()) return;
+        if (!chart.chartArea) {
+            pendingCharts.add(chart);
+            return;
+        }
 
         const ctx = chart.ctx;
         if (!ctx || typeof ctx.measureText !== 'function') return;
@@ -93,9 +126,9 @@ export default function reserveTotalLabelSpace(spec) {
                     dataset,
                     datasetIndex,
                 };
-                if (!isLastVisibleDatasetForCategory(context)) return;
+                if (!isLargeEnoughForTotal(context, options, spec)) return;
 
-                const end = getBarEnd(chart, scale, context);
+                const { start, end } = getBarSpan(chart, scale, context);
                 if (!(end > min)) return;
 
                 const font = toFont(
@@ -112,16 +145,25 @@ export default function reserveTotalLabelSpace(spec) {
                     TOTAL_LABEL_OFFSET +
                     2 * LABEL_PADDING +
                     measureLabel(ctx, lines, font, horizontal);
-                if (needed >= length) return;
+                // Fit the label past the bar end, and past the start of a
+                // segment that minBarLength may stretch beyond its value.
+                const minBarLength = dataset.minBarLength ?? 0;
+                const anchors = [[end, needed]];
+                if (minBarLength > 0 && start > min) {
+                    anchors.push([start, needed + minBarLength]);
+                }
 
-                requiredMax = Math.max(
-                    requiredMax,
-                    fromAxis(
-                        axisMin +
-                            ((toAxis(end) - axisMin) * length) /
-                                (length - needed)
-                    )
-                );
+                anchors.forEach(([value, px]) => {
+                    if (px >= length) return;
+                    requiredMax = Math.max(
+                        requiredMax,
+                        fromAxis(
+                            axisMin +
+                                ((toAxis(value) - axisMin) * length) /
+                                    (length - px)
+                        )
+                    );
+                });
             });
         });
 

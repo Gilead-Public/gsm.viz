@@ -327,7 +327,7 @@ function isLargeEnoughForSegment(context, options, spec) {
     );
 }
 
-function isLargeEnoughForTotal(context, options, spec) {
+export function isLargeEnoughForTotal(context, options, spec) {
     return (
         isLastVisibleDatasetForCategory(context) &&
         fitsCategoryAxis(context, options, 'total', spec)

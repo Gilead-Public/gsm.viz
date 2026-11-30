@@ -25569,18 +25569,27 @@ var gsmViz = (() => {
     ctx.font = previousFont;
     return width;
   }
-  function getBarEnd(chart, scale, context) {
+  function getBarSpan(chart, scale, context) {
     const valueKey = scale.axis;
     const point = context.dataset.data[context.dataIndex];
-    if (!scale.options?.stacked) return Number(point?.[valueKey]) || 0;
+    const value = Number(point?.[valueKey]) || 0;
+    if (!scale.options?.stacked) return { start: 0, end: value };
     const categoryKey = valueKey === "x" ? "y" : "x";
     const category = point?.[categoryKey];
-    return chart.data.datasets.reduce((end, dataset, i) => {
-      if (dataset._backup_ || !chart.isDatasetVisible(i)) return end;
-      const match = dataset.data.find((p) => p?.[categoryKey] === category);
-      const value = Number(match?.[valueKey]) || 0;
-      return value > 0 ? end + value : end;
+    const start2 = chart.data.datasets.slice(0, context.datasetIndex).reduce((sum, dataset, i) => {
+      if (dataset._backup_ || !chart.isDatasetVisible(i)) return sum;
+      const match = dataset.data.find(
+        (p) => p?.[categoryKey] === category
+      );
+      const segment = Number(match?.[valueKey]) || 0;
+      return segment > 0 ? sum + segment : sum;
     }, 0);
+    return { start: start2, end: start2 + Math.max(value, 0) };
+  }
+  var pendingCharts = /* @__PURE__ */ new WeakSet();
+  function settleTotalLabelSpace(chart) {
+    if (!pendingCharts.delete(chart)) return;
+    chart.update("none");
   }
   function reserveTotalLabelSpace(spec) {
     return (scale) => {
@@ -25588,6 +25597,10 @@ var gsmViz = (() => {
       const options = spec.annotations?.labels?.total;
       if (!chart || !options) return;
       if (chart.isZoomedOrPanned?.()) return;
+      if (!chart.chartArea) {
+        pendingCharts.add(chart);
+        return;
+      }
       const ctx = chart.ctx;
       if (!ctx || typeof ctx.measureText !== "function") return;
       const horizontal = scale.isHorizontal();
@@ -25612,8 +25625,8 @@ var gsmViz = (() => {
             dataset,
             datasetIndex
           };
-          if (!isLastVisibleDatasetForCategory(context)) return;
-          const end = getBarEnd(chart, scale, context);
+          if (!isLargeEnoughForTotal(context, options, spec)) return;
+          const { start: start2, end } = getBarSpan(chart, scale, context);
           if (!(end > min3)) return;
           const font = toFont(
             (typeof options.font === "function" ? options.font(context) : options.font) ?? {}
@@ -25623,13 +25636,20 @@ var gsmViz = (() => {
           );
           if (lines.length === 0) return;
           const needed = TOTAL_LABEL_OFFSET + 2 * LABEL_PADDING + measureLabel(ctx, lines, font, horizontal);
-          if (needed >= length) return;
-          requiredMax = Math.max(
-            requiredMax,
-            fromAxis(
-              axisMin + (toAxis2(end) - axisMin) * length / (length - needed)
-            )
-          );
+          const minBarLength = dataset.minBarLength ?? 0;
+          const anchors = [[end, needed]];
+          if (minBarLength > 0 && start2 > min3) {
+            anchors.push([start2, needed + minBarLength]);
+          }
+          anchors.forEach(([value, px]) => {
+            if (px >= length) return;
+            requiredMax = Math.max(
+              requiredMax,
+              fromAxis(
+                axisMin + (toAxis2(value) - axisMin) * length / (length - px)
+              )
+            );
+          });
         });
       });
       if (requiredMax > max3) {
@@ -26863,6 +26883,7 @@ var gsmViz = (() => {
       ]
     });
     canvas.chart = chart;
+    settleTotalLabelSpace(chart);
     el.style.height = "";
     el.style.width = "";
     if (merged.theme.dynamicSizing) {

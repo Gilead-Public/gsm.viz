@@ -1,4 +1,6 @@
-import reserveTotalLabelSpace from '../../src/bars/reserveTotalLabelSpace.js';
+import reserveTotalLabelSpace, {
+    needsTotalLabelSpace,
+} from '../../src/bars/reserveTotalLabelSpace.js';
 
 // Datalabels places an outside total label 4px past the bar end and pads its
 // text box by 4px on each side.
@@ -23,10 +25,12 @@ describe('bars/reserveTotalLabelSpace (#565)', () => {
         hidden = [],
         zoomed = false,
         type = 'linear',
+        chartArea = { width: length, height: length },
         measure = (text) => ({ width: text.length * 10 }),
     }) {
         const axis = horizontal ? 'x' : 'y';
         const chart = {
+            chartArea,
             data: { datasets },
             options: { indexAxis: horizontal ? 'y' : 'x' },
             ctx: {
@@ -149,5 +153,35 @@ describe('bars/reserveTotalLabelSpace (#565)', () => {
             (Math.log10(scale.max) - Math.log10(100)) /
             (Math.log10(scale.max) - Math.log10(1));
         expect(fraction * 300).toBeCloseTo(needed);
+    });
+
+    test('defers measurement until the chart has been laid out', () => {
+        const font = jest.fn((context) => ({
+            size: context.chart.chartArea.width > 0 ? 12 : 10,
+        }));
+        const scale = makeScale({
+            chartArea: null,
+            datasets: [{ data: [{ y: 'A', x: 100 }] }],
+        });
+        expect(() =>
+            reserveTotalLabelSpace(totalSpec({ font }))(scale)
+        ).not.toThrow();
+        expect(font).not.toHaveBeenCalled();
+        expect(scale.max).toBe(100);
+        expect(needsTotalLabelSpace(scale.chart)).toBe(true);
+    });
+
+    test('keeps the label clear of a segment stretched by minBarLength', () => {
+        const scale = makeScale({
+            stacked: true,
+            datasets: [
+                { label: 'X', minBarLength: 10, data: [{ y: 'A', x: 99 }] },
+                { label: 'Y', minBarLength: 10, data: [{ y: 'A', x: 1 }] },
+            ],
+        });
+        reserveTotalLabelSpace(totalSpec())(scale);
+        // The last segment starts at 99 and renders at least 10px long.
+        const segmentStart = (99 / scale.max) * 300;
+        expect(segmentStart + 10 + 30 + LABEL_GAP).toBeCloseTo(300);
     });
 });
