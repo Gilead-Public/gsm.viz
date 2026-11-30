@@ -32600,15 +32600,14 @@ var gsmViz = (() => {
     });
   }
   function addGroup(order, seen, value) {
-    const normalized = isMissingGroup(value) ? null : value;
-    const key = getGroupKey(normalized);
+    const key = getGroupKey(value);
     if (!seen.has(key)) {
       seen.add(key);
-      order.push(normalized);
+      order.push(isMissingGroup(value) ? null : value);
     }
   }
   function getGroupKey(value) {
-    return value === null ? "missing" : JSON.stringify([typeof value, value]);
+    return isMissingGroup(value) ? "missing" : JSON.stringify([typeof value, value]);
   }
   function prepareFacetLines(spec, facetValues, complete = false) {
     const { lines } = spec.annotations;
@@ -33501,6 +33500,16 @@ var gsmViz = (() => {
           const shared = current[index3];
           if (!isPlainObject3(line) || line.order !== void 0 || line.mapping?.group === void 0 || line.mapping.group !== shared?.mapping?.group || !Array.isArray(shared.order)) {
             return line;
+          }
+          const sharedKeys = new Set(shared.order.map(getGroupKey));
+          const groups2 = Array.isArray(line.data) ? line.data.map((row) => row?.[line.mapping.group]) : [];
+          const outside = groups2.findIndex(
+            (value) => !sharedKeys.has(getGroupKey(value))
+          );
+          if (outside !== -1) {
+            throw new Error(
+              `facetPoints child updates cannot add auxiliary line group ${JSON.stringify(groups2[outside]) ?? "undefined"} outside the shared order (annotations.lines[${index3}]); set annotations.lines[${index3}].order or reinvoke facetPoints`
+            );
           }
           return { ...line, order: [...shared.order] };
         })
