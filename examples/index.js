@@ -24577,6 +24577,12 @@ var gsmViz = (() => {
     if (spec.nCategories !== void 0 && (typeof spec.nCategories !== "number" || !Number.isInteger(spec.nCategories) || spec.nCategories < 1)) {
       throw new Error("spec.nCategories must be a positive integer");
     }
+    const minBarLength = spec.theme?.minBarLength;
+    if (minBarLength !== void 0 && (typeof minBarLength !== "number" || !Number.isFinite(minBarLength) || minBarLength < 0)) {
+      throw new Error(
+        "spec.theme.minBarLength must be a non-negative number"
+      );
+    }
     const xSort = spec.scales?.x?.sort;
     if (xSort !== void 0 && xSort !== "total" && xSort !== "alphanumeric") {
       throw new Error("spec.scales.x.sort must be 'total' or 'alphanumeric'");
@@ -24844,7 +24850,10 @@ var gsmViz = (() => {
       dynamicSizing: false,
       dynamicCategoryAxis: false,
       dynamicValueAxis: false,
-      pxPerCategory: 30
+      pxPerCategory: 30,
+      // Pixel floor for bar length so zero-value bars stay visible and
+      // interactive; matches the legacy barChart module.
+      minBarLength: 2
     },
     zoom: {
       enabled: false,
@@ -25213,6 +25222,12 @@ var gsmViz = (() => {
         datasets[0].borderRadius = 2;
       }
     }
+    const minBarLength = spec.theme?.minBarLength;
+    if (minBarLength !== void 0) {
+      datasets.forEach((ds) => {
+        ds.minBarLength = minBarLength;
+      });
+    }
     if (orientation === "horizontal") {
       swapPointAxes(datasets);
     }
@@ -25223,6 +25238,397 @@ var gsmViz = (() => {
       applyLayerWidths(datasets);
     }
     return { datasets, labels, nExcluded, nRowsExcluded };
+  }
+
+  // src/bars/structureData/getContrastColor.js
+  var HEX6_RE2 = /^#[0-9a-fA-F]{6}$/;
+  var LIGHT_TEXT = "#ffffff";
+  var DARK_TEXT = "#333333";
+  var L_DARK_TEXT = 0.0332;
+  function toLinear(c) {
+    return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  }
+  function relativeLuminance(r, g, b) {
+    return 0.2126 * toLinear(r / 255) + 0.7152 * toLinear(g / 255) + 0.0722 * toLinear(b / 255);
+  }
+  function getContrastColor(hex3) {
+    if (!hex3 || !HEX6_RE2.test(hex3)) return DARK_TEXT;
+    const r = parseInt(hex3.slice(1, 3), 16);
+    const g = parseInt(hex3.slice(3, 5), 16);
+    const b = parseInt(hex3.slice(5, 7), 16);
+    const L = relativeLuminance(r, g, b);
+    const contrastWithLight = (1 + 0.05) / (L + 0.05);
+    const contrastWithDark = (L + 0.05) / (L_DARK_TEXT + 0.05);
+    return contrastWithLight >= contrastWithDark ? LIGHT_TEXT : DARK_TEXT;
+  }
+
+  // src/bars/getPlugins/dataLabels.js
+  function getValueKey(context) {
+    return context.chart.options?.indexAxis === "y" ? "x" : "y";
+  }
+  function getCategoryKey(context) {
+    return context.chart.options?.indexAxis === "y" ? "y" : "x";
+  }
+  function toNumber(value) {
+    const numeric = Number(value);
+    return Number.isFinite(numeric) ? numeric : 0;
+  }
+  function getPoint2(context) {
+    return context.dataset.data[context.dataIndex];
+  }
+  function getRenderedValue(point, context) {
+    return toNumber(point?.[getValueKey(context)]);
+  }
+  function getRawValue(point, context) {
+    return point?._rawY !== void 0 ? toNumber(point._rawY) : getRenderedValue(point, context);
+  }
+  function getCategory(point, context) {
+    return point?.[getCategoryKey(context)];
+  }
+  function isDatasetVisible(chart, datasetIndex) {
+    return typeof chart.isDatasetVisible === "function" ? chart.isDatasetVisible(datasetIndex) : true;
+  }
+  function findPointForCategory(dataset, category, context) {
+    return dataset.data.find(
+      (point) => getCategory(point, context) === category
+    );
+  }
+  function getDataForTotal(dataset) {
+    return dataset._backup_ ?? dataset.data ?? [];
+  }
+  function getRawTotal(context) {
+    const point = getPoint2(context);
+    const category = getCategory(point, context);
+    return context.chart.data.datasets.reduce((total, dataset) => {
+      const match = getDataForTotal(dataset).find(
+        (p) => getCategory(p, context) === category
+      );
+      return total + getRawValue(match, context);
+    }, 0);
+  }
+  function getVisibleRawTotal(context) {
+    const point = getPoint2(context);
+    const category = getCategory(point, context);
+    return context.chart.data.datasets.reduce((total, dataset, i) => {
+      if (dataset._backup_) return total;
+      if (!isDatasetVisible(context.chart, i)) return total;
+      const match = dataset.data.find(
+        (p) => getCategory(p, context) === category
+      );
+      return total + getRawValue(match, context);
+    }, 0);
+  }
+  function getSpec(context, spec) {
+    return context.chart.data?._spec_ || spec;
+  }
+  function isPercentStat(context, spec) {
+    const s = getSpec(context, spec);
+    return s?.stat === "percent" || s?.position === "fill";
+  }
+  function getPercentValue(point, context, spec) {
+    const rendered = getRenderedValue(point, context);
+    if (isPercentStat(context, spec)) return rendered;
+    const total = getRawTotal(context);
+    return total === 0 ? 0 : getRawValue(point, context) / total * 100;
+  }
+  function resolveLabelValue(point, context, options, mode, spec) {
+    const configuredValue = options.value ?? "auto";
+    const valueType = configuredValue === "auto" ? isPercentStat(context, spec) ? "percent" : "raw" : configuredValue;
+    if (mode === "total") {
+      return { value: getVisibleRawTotal(context), valueType: "raw" };
+    }
+    if (valueType === "percent") {
+      return {
+        value: getPercentValue(point, context, spec),
+        valueType
+      };
+    }
+    if (valueType === "value") {
+      return {
+        value: getRenderedValue(point, context),
+        valueType
+      };
+    }
+    return {
+      value: getRawValue(point, context),
+      valueType: "raw"
+    };
+  }
+  function defaultFormat(value, valueType) {
+    const formatter2 = valueType === "percent" ? format(".1f") : format("~g");
+    const suffix = valueType === "percent" ? "%" : "";
+    return `${formatter2(value)}${suffix}`;
+  }
+  function interpolateTemplate(template, details) {
+    const knownTokens = {
+      fill: String(details.fill ?? ""),
+      value: format("~g")(details.value),
+      percent: `${format(".1f")(details.percent)}%`,
+      category: String(details.category ?? "")
+    };
+    return template.replace(
+      /\{(\w+)\}/g,
+      (match, key) => key in knownTokens ? knownTokens[key] : match
+    );
+  }
+  function buildDetails(point, context, mode, value, valueType) {
+    const rawValue = getRawValue(point, context);
+    const rawTotal = getRawTotal(context);
+    const labelValue = mode === "total" ? value : rawValue;
+    const percent = rawTotal === 0 ? 0 : labelValue / rawTotal * 100;
+    return {
+      mode,
+      valueType,
+      point,
+      total: rawTotal,
+      fill: point?._fill,
+      value: labelValue,
+      percent,
+      category: getCategory(point, context),
+      datum: point?._datum
+    };
+  }
+  function formatLabel(point, context, options, mode, spec) {
+    const { value, valueType } = resolveLabelValue(
+      point,
+      context,
+      options,
+      mode,
+      spec
+    );
+    if (options.formatter !== void 0) {
+      const details = buildDetails(point, context, mode, value, valueType);
+      if (typeof options.formatter === "string") {
+        return interpolateTemplate(options.formatter, details);
+      }
+      return options.formatter(value, context, details);
+    }
+    if (options.format) {
+      const usesPercentFormat = options.format.includes("%");
+      const formatValue = valueType === "percent" && usesPercentFormat ? value / 100 : value;
+      const suffix = valueType === "percent" && !usesPercentFormat ? "%" : "";
+      return `${format(options.format)(formatValue)}${suffix}`;
+    }
+    return defaultFormat(value, valueType);
+  }
+  function hasVisibleValueForCategory(context, datasetIndex, category) {
+    if (!isDatasetVisible(context.chart, datasetIndex)) return false;
+    const dataset = context.chart.data.datasets[datasetIndex];
+    const point = findPointForCategory(dataset, category, context);
+    return Math.abs(getRawValue(point, context)) > 0;
+  }
+  function isLastVisibleDatasetForCategory(context) {
+    const point = getPoint2(context);
+    const category = getCategory(point, context);
+    for (let i = context.chart.data.datasets.length - 1; i >= context.datasetIndex; i--) {
+      if (hasVisibleValueForCategory(context, i, category)) {
+        return i === context.datasetIndex;
+      }
+    }
+    return false;
+  }
+  function getElement(context) {
+    return context.chart.getDatasetMeta?.(context.datasetIndex)?.data?.[context.dataIndex];
+  }
+  function isLargeEnoughForValueAxis(context, options) {
+    const minSize = options.minSize ?? 0;
+    if (!minSize) return true;
+    const element = getElement(context);
+    if (!element) return true;
+    const size = context.chart.options?.indexAxis === "y" ? element.width : element.height;
+    return size === void 0 || size >= minSize;
+  }
+  function getCategoryThickness(context, element) {
+    return context.chart.options?.indexAxis === "y" ? element.height : element.width;
+  }
+  function resolveFontString(font) {
+    if (!font) return void 0;
+    if (typeof font === "string") return font;
+    if (typeof font === "function") return void 0;
+    const size = font.size ?? 12;
+    const family = font.family ?? "'Helvetica Neue', Helvetica, Arial, sans-serif";
+    const style = font.style ? `${font.style} ` : "";
+    const weight = font.weight ? `${font.weight} ` : "";
+    return `${style}${weight}${size}px ${family}`;
+  }
+  function resolveLabelText(context, options, mode, spec) {
+    const cacheKey = `_${mode}LabelText`;
+    if (Object.prototype.hasOwnProperty.call(context, cacheKey)) {
+      return context[cacheKey];
+    }
+    const point = getPoint2(context);
+    const text = formatLabel(point, context, options, mode, spec);
+    context[cacheKey] = text;
+    return text;
+  }
+  function fitsCategoryAxis(context, options, mode, spec) {
+    if (options.avoidCategoryOverlap === false) return true;
+    const ctx = context.chart.ctx;
+    if (!ctx || typeof ctx.measureText !== "function") return true;
+    const element = getElement(context);
+    if (!element) return true;
+    const thickness = getCategoryThickness(context, element);
+    if (thickness === void 0) return true;
+    const text = resolveLabelText(context, options, mode, spec);
+    if (text === void 0 || text === null) return true;
+    const font = resolveFontString(options.font);
+    const previousFont = font !== void 0 ? ctx.font : void 0;
+    if (font !== void 0) {
+      ctx.font = font;
+    }
+    const { width: textWidth } = ctx.measureText(String(text));
+    if (font !== void 0) {
+      ctx.font = previousFont;
+    }
+    return textWidth <= thickness;
+  }
+  function isLargeEnoughForSegment(context, options, spec) {
+    return isLargeEnoughForValueAxis(context, options) && fitsCategoryAxis(context, options, "segment", spec);
+  }
+  function isLargeEnoughForTotal(context, options, spec) {
+    return isLastVisibleDatasetForCategory(context) && fitsCategoryAxis(context, options, "total", spec);
+  }
+  function withStyle(config, options) {
+    return {
+      ...config,
+      ...options.color !== void 0 ? { color: options.color } : {},
+      ...options.font !== void 0 ? { font: options.font } : {}
+    };
+  }
+  function buildSegmentLabel(options, spec) {
+    const placement = options.placement ?? "center";
+    const isEnd = placement === "end";
+    const config = {
+      display: (context) => isLargeEnoughForSegment(context, options, spec),
+      formatter: (value, context) => resolveLabelText(context, options, "segment", spec),
+      anchor: () => "end",
+      align: isEnd ? (context) => context.chart.options?.indexAxis === "y" ? "right" : "end" : () => "center"
+    };
+    if (!isEnd) {
+      config.anchor = () => "center";
+    }
+    if (options.color !== void 0) {
+      config.color = options.color;
+    } else if (isEnd) {
+      config.color = "#333333";
+    } else {
+      config.color = (context) => getContrastColor(context.dataset.backgroundColor);
+    }
+    if (options.font !== void 0) {
+      config.font = options.font;
+    }
+    return config;
+  }
+  var TOTAL_LABEL_OFFSET = 4;
+  function buildTotalLabel(options, spec) {
+    const placement = options.placement ?? "outside";
+    const align = placement === "inside" ? () => "start" : () => "end";
+    return withStyle(
+      {
+        display: (context) => isLargeEnoughForTotal(context, options, spec),
+        formatter: (value, context) => resolveLabelText(context, options, "total", spec),
+        anchor: () => "end",
+        align,
+        offset: TOTAL_LABEL_OFFSET
+      },
+      options
+    );
+  }
+  function dataLabels2(spec) {
+    const labels = spec.annotations?.labels;
+    if (!labels?.segment?.display && !labels?.total?.display) {
+      return {
+        display: false
+      };
+    }
+    const config = { labels: {} };
+    if (labels.segment?.display) {
+      config.labels.segment = buildSegmentLabel(labels.segment, spec);
+    }
+    if (labels.total?.display) {
+      config.labels.total = buildTotalLabel(labels.total, spec);
+    }
+    return config;
+  }
+
+  // src/bars/reserveTotalLabelSpace.js
+  var LABEL_PADDING = 4;
+  function toTextLines(text) {
+    return [].concat(text).flatMap(
+      (line) => line === void 0 || line === null ? [] : String(line).split("\n")
+    );
+  }
+  function measureLabel(ctx, lines, font, horizontal) {
+    if (!horizontal) return lines.length * font.lineHeight;
+    const previousFont = ctx.font;
+    ctx.font = font.string;
+    const width = Math.max(
+      0,
+      ...lines.map((line) => ctx.measureText(line).width)
+    );
+    ctx.font = previousFont;
+    return width;
+  }
+  function getBarEnd(chart, scale, context) {
+    const valueKey = scale.axis;
+    const point = context.dataset.data[context.dataIndex];
+    if (!scale.options?.stacked) return Number(point?.[valueKey]) || 0;
+    const categoryKey = valueKey === "x" ? "y" : "x";
+    const category = point?.[categoryKey];
+    return chart.data.datasets.reduce((end, dataset, i) => {
+      if (dataset._backup_ || !chart.isDatasetVisible(i)) return end;
+      const match = dataset.data.find((p) => p?.[categoryKey] === category);
+      const value = Number(match?.[valueKey]) || 0;
+      return value > 0 ? end + value : end;
+    }, 0);
+  }
+  function reserveTotalLabelSpace(spec) {
+    return (scale) => {
+      const chart = scale.chart;
+      const options = spec.annotations?.labels?.total;
+      if (!chart || !options) return;
+      if (chart.isZoomedOrPanned?.()) return;
+      const ctx = chart.ctx;
+      if (!ctx || typeof ctx.measureText !== "function") return;
+      const horizontal = scale.isHorizontal();
+      const length = horizontal ? scale.width : scale.height;
+      const { min: min3, max: max3 } = scale;
+      if (!(length > 0) || !(max3 > min3)) return;
+      let requiredMax = max3;
+      chart.data.datasets.forEach((dataset, datasetIndex) => {
+        if (dataset._backup_ || !chart.isDatasetVisible(datasetIndex)) {
+          return;
+        }
+        dataset.data.forEach((_, dataIndex) => {
+          const context = {
+            active: false,
+            chart,
+            dataIndex,
+            dataset,
+            datasetIndex
+          };
+          if (!isLastVisibleDatasetForCategory(context)) return;
+          const end = getBarEnd(chart, scale, context);
+          if (!(end > min3)) return;
+          const font = toFont(
+            (typeof options.font === "function" ? options.font(context) : options.font) ?? {}
+          );
+          const lines = toTextLines(
+            resolveLabelText(context, options, "total", spec)
+          );
+          if (lines.length === 0) return;
+          const needed = TOTAL_LABEL_OFFSET + 2 * LABEL_PADDING + measureLabel(ctx, lines, font, horizontal);
+          if (needed >= length) return;
+          requiredMax = Math.max(
+            requiredMax,
+            min3 + (end - min3) * length / (length - needed)
+          );
+        });
+      });
+      if (requiredMax > max3) {
+        scale.max = requiredMax;
+      }
+    };
   }
 
   // src/bars/truncateLabel.js
@@ -25274,6 +25680,8 @@ var gsmViz = (() => {
       ...Object.keys(categoryTicks).length > 0 ? { ticks: categoryTicks } : {},
       ...stacked ? { stacked: true } : {}
     };
+    const totalLabels = spec.annotations?.labels?.total;
+    const reserveLabelSpace = !!totalLabels?.display && (totalLabels.placement ?? "outside") === "outside" && specScales.y.max === void 0;
     const valueScale = {
       type: specScales.y.type,
       title: {
@@ -25286,7 +25694,8 @@ var gsmViz = (() => {
       ...percent ? {
         ...percentMax,
         ticks: percentageTicks
-      } : {}
+      } : {},
+      ...reserveLabelSpace ? { afterBuildTicks: reserveTotalLabelSpace(spec) } : {}
     };
     return {
       x: horizontal ? valueScale : categoryScale,
@@ -25304,34 +25713,34 @@ var gsmViz = (() => {
   }
 
   // src/bars/getPlugins/formatTooltipLabel.js
-  function getValueKey(context) {
+  function getValueKey2(context) {
     return context.chart?.options?.indexAxis === "y" ? "x" : "y";
   }
-  function getCategoryKey(context) {
+  function getCategoryKey2(context) {
     return context.chart?.options?.indexAxis === "y" ? "y" : "x";
   }
-  function getPoint2(context) {
+  function getPoint3(context) {
     return context.dataset.data[context.dataIndex];
   }
-  function getRawValue(point, context) {
+  function getRawValue2(point, context) {
     if (point?._rawY !== void 0) return Number(point._rawY) || 0;
-    const val = point?.[getValueKey(context)];
+    const val = point?.[getValueKey2(context)];
     return Number(val) || 0;
   }
-  function getCategory(point, context) {
-    return point?.[getCategoryKey(context)];
+  function getCategory2(point, context) {
+    return point?.[getCategoryKey2(context)];
   }
-  function getDataForTotal(dataset) {
+  function getDataForTotal2(dataset) {
     return dataset._backup_ ?? dataset.data ?? [];
   }
-  function getRawTotal(context) {
-    const point = getPoint2(context);
-    const category = getCategory(point, context);
+  function getRawTotal2(context) {
+    const point = getPoint3(context);
+    const category = getCategory2(point, context);
     return context.chart.data.datasets.reduce((total, dataset) => {
-      const match = getDataForTotal(dataset).find(
-        (p) => getCategory(p, context) === category
+      const match = getDataForTotal2(dataset).find(
+        (p) => getCategory2(p, context) === category
       );
-      return total + getRawValue(match, context);
+      return total + getRawValue2(match, context);
     }, 0);
   }
   function buildPrefix(context) {
@@ -25339,9 +25748,9 @@ var gsmViz = (() => {
   }
   function buildFormatCallback(format2) {
     return function formatLabelCallback(context) {
-      const point = getPoint2(context);
-      const count = getRawValue(point, context);
-      const total = getRawTotal(context);
+      const point = getPoint3(context);
+      const count = getRawValue2(point, context);
+      const total = getRawTotal2(context);
       const percent = total === 0 ? 0 : count / total * 100;
       const prefix = buildPrefix(context);
       switch (format2) {
@@ -25359,9 +25768,9 @@ var gsmViz = (() => {
   }
   function buildFormatterCallback(formatter2) {
     return function formatterLabelCallback(context) {
-      const point = getPoint2(context);
-      const count = getRawValue(point, context);
-      const total = getRawTotal(context);
+      const point = getPoint3(context);
+      const count = getRawValue2(point, context);
+      const total = getRawTotal2(context);
       const percent = total === 0 ? 0 : count / total * 100;
       const fill2 = point?._fill;
       const datum2 = point?._datum;
@@ -25431,316 +25840,6 @@ var gsmViz = (() => {
         mode: zoom2.mode
       }
     };
-  }
-
-  // src/bars/structureData/getContrastColor.js
-  var HEX6_RE2 = /^#[0-9a-fA-F]{6}$/;
-  var LIGHT_TEXT = "#ffffff";
-  var DARK_TEXT = "#333333";
-  var L_DARK_TEXT = 0.0332;
-  function toLinear(c) {
-    return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
-  }
-  function relativeLuminance(r, g, b) {
-    return 0.2126 * toLinear(r / 255) + 0.7152 * toLinear(g / 255) + 0.0722 * toLinear(b / 255);
-  }
-  function getContrastColor(hex3) {
-    if (!hex3 || !HEX6_RE2.test(hex3)) return DARK_TEXT;
-    const r = parseInt(hex3.slice(1, 3), 16);
-    const g = parseInt(hex3.slice(3, 5), 16);
-    const b = parseInt(hex3.slice(5, 7), 16);
-    const L = relativeLuminance(r, g, b);
-    const contrastWithLight = (1 + 0.05) / (L + 0.05);
-    const contrastWithDark = (L + 0.05) / (L_DARK_TEXT + 0.05);
-    return contrastWithLight >= contrastWithDark ? LIGHT_TEXT : DARK_TEXT;
-  }
-
-  // src/bars/getPlugins/dataLabels.js
-  function getValueKey2(context) {
-    return context.chart.options?.indexAxis === "y" ? "x" : "y";
-  }
-  function getCategoryKey2(context) {
-    return context.chart.options?.indexAxis === "y" ? "y" : "x";
-  }
-  function toNumber(value) {
-    const numeric = Number(value);
-    return Number.isFinite(numeric) ? numeric : 0;
-  }
-  function getPoint3(context) {
-    return context.dataset.data[context.dataIndex];
-  }
-  function getRenderedValue(point, context) {
-    return toNumber(point?.[getValueKey2(context)]);
-  }
-  function getRawValue2(point, context) {
-    return point?._rawY !== void 0 ? toNumber(point._rawY) : getRenderedValue(point, context);
-  }
-  function getCategory2(point, context) {
-    return point?.[getCategoryKey2(context)];
-  }
-  function isDatasetVisible(chart, datasetIndex) {
-    return typeof chart.isDatasetVisible === "function" ? chart.isDatasetVisible(datasetIndex) : true;
-  }
-  function findPointForCategory(dataset, category, context) {
-    return dataset.data.find(
-      (point) => getCategory2(point, context) === category
-    );
-  }
-  function getDataForTotal2(dataset) {
-    return dataset._backup_ ?? dataset.data ?? [];
-  }
-  function getRawTotal2(context) {
-    const point = getPoint3(context);
-    const category = getCategory2(point, context);
-    return context.chart.data.datasets.reduce((total, dataset) => {
-      const match = getDataForTotal2(dataset).find(
-        (p) => getCategory2(p, context) === category
-      );
-      return total + getRawValue2(match, context);
-    }, 0);
-  }
-  function getVisibleRawTotal(context) {
-    const point = getPoint3(context);
-    const category = getCategory2(point, context);
-    return context.chart.data.datasets.reduce((total, dataset, i) => {
-      if (dataset._backup_) return total;
-      if (!isDatasetVisible(context.chart, i)) return total;
-      const match = dataset.data.find(
-        (p) => getCategory2(p, context) === category
-      );
-      return total + getRawValue2(match, context);
-    }, 0);
-  }
-  function getSpec(context, spec) {
-    return context.chart.data?._spec_ || spec;
-  }
-  function isPercentStat(context, spec) {
-    const s = getSpec(context, spec);
-    return s?.stat === "percent" || s?.position === "fill";
-  }
-  function getPercentValue(point, context, spec) {
-    const rendered = getRenderedValue(point, context);
-    if (isPercentStat(context, spec)) return rendered;
-    const total = getRawTotal2(context);
-    return total === 0 ? 0 : getRawValue2(point, context) / total * 100;
-  }
-  function resolveLabelValue(point, context, options, mode, spec) {
-    const configuredValue = options.value ?? "auto";
-    const valueType = configuredValue === "auto" ? isPercentStat(context, spec) ? "percent" : "raw" : configuredValue;
-    if (mode === "total") {
-      return { value: getVisibleRawTotal(context), valueType: "raw" };
-    }
-    if (valueType === "percent") {
-      return {
-        value: getPercentValue(point, context, spec),
-        valueType
-      };
-    }
-    if (valueType === "value") {
-      return {
-        value: getRenderedValue(point, context),
-        valueType
-      };
-    }
-    return {
-      value: getRawValue2(point, context),
-      valueType: "raw"
-    };
-  }
-  function defaultFormat(value, valueType) {
-    const formatter2 = valueType === "percent" ? format(".1f") : format("~g");
-    const suffix = valueType === "percent" ? "%" : "";
-    return `${formatter2(value)}${suffix}`;
-  }
-  function interpolateTemplate(template, details) {
-    const knownTokens = {
-      fill: String(details.fill ?? ""),
-      value: format("~g")(details.value),
-      percent: `${format(".1f")(details.percent)}%`,
-      category: String(details.category ?? "")
-    };
-    return template.replace(
-      /\{(\w+)\}/g,
-      (match, key) => key in knownTokens ? knownTokens[key] : match
-    );
-  }
-  function buildDetails(point, context, mode, value, valueType) {
-    const rawValue = getRawValue2(point, context);
-    const rawTotal = getRawTotal2(context);
-    const labelValue = mode === "total" ? value : rawValue;
-    const percent = rawTotal === 0 ? 0 : labelValue / rawTotal * 100;
-    return {
-      mode,
-      valueType,
-      point,
-      total: rawTotal,
-      fill: point?._fill,
-      value: labelValue,
-      percent,
-      category: getCategory2(point, context),
-      datum: point?._datum
-    };
-  }
-  function formatLabel(point, context, options, mode, spec) {
-    const { value, valueType } = resolveLabelValue(
-      point,
-      context,
-      options,
-      mode,
-      spec
-    );
-    if (options.formatter !== void 0) {
-      const details = buildDetails(point, context, mode, value, valueType);
-      if (typeof options.formatter === "string") {
-        return interpolateTemplate(options.formatter, details);
-      }
-      return options.formatter(value, context, details);
-    }
-    if (options.format) {
-      const usesPercentFormat = options.format.includes("%");
-      const formatValue = valueType === "percent" && usesPercentFormat ? value / 100 : value;
-      const suffix = valueType === "percent" && !usesPercentFormat ? "%" : "";
-      return `${format(options.format)(formatValue)}${suffix}`;
-    }
-    return defaultFormat(value, valueType);
-  }
-  function hasVisibleValueForCategory(context, datasetIndex, category) {
-    if (!isDatasetVisible(context.chart, datasetIndex)) return false;
-    const dataset = context.chart.data.datasets[datasetIndex];
-    const point = findPointForCategory(dataset, category, context);
-    return Math.abs(getRawValue2(point, context)) > 0;
-  }
-  function isLastVisibleDatasetForCategory(context) {
-    const point = getPoint3(context);
-    const category = getCategory2(point, context);
-    for (let i = context.chart.data.datasets.length - 1; i >= context.datasetIndex; i--) {
-      if (hasVisibleValueForCategory(context, i, category)) {
-        return i === context.datasetIndex;
-      }
-    }
-    return false;
-  }
-  function getElement(context) {
-    return context.chart.getDatasetMeta?.(context.datasetIndex)?.data?.[context.dataIndex];
-  }
-  function isLargeEnoughForValueAxis(context, options) {
-    const minSize = options.minSize ?? 0;
-    if (!minSize) return true;
-    const element = getElement(context);
-    if (!element) return true;
-    const size = context.chart.options?.indexAxis === "y" ? element.width : element.height;
-    return size === void 0 || size >= minSize;
-  }
-  function getCategoryThickness(context, element) {
-    return context.chart.options?.indexAxis === "y" ? element.height : element.width;
-  }
-  function resolveFontString(font) {
-    if (!font) return void 0;
-    if (typeof font === "string") return font;
-    if (typeof font === "function") return void 0;
-    const size = font.size ?? 12;
-    const family = font.family ?? "'Helvetica Neue', Helvetica, Arial, sans-serif";
-    const style = font.style ? `${font.style} ` : "";
-    const weight = font.weight ? `${font.weight} ` : "";
-    return `${style}${weight}${size}px ${family}`;
-  }
-  function resolveLabelText(context, options, mode, spec) {
-    const cacheKey = `_${mode}LabelText`;
-    if (Object.prototype.hasOwnProperty.call(context, cacheKey)) {
-      return context[cacheKey];
-    }
-    const point = getPoint3(context);
-    const text = formatLabel(point, context, options, mode, spec);
-    context[cacheKey] = text;
-    return text;
-  }
-  function fitsCategoryAxis(context, options, mode, spec) {
-    if (options.avoidCategoryOverlap === false) return true;
-    const ctx = context.chart.ctx;
-    if (!ctx || typeof ctx.measureText !== "function") return true;
-    const element = getElement(context);
-    if (!element) return true;
-    const thickness = getCategoryThickness(context, element);
-    if (thickness === void 0) return true;
-    const text = resolveLabelText(context, options, mode, spec);
-    if (text === void 0 || text === null) return true;
-    const font = resolveFontString(options.font);
-    const previousFont = font !== void 0 ? ctx.font : void 0;
-    if (font !== void 0) {
-      ctx.font = font;
-    }
-    const { width: textWidth } = ctx.measureText(String(text));
-    if (font !== void 0) {
-      ctx.font = previousFont;
-    }
-    return textWidth <= thickness;
-  }
-  function isLargeEnoughForSegment(context, options, spec) {
-    return isLargeEnoughForValueAxis(context, options) && fitsCategoryAxis(context, options, "segment", spec);
-  }
-  function isLargeEnoughForTotal(context, options, spec) {
-    return isLastVisibleDatasetForCategory(context) && fitsCategoryAxis(context, options, "total", spec);
-  }
-  function withStyle(config, options) {
-    return {
-      ...config,
-      ...options.color !== void 0 ? { color: options.color } : {},
-      ...options.font !== void 0 ? { font: options.font } : {}
-    };
-  }
-  function buildSegmentLabel(options, spec) {
-    const placement = options.placement ?? "center";
-    const isEnd = placement === "end";
-    const config = {
-      display: (context) => isLargeEnoughForSegment(context, options, spec),
-      formatter: (value, context) => resolveLabelText(context, options, "segment", spec),
-      anchor: () => "end",
-      align: isEnd ? (context) => context.chart.options?.indexAxis === "y" ? "right" : "end" : () => "center"
-    };
-    if (!isEnd) {
-      config.anchor = () => "center";
-    }
-    if (options.color !== void 0) {
-      config.color = options.color;
-    } else if (isEnd) {
-      config.color = "#333333";
-    } else {
-      config.color = (context) => getContrastColor(context.dataset.backgroundColor);
-    }
-    if (options.font !== void 0) {
-      config.font = options.font;
-    }
-    return config;
-  }
-  function buildTotalLabel(options, spec) {
-    const placement = options.placement ?? "outside";
-    const align = placement === "inside" ? () => "start" : () => "end";
-    return withStyle(
-      {
-        display: (context) => isLargeEnoughForTotal(context, options, spec),
-        formatter: (value, context) => resolveLabelText(context, options, "total", spec),
-        anchor: () => "end",
-        align,
-        offset: 4
-      },
-      options
-    );
-  }
-  function dataLabels2(spec) {
-    const labels = spec.annotations?.labels;
-    if (!labels?.segment?.display && !labels?.total?.display) {
-      return {
-        display: false
-      };
-    }
-    const config = { labels: {} };
-    if (labels.segment?.display) {
-      config.labels.segment = buildSegmentLabel(labels.segment, spec);
-    }
-    if (labels.total?.display) {
-      config.labels.total = buildTotalLabel(labels.total, spec);
-    }
-    return config;
   }
 
   // src/bars/getPlugins/denseLegend.js
@@ -26292,6 +26391,32 @@ var gsmViz = (() => {
     };
   }
 
+  // src/bars/hiddenGroups.js
+  function getHiddenGroups(chart) {
+    return new Set(
+      chart.data.datasets.filter((_, i) => !chart.isDatasetVisible(i)).map((ds) => ds.label)
+    );
+  }
+  function restoreHiddenGroups(chart, hiddenLabels) {
+    const { datasets } = chart.data;
+    const spec = chart.data._spec_;
+    datasets.forEach((ds, i) => {
+      if (hiddenLabels.has(ds.label)) {
+        chart.setDatasetVisibility(i, false);
+      }
+    });
+    if (spec.theme?.dynamicCategoryAxis && hiddenLabels.size > 0) {
+      const catKey = spec.orientation === "horizontal" ? "y" : "x";
+      const valKey = catKey === "x" ? "y" : "x";
+      initializeDynamicCategoryData(datasets);
+      const visibleCats = getVisibleCategories(chart, catKey);
+      chart.data.labels = getAllLabels(chart, visibleCats).filter(
+        (cat) => visibleCats.has(cat)
+      );
+      refreshDynamicCategoryData(chart, chart.data.labels, catKey, valKey);
+    }
+  }
+
   // src/bars/updateData.js
   function updateData2(chart, data, spec) {
     delete chart.data._selectionState_;
@@ -26304,6 +26429,7 @@ var gsmViz = (() => {
     merged._nExcluded = nExcluded;
     merged._nRowsExcluded = nRowsExcluded;
     const scalesConfig = getScales2(merged);
+    const hiddenLabels = getHiddenGroups(chart);
     chart.data.datasets = datasets;
     chart.data.labels = labels;
     chart.data._allLabels_ = [...labels];
@@ -26314,12 +26440,13 @@ var gsmViz = (() => {
       y: scalesConfig.y
     };
     chart.options.plugins = getPlugins2(merged);
+    restoreHiddenGroups(chart, hiddenLabels);
     chart.update();
     const el = chart.canvas.parentNode;
     el.style.height = "";
     el.style.width = "";
     if (merged.theme.dynamicSizing) {
-      const numCategories = labels.length;
+      const numCategories = chart.data.labels.length;
       const pxPerCategory = merged.theme.pxPerCategory;
       if (merged.orientation === "horizontal") {
         const area = chart.chartArea;
@@ -26367,9 +26494,7 @@ var gsmViz = (() => {
     merged._nExcluded = nExcluded;
     merged._nRowsExcluded = nRowsExcluded;
     const scalesConfig = getScales2(merged);
-    const hiddenLabels = new Set(
-      chart.data.datasets.filter((_, i) => !chart.isDatasetVisible(i)).map((ds) => ds.label)
-    );
+    const hiddenLabels = getHiddenGroups(chart);
     chart.data.datasets = datasets;
     chart.data.labels = labels;
     chart.data._allLabels_ = [...labels];
@@ -26380,21 +26505,7 @@ var gsmViz = (() => {
       y: scalesConfig.y
     };
     chart.options.plugins = getPlugins2(merged);
-    datasets.forEach((ds, i) => {
-      if (hiddenLabels.has(ds.label)) {
-        chart.setDatasetVisibility(i, false);
-      }
-    });
-    if (merged.theme?.dynamicCategoryAxis && hiddenLabels.size > 0) {
-      const catKey = merged.orientation === "horizontal" ? "y" : "x";
-      const valKey = catKey === "x" ? "y" : "x";
-      initializeDynamicCategoryData(datasets);
-      const visibleCats = getVisibleCategories(chart, catKey);
-      chart.data.labels = getAllLabels(chart, visibleCats).filter(
-        (cat) => visibleCats.has(cat)
-      );
-      refreshDynamicCategoryData(chart, chart.data.labels, catKey, valKey);
-    }
+    restoreHiddenGroups(chart, hiddenLabels);
     chart.update();
     const el = chart.canvas.parentNode;
     el.style.height = "";
