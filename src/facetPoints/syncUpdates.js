@@ -5,6 +5,7 @@ import buildState from '../points/buildState.js';
 import { getUpdateSpec } from '../points/updateSpec.js';
 import { refreshFacetAccessibleLabel } from './accessibility.js';
 import { applyGlobalStyles } from './globalStyles.js';
+import { normalizeFacetValue } from './splitData.js';
 import syncHover from './syncHover.js';
 import syncLegendClicks from './syncLegendClicks.js';
 import syncSelection, { propagateDroppedSelection } from './syncSelection.js';
@@ -32,7 +33,27 @@ function decorateChart(chart, charts, templates, legend, hidden) {
     syncLegendClicks(activeCharts, { sync: legend.sync });
 }
 
-function validateUpdate(chart, name, args, templates, mapping) {
+// A child cannot widen the shared domain, so it may only draw its own rows.
+function rejectForeignFacetLines(spec, field, facetValue) {
+    spec?.annotations?.lines?.forEach((line, lineIndex) => {
+        if (!Array.isArray(line?.data)) return;
+
+        const rowIndex = line.data.findIndex(
+            (row) =>
+                row !== null &&
+                typeof row === 'object' &&
+                Object.prototype.hasOwnProperty.call(row, field) &&
+                normalizeFacetValue(row[field]) !== facetValue
+        );
+        if (rowIndex !== -1) {
+            throw new Error(
+                `facetPoints child updates cannot add annotation rows for another facet (annotations.lines[${lineIndex}].data[${rowIndex}].${field}); reinvoke facetPoints to update the grid`
+            );
+        }
+    });
+}
+
+function validateUpdate(chart, name, args, templates, mapping, facet) {
     let data;
     let spec;
 
@@ -44,6 +65,7 @@ function validateUpdate(chart, name, args, templates, mapping) {
         ({ data, spec } = getUpdateSpec(chart, args[0]));
     }
 
+    rejectForeignFacetLines(spec, facet.field, facet.value);
     const state = buildState(data, spec);
     if (
         ['color', 'shape'].some(
@@ -208,6 +230,7 @@ function wrapSpecCallbacks(spec, facetValue) {
  * @param {Object} legend - Merged facet legend options.
  * @param {Array} facetValues - Typed facet identity for each child chart.
  * @param {Object} mapping - Merged facet mapping used for the global styles.
+ * @param {string} field - Facet field used to split points and line rows.
  */
 export default function syncUpdates(
     charts,
@@ -215,7 +238,8 @@ export default function syncUpdates(
     globalScales,
     legend,
     facetValues,
-    mapping
+    mapping,
+    field
 ) {
     const { templates } = globalStyles;
     const sharedScales = getSharedScales(globalStyles, globalScales);
@@ -235,7 +259,10 @@ export default function syncUpdates(
                     sharedScales,
                     mapping
                 );
-                validateUpdate(chartInstance, name, args, templates, mapping);
+                validateUpdate(chartInstance, name, args, templates, mapping, {
+                    field,
+                    value: facetValues[chartIndex],
+                });
                 const hidden = getHiddenIdentities(chartInstance);
                 args[index] = wrapSpecCallbacks(
                     args[index],

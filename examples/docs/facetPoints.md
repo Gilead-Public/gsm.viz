@@ -201,10 +201,15 @@ annotations: {
 ```
 
 Each child then receives only its matching threshold rows. Facet-aware line rows
-for values excluded by `facet.order` do not expand the shared domain. Reference
-lines remain global. All auxiliary rows are still validated before this
-allowlist filtering, so an invalid coordinate, group, log value, or facet
-identity cannot be hidden in an unrendered panel. This distinction supports both
+for values excluded by `facet.order` do not expand the shared domain, and their
+groups take no legend entry or palette slot. Without `facet.order`, every row in
+a facet-aware layer must match a rendered facet: a row whose facet value has no
+panel (for example `'20260930'` against numeric point snapshots) or that omits
+`facet.field` throws instead of being dropped. Put common curves in a separate
+layer without the facet field. Reference lines remain global. All auxiliary
+rows are still validated before this allowlist filtering, so an invalid
+coordinate, group, log value, or facet identity cannot be hidden in an
+unrendered panel. This distinction supports both
 one common guide curve and snapshot-specific threshold curves without adding a
 separate annotation-facet option.
 
@@ -308,7 +313,10 @@ calls. Because ghost datasets and legend order come from the global templates,
 a child update that would change any point group's color, shape, or legend
 order (for example through `scales.color.order`, `scales.color.palette`, or
 `scales.shape.order`) throws before the chart is modified; restating the shared
-order is allowed.
+order is allowed. A child cannot widen the shared domain either, so an update
+whose `annotations.lines` rows carry `facet.field` with another facet's value
+throws; rows for the child's own facet, and rows without the field, are
+allowed.
 
 When a child update clears that chart's selection, the clear is propagated to
 siblings using the same rules as a programmatic `clearSelection`.

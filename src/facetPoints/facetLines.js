@@ -63,9 +63,11 @@ function getGroupKey(value) {
  *
  * @param {Object} spec - Merged facet points spec.
  * @param {Array} facetValues - Ordered rendered facet identities.
+ * @param {boolean} [complete=false] - Whether facetValues lists every rendered
+ *     facet, so unmatched rows can be rejected when facet.order is unset.
  * @returns {Object} Prepared common and facet-aware auxiliary lines.
  */
-export default function prepareFacetLines(spec, facetValues) {
+export default function prepareFacetLines(spec, facetValues, complete = false) {
     const { lines } = spec.annotations;
     const { field } = spec.facet;
 
@@ -76,7 +78,7 @@ export default function prepareFacetLines(spec, facetValues) {
     const facetAwareByFacet = new Map(facetValues.map((value) => [value, []]));
     const common = [];
 
-    lines.forEach((line) => {
+    lines.forEach((line, lineIndex) => {
         const facetAware = isFacetAware(line, field);
         const partitions = facetAware
             ? new Map(facetValues.map((value) => [value, []]))
@@ -86,12 +88,24 @@ export default function prepareFacetLines(spec, facetValues) {
             ? new Set((line.order || []).map((value) => getGroupKey(value)))
             : undefined;
 
-        line.data.forEach((row) => {
-            if (order) addGroup(order, seenGroups, row?.[line.mapping.group]);
+        line.data.forEach((row, rowIndex) => {
             if (facetAware) {
-                const facetValue = normalizeFacetValue(row?.[field]);
-                partitions.get(facetValue)?.push(row);
+                const partition = partitions.get(
+                    normalizeFacetValue(row?.[field])
+                );
+                if (!partition) {
+                    if (complete && spec.facet.order === undefined) {
+                        throw new Error(
+                            `spec.annotations.lines[${lineIndex}].data[${rowIndex}].${field} (${JSON.stringify(
+                                row?.[field]
+                            )}) does not match any rendered facet`
+                        );
+                    }
+                    return;
+                }
+                partition.push(row);
             }
+            if (order) addGroup(order, seenGroups, row?.[line.mapping.group]);
         });
 
         const makeLine = (data) => ({
