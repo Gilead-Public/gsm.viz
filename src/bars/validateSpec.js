@@ -69,6 +69,18 @@ export default function validateSpec(data, spec) {
         throw new Error('spec.nCategories must be a positive integer');
     }
 
+    const minBarLength = spec.theme?.minBarLength;
+    if (
+        minBarLength !== undefined &&
+        (typeof minBarLength !== 'number' ||
+            !Number.isFinite(minBarLength) ||
+            minBarLength < 0)
+    ) {
+        throw new Error(
+            'spec.theme.minBarLength must be a non-negative number'
+        );
+    }
+
     const xSort = spec.scales?.x?.sort;
     if (xSort !== undefined && xSort !== 'total' && xSort !== 'alphanumeric') {
         throw new Error("spec.scales.x.sort must be 'total' or 'alphanumeric'");

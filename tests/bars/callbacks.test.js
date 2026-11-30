@@ -210,3 +210,50 @@ describe('bars callbacks', () => {
         });
     });
 });
+
+describe('bars zero-value bars (#564)', () => {
+    function attachedContainer() {
+        const container = document.createElement('div');
+        document.body.appendChild(container);
+        return container;
+    }
+
+    afterEach(() => {
+        document.body.innerHTML = '';
+    });
+
+    const zeroData = [
+        { category: 'A', value: 0 },
+        { category: 'B', value: 20 },
+    ];
+
+    function valueLength(chart, index) {
+        const element = chart.getDatasetMeta(0).data[index];
+        return chart.options.indexAxis === 'y'
+            ? Math.abs(element.width)
+            : Math.abs(element.height);
+    }
+
+    test.each(['vertical', 'horizontal'])(
+        'a %s zero-value bar keeps a hit area by default',
+        (orientation) => {
+            const chart = bars(attachedContainer(), zeroData, {
+                ...spec,
+                orientation,
+            });
+            expect(valueLength(chart, 0)).toBeGreaterThan(1);
+
+            const element = chart.getDatasetMeta(0).data[0];
+            const { x, y } = element.getCenterPoint();
+            expect(element.inRange(x, y)).toBe(true);
+        }
+    );
+
+    test('theme.minBarLength: 0 restores zero-length bars', () => {
+        const chart = bars(attachedContainer(), zeroData, {
+            ...spec,
+            theme: { minBarLength: 0 },
+        });
+        expect(valueLength(chart, 0)).toBeLessThan(1);
+    });
+});
