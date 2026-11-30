@@ -535,3 +535,22 @@ describe('bars/getPlugins/buildTooltip', () => {
         });
     });
 });
+
+describe('bars/getPlugins/buildTooltip filter', () => {
+    const placeholder = { raw: { x: 'B', y: null, _placeholder: true } };
+    const real = { raw: { x: 'A', y: 3 } };
+
+    test('skips alignment placeholders', () => {
+        const { filter } = buildTooltip({});
+        expect(filter(placeholder)).toBe(false);
+        expect(filter(real)).toBe(true);
+    });
+
+    test('still applies a caller-supplied filter', () => {
+        const userFilter = jest.fn((item) => item.raw.y > 5);
+        const { filter } = buildTooltip({ filter: userFilter });
+        expect(filter(real, 0)).toBe(false);
+        expect(userFilter).toHaveBeenCalledWith(real, 0);
+        expect(filter(placeholder)).toBe(false);
+    });
+});

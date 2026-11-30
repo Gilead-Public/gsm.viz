@@ -249,6 +249,47 @@ describe('bars zero-value bars (#564)', () => {
         }
     );
 
+    test('alignment placeholders for absent groups stay empty', () => {
+        const chart = bars(
+            sizedContainer(),
+            [
+                { category: 'A', value: 10, group: 'X' },
+                { category: 'B', value: 10, group: 'X' },
+                { category: 'A', value: 10, group: 'Y' },
+                { category: 'C', value: 10, group: 'Y' },
+                { category: 'B', value: 10, group: 'Z' },
+            ],
+            {
+                mapping: { x: 'category', y: 'value', fill: 'group' },
+                theme: { dynamicCategoryAxis: true },
+                callbacks: { onClick: jest.fn(), onHover: jest.fn() },
+            }
+        );
+        const datasetIndex = (label) =>
+            chart.data.datasets.findIndex((ds) => ds.label === label);
+        chart.options.plugins.legend.onClick(
+            {},
+            { datasetIndex: datasetIndex('Z') },
+            { chart }
+        );
+
+        // 'Y' has no row for 'B', so it gets an alignment placeholder there.
+        const y = datasetIndex('Y');
+        const b = chart.data.datasets[y].data.findIndex((p) => p.x === 'B');
+        expect(chart.data.datasets[y].data[b]._placeholder).toBe(true);
+        const element = chart.getDatasetMeta(y).data[b];
+        expect(Math.abs(element.height) || 0).toBeLessThan(1);
+
+        // Clicks, hovers, and tooltips ignore the placeholder.
+        const active = [{ datasetIndex: y, index: b }];
+        chart.options.onClick({}, active, chart);
+        chart.options.onHover({}, active, chart);
+        const { callbacks } = chart.data._spec_;
+        expect(callbacks.onClick).not.toHaveBeenCalled();
+        expect(callbacks.onHover).not.toHaveBeenCalled();
+        const tooltipItem = { raw: chart.data.datasets[y].data[b] };
+        expect(chart.options.plugins.tooltip.filter(tooltipItem)).toBe(false);
+    });
     test('theme.minBarLength: 0 restores zero-length bars', () => {
         const chart = bars(attachedContainer(), zeroData, {
             ...spec,
@@ -337,6 +378,28 @@ describe('bars outside total labels at creation (#565)', () => {
         expect(chart.scales.y.max).toBeGreaterThan(100);
     });
 
+    test('labels revealed by a later resize get space on that update', () => {
+        const manyBars = Array.from({ length: 20 }, (_, i) => ({
+            category: `C${i}`,
+            value: i === 0 ? 100 : 10,
+        }));
+        const chart = bars(sizedContainer(), manyBars, {
+            ...spec,
+            annotations: {
+                labels: {
+                    total: {
+                        display: true,
+                        formatter: () => 'a total label far wider than its bar',
+                    },
+                },
+            },
+        });
+        expect(chart.scales.y.max).toBe(100);
+
+        // Wide enough that every bar is thicker than the label.
+        chart.resize(2000, 300);
+        expect(chart.scales.y.max).toBeGreaterThan(100);
+    });
     test('labels hidden to avoid category overlap reserve no space', () => {
         const manyBars = Array.from({ length: 20 }, (_, i) => ({
             category: `C${i}`,

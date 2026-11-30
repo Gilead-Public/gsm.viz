@@ -603,7 +603,7 @@ describe('bars/getPlugins', () => {
                 'cat3',
             ]);
             expect(chart.data.datasets[0].data.map((d) => d.y)).toEqual([
-                1, 0, 1,
+                1, null, 1,
             ]);
             expect(chart.data.datasets[1].data.map((d) => d.x)).toEqual([
                 'cat1',
@@ -611,7 +611,7 @@ describe('bars/getPlugins', () => {
                 'cat3',
             ]);
             expect(chart.data.datasets[1].data.map((d) => d.y)).toEqual([
-                0, 1, 1,
+                null, 1, 1,
             ]);
         });
 
@@ -652,10 +652,10 @@ describe('bars/getPlugins', () => {
 
             expect(chart.data.labels).toEqual(['cat1', 'cat2', 'cat3']);
             expect(chart.data.datasets[0].data.map((d) => d.y)).toEqual([
-                25, 0, 40,
+                25, null, 40,
             ]);
             expect(chart.data.datasets[1].data.map((d) => d.y)).toEqual([
-                0, 30, 60,
+                null, 30, 60,
             ]);
         });
     });

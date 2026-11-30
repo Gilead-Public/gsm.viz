@@ -1,6 +1,4 @@
-import reserveTotalLabelSpace, {
-    needsTotalLabelSpace,
-} from '../../src/bars/reserveTotalLabelSpace.js';
+import reserveTotalLabelSpace from '../../src/bars/reserveTotalLabelSpace.js';
 
 // Datalabels places an outside total label 4px past the bar end and pads its
 // text box by 4px on each side.
@@ -168,7 +166,6 @@ describe('bars/reserveTotalLabelSpace (#565)', () => {
         ).not.toThrow();
         expect(font).not.toHaveBeenCalled();
         expect(scale.max).toBe(100);
-        expect(needsTotalLabelSpace(scale.chart)).toBe(true);
     });
 
     test('keeps the label clear of a segment stretched by minBarLength', () => {
