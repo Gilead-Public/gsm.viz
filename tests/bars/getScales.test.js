@@ -807,3 +807,49 @@ describe('bars/getScales – theme.dynamicValueAxis', () => {
         expect(scales.y.afterDataLimits).toBeUndefined();
     });
 });
+
+describe('bars/getScales – outside total labels (#565)', () => {
+    const base = {
+        mapping: { x: 'category', y: 'value' },
+        scales: { x: { type: 'category' }, y: { type: 'linear' } },
+    };
+    const withTotal = (total, extra = {}) => ({
+        ...base,
+        ...extra,
+        annotations: { labels: { total: { display: true, ...total } } },
+    });
+
+    test.each([
+        ['vertical', 'y'],
+        ['horizontal', 'x'],
+    ])(
+        'reserves label space on the %s value axis',
+        (orientation, valueAxis) => {
+            const scales = getScales(
+                withTotal({ placement: 'outside' }, { orientation })
+            );
+            expect(typeof scales[valueAxis].afterBuildTicks).toBe('function');
+        }
+    );
+
+    test('defaults to reserving space when placement is omitted', () => {
+        const scales = getScales(withTotal({}, { orientation: 'vertical' }));
+        expect(typeof scales.y.afterBuildTicks).toBe('function');
+    });
+
+    test.each([
+        ['inside labels', withTotal({ placement: 'inside' })],
+        ['hidden labels', withTotal({ display: false })],
+        ['no labels', base],
+        [
+            'an explicit maximum',
+            {
+                ...withTotal({ placement: 'outside' }),
+                scales: { ...base.scales, y: { type: 'linear', max: 50 } },
+            },
+        ],
+    ])('does not reserve space with %s', (_, spec) => {
+        const scales = getScales({ orientation: 'vertical', ...spec });
+        expect(scales.y.afterBuildTicks).toBeUndefined();
+    });
+});

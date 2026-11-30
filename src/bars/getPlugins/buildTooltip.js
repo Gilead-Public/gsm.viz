@@ -29,8 +29,15 @@ import {
  * @returns {Object} tooltip plugin options
  */
 export default function buildTooltip(tooltip, position, stat, ticks) {
-    const { format, formatter, ...rest } = tooltip || {};
-    const base = { enabled: true, ...rest };
+    const { format, formatter, filter, ...rest } = tooltip || {};
+    const base = {
+        enabled: true,
+        ...rest,
+        // Alignment placeholders stand in for absent rows; never describe them.
+        filter: (item, ...args) =>
+            !item.raw?._placeholder &&
+            (typeof filter !== 'function' || filter(item, ...args)),
+    };
 
     // Inject tooltip title that shows the full category label when truncation
     // is active and the user hasn't provided a custom title callback.

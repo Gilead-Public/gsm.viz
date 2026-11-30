@@ -21,6 +21,9 @@
 ### `bars`
 
 - Add `theme.dynamicValueAxis` so the value axis of `fill` and percent bar charts fits the visible categories instead of a fixed 0–100% (#606).
+- Give zero-value bars a 2px minimum length so they stay visible and can be hovered and clicked; set `theme.minBarLength: 0` to restore zero-length bars (#564).
+- Extend the value axis so outside total labels on the longest bar are no longer clipped at the chart edge (#565).
+- Keep fill groups hidden via the legend hidden after `updateData`, including dynamic category axis filtering (#616).
 
 ## gsm.viz 2.4.1
 

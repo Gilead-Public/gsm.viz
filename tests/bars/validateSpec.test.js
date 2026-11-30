@@ -1296,3 +1296,17 @@ describe('bars/validateSpec', () => {
         });
     });
 });
+
+describe('bars/validateSpec – theme.minBarLength', () => {
+    test.each([-1, NaN, Infinity, '2', null])('rejects %p', (minBarLength) => {
+        expect(() =>
+            validateSpec(data, { ...spec, theme: { minBarLength } })
+        ).toThrow('spec.theme.minBarLength must be a non-negative number');
+    });
+
+    test.each([0, 2, 3.5])('accepts %p', (minBarLength) => {
+        expect(() =>
+            validateSpec(data, { ...spec, theme: { minBarLength } })
+        ).not.toThrow();
+    });
+});

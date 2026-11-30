@@ -1731,3 +1731,31 @@ describe('bars/structureData – scales.x.sortDir', () => {
         });
     });
 });
+
+describe('bars/structureData – theme.minBarLength (#564)', () => {
+    const spec = {
+        data: [
+            { cat: 'A', val: 0 },
+            { cat: 'B', val: 5 },
+            { cat: 'A', val: 0, grp: 'Y' },
+        ],
+        mapping: { x: 'cat', y: 'val' },
+        orientation: 'vertical',
+        scales: { x: {}, y: {} },
+    };
+
+    test('applies the minimum bar length to every dataset', () => {
+        const result = structureData({
+            ...spec,
+            mapping: { x: 'cat', y: 'val', fill: 'grp' },
+            theme: { minBarLength: 2 },
+        });
+        expect(result.datasets.length).toBeGreaterThan(1);
+        result.datasets.forEach((ds) => expect(ds.minBarLength).toBe(2));
+    });
+
+    test('passes a zero minimum through so zero-value bars can be suppressed', () => {
+        const result = structureData({ ...spec, theme: { minBarLength: 0 } });
+        expect(result.datasets[0].minBarLength).toBe(0);
+    });
+});
