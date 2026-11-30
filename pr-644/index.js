@@ -25594,6 +25594,11 @@ var gsmViz = (() => {
       const length = horizontal ? scale.width : scale.height;
       const { min: min3, max: max3 } = scale;
       if (!(length > 0) || !(max3 > min3)) return;
+      const logarithmic = scale.type === "logarithmic";
+      if (logarithmic && !(min3 > 0)) return;
+      const toAxis2 = logarithmic ? Math.log10 : (value) => value;
+      const fromAxis = logarithmic ? (value) => 10 ** value : toAxis2;
+      const axisMin = toAxis2(min3);
       let requiredMax = max3;
       chart.data.datasets.forEach((dataset, datasetIndex) => {
         if (dataset._backup_ || !chart.isDatasetVisible(datasetIndex)) {
@@ -25621,7 +25626,9 @@ var gsmViz = (() => {
           if (needed >= length) return;
           requiredMax = Math.max(
             requiredMax,
-            min3 + (end - min3) * length / (length - needed)
+            fromAxis(
+              axisMin + (toAxis2(end) - axisMin) * length / (length - needed)
+            )
           );
         });
       });
