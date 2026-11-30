@@ -46,16 +46,23 @@ export function validateFacetLines(lines, facetField) {
 }
 
 function addGroup(order, seen, value) {
-    const normalized = isMissingGroup(value) ? null : value;
-    const key = getGroupKey(normalized);
+    const key = getGroupKey(value);
     if (!seen.has(key)) {
         seen.add(key);
-        order.push(normalized);
+        order.push(isMissingGroup(value) ? null : value);
     }
 }
 
-function getGroupKey(value) {
-    return value === null ? 'missing' : JSON.stringify([typeof value, value]);
+/**
+ * Typed identity of an auxiliary line group, treating missing values as one.
+ *
+ * @param {*} value - Group value.
+ * @returns {string} Comparable group key.
+ */
+export function getGroupKey(value) {
+    return isMissingGroup(value)
+        ? 'missing'
+        : JSON.stringify([typeof value, value]);
 }
 
 /**

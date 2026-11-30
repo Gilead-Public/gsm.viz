@@ -5,6 +5,7 @@ import buildState from '../points/buildState.js';
 import { getUpdateSpec } from '../points/updateSpec.js';
 import { refreshFacetAccessibleLabel } from './accessibility.js';
 import { applyGlobalStyles } from './globalStyles.js';
+import { getGroupKey } from './facetLines.js';
 import { normalizeFacetValue } from './splitData.js';
 import syncHover from './syncHover.js';
 import syncLegendClicks from './syncLegendClicks.js';
@@ -230,6 +231,20 @@ function withSharedLineOrders(chart, spec) {
                     !Array.isArray(shared.order)
                 ) {
                     return line;
+                }
+                const sharedKeys = new Set(shared.order.map(getGroupKey));
+                const groups = Array.isArray(line.data)
+                    ? line.data.map((row) => row?.[line.mapping.group])
+                    : [];
+                const outside = groups.findIndex(
+                    (value) => !sharedKeys.has(getGroupKey(value))
+                );
+                if (outside !== -1) {
+                    throw new Error(
+                        `facetPoints child updates cannot add auxiliary line group ${
+                            JSON.stringify(groups[outside]) ?? 'undefined'
+                        } outside the shared order (annotations.lines[${index}]); set annotations.lines[${index}].order or reinvoke facetPoints`
+                    );
                 }
                 return { ...line, order: [...shared.order] };
             }),

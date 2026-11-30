@@ -663,6 +663,47 @@ describe('facetPoints', () => {
         }
     );
 
+    test.each(['updateSpec', 'updateData'])(
+        'rejects new line groups outside the shared order when %s replaces a child layer',
+        (helper) => {
+            const layer = (rows) => ({
+                data: rows,
+                mapping: { x: 'x', y: 'y', group: 'threshold' },
+            });
+            const { charts } = facetPoints(parent, data, {
+                ...baseSpec,
+                annotations: {
+                    lines: [layer([{ threshold: 'Low', x: 1, y: 5 }])],
+                },
+            });
+            const update = {
+                annotations: {
+                    lines: [layer([{ threshold: 'High', x: 1, y: 25 }])],
+                },
+            };
+            const run = () => {
+                if (helper === 'updateSpec') {
+                    charts[0].helpers.updateSpec(charts[0], update);
+                } else {
+                    const { data: _data, ...stored } = charts[0].data._spec_;
+                    charts[0].helpers.updateData(
+                        charts[0],
+                        data.filter(({ phase }) => phase === 'Baseline'),
+                        { ...stored, ...update }
+                    );
+                }
+            };
+
+            expect(run).toThrow(
+                'facetPoints child updates cannot add auxiliary line group "High" outside the shared order (annotations.lines[0]); set annotations.lines[0].order or reinvoke facetPoints'
+            );
+            expect(
+                charts[0].data.datasets.find((dataset) => dataset._annotation)
+                    ._annotationGroup
+            ).toBe('Low');
+        }
+    );
+
     test('prepares auxiliary line partitions and shared bounds once per grid', () => {
         let facetReads = 0;
         let groupReads = 0;
