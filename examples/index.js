@@ -33483,6 +33483,25 @@ var gsmViz = (() => {
       mapping
     );
   }
+  function withSharedLineOrders(chart, spec) {
+    if (!isPlainObject3(spec) || !isPlainObject3(spec.annotations)) return spec;
+    const { lines } = spec.annotations;
+    if (!Array.isArray(lines)) return spec;
+    const current = chart.data._spec_.annotations?.lines ?? [];
+    return {
+      ...spec,
+      annotations: {
+        ...spec.annotations,
+        lines: lines.map((line, index3) => {
+          const shared = current[index3];
+          if (!isPlainObject3(line) || line.order !== void 0 || line.mapping?.group === void 0 || line.mapping.group !== shared?.mapping?.group || !Array.isArray(shared.order)) {
+            return line;
+          }
+          return { ...line, order: [...shared.order] };
+        })
+      }
+    };
+  }
   function wrapSpecCallbacks(spec, facetValue) {
     if (!isPlainObject3(spec) || !isPlainObject3(spec.callbacks)) return spec;
     const callbacks = { ...spec.callbacks };
@@ -33502,6 +33521,7 @@ var gsmViz = (() => {
         const update = chart.helpers[name];
         chart.helpers[name] = function(chartInstance, ...args) {
           const index3 = specIndex[name];
+          args[index3] = withSharedLineOrders(chartInstance, args[index3]);
           args[index3] = withSharedScales(
             chartInstance,
             name,
