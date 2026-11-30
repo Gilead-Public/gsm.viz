@@ -204,9 +204,11 @@ Each child then receives only its matching threshold rows. Facet-aware line rows
 for values excluded by `facet.order` do not expand the shared domain, and their
 groups take no legend entry or palette slot. Without `facet.order`, every row in
 a facet-aware layer must match a rendered facet: a row whose facet value has no
-panel (for example `'20260930'` against numeric point snapshots) or that omits
-`facet.field` throws instead of being dropped. Put common curves in a separate
-layer without the facet field. Reference lines remain global. All auxiliary
+panel (for example `'20260930'` against numeric point snapshots) throws instead
+of being dropped. On the full grid, every row in a facet-aware layer must also
+include `facet.field`, with or without `facet.order`; set it to `null` for the
+missing-value panel, and put common curves in a separate layer without the
+field. Reference lines remain global. All auxiliary
 rows are still validated before this allowlist filtering, so an invalid
 coordinate, group, log value, or facet identity cannot be hidden in an
 unrendered panel. This distinction supports both
