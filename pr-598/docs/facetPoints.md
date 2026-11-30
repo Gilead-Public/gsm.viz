@@ -316,7 +316,9 @@ order (for example through `scales.color.order`, `scales.color.palette`, or
 order is allowed. A child cannot widen the shared domain either, so an update
 whose `annotations.lines` rows carry `facet.field` with another facet's value
 throws; rows for the child's own facet, and rows without the field, are
-allowed.
+allowed. A grouped `annotations.lines` layer replaced by a child update keeps
+the grid-wide group order, and therefore its colors, for the layer at the same
+index when its `mapping.group` is unchanged and the update sets no `order`.
 
 When a child update clears that chart's selection, the clear is propagated to
 siblings using the same rules as a programmatic `clearSelection`.
