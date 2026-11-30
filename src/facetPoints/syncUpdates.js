@@ -208,6 +208,35 @@ function withSharedScales(chart, name, spec, sharedScales, mapping) {
     );
 }
 
+// Replacing a grouped layer keeps the grid-wide group order, and so the
+// palette slots, unless the update sets its own order or regroups the layer.
+function withSharedLineOrders(chart, spec) {
+    if (!isPlainObject(spec) || !isPlainObject(spec.annotations)) return spec;
+    const { lines } = spec.annotations;
+    if (!Array.isArray(lines)) return spec;
+
+    const current = chart.data._spec_.annotations?.lines ?? [];
+    return {
+        ...spec,
+        annotations: {
+            ...spec.annotations,
+            lines: lines.map((line, index) => {
+                const shared = current[index];
+                if (
+                    !isPlainObject(line) ||
+                    line.order !== undefined ||
+                    line.mapping?.group === undefined ||
+                    line.mapping.group !== shared?.mapping?.group ||
+                    !Array.isArray(shared.order)
+                ) {
+                    return line;
+                }
+                return { ...line, order: [...shared.order] };
+            }),
+        },
+    };
+}
+
 // Callbacks supplied by a later update still receive the facet value.
 function wrapSpecCallbacks(spec, facetValue) {
     if (!isPlainObject(spec) || !isPlainObject(spec.callbacks)) return spec;
@@ -252,6 +281,7 @@ export default function syncUpdates(
 
             chart.helpers[name] = function (chartInstance, ...args) {
                 const index = specIndex[name];
+                args[index] = withSharedLineOrders(chartInstance, args[index]);
                 args[index] = withSharedScales(
                     chartInstance,
                     name,

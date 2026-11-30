@@ -595,6 +595,45 @@ describe('facetPoints', () => {
         ).toHaveLength(1);
     });
 
+    test.each(['updateSpec', 'updateData'])(
+        'keeps grid-wide line group colors when %s replaces a child layer',
+        (helper) => {
+            const layer = (rows) => ({
+                data: rows,
+                mapping: { x: 'x', y: 'y', group: 'threshold' },
+                showInLegend: true,
+            });
+            const low = { threshold: 'Low', x: 1, y: 5 };
+            const high = { threshold: 'High', x: 1, y: 25 };
+            const { charts } = facetPoints(parent, data, {
+                ...baseSpec,
+                annotations: { lines: [layer([low, high])] },
+            });
+            const getColor = (chart, group) =>
+                chart.data.datasets.find(
+                    (dataset) =>
+                        dataset._annotation &&
+                        dataset._annotationGroup === group
+                ).borderColor;
+            const update = { annotations: { lines: [layer([high])] } };
+
+            if (helper === 'updateSpec') {
+                charts[0].helpers.updateSpec(charts[0], update);
+            } else {
+                const { data: _data, ...stored } = charts[0].data._spec_;
+                charts[0].helpers.updateData(
+                    charts[0],
+                    data.filter(({ phase }) => phase === 'Baseline'),
+                    { ...stored, ...update }
+                );
+            }
+
+            expect(getColor(charts[0], 'High')).toBe(
+                getColor(charts[1], 'High')
+            );
+        }
+    );
+
     test('prepares auxiliary line partitions and shared bounds once per grid', () => {
         let facetReads = 0;
         let groupReads = 0;
