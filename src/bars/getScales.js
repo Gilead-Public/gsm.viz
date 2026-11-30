@@ -1,3 +1,4 @@
+import reserveTotalLabelSpace from './reserveTotalLabelSpace.js';
 import truncateLabel from './truncateLabel.js';
 
 /**
@@ -76,6 +77,12 @@ export default function getScales(spec) {
         ...(stacked ? { stacked: true } : {}),
     };
 
+    const totalLabels = spec.annotations?.labels?.total;
+    const reserveLabelSpace =
+        !!totalLabels?.display &&
+        (totalLabels.placement ?? 'outside') === 'outside' &&
+        specScales.y.max === undefined;
+
     const valueScale = {
         type: specScales.y.type,
         title: {
@@ -92,6 +99,9 @@ export default function getScales(spec) {
                   ...percentMax,
                   ticks: percentageTicks,
               }
+            : {}),
+        ...(reserveLabelSpace
+            ? { afterBuildTicks: reserveTotalLabelSpace(spec) }
             : {}),
     };
 

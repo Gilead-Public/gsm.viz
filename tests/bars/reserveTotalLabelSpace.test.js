@@ -1,0 +1,135 @@
+import reserveTotalLabelSpace from '../../src/bars/reserveTotalLabelSpace.js';
+
+// Datalabels places an outside total label 4px past the bar end and pads its
+// text box by 4px on each side.
+const LABEL_GAP = 12;
+
+describe('bars/reserveTotalLabelSpace (#565)', () => {
+    const totalSpec = (total = {}) => ({
+        annotations: {
+            labels: {
+                total: { display: true, placement: 'outside', ...total },
+            },
+        },
+    });
+
+    function makeScale({
+        horizontal = true,
+        length = 300,
+        min = 0,
+        max = 100,
+        stacked = false,
+        datasets,
+        hidden = [],
+        zoomed = false,
+        measure = (text) => ({ width: text.length * 10 }),
+    }) {
+        const axis = horizontal ? 'x' : 'y';
+        const chart = {
+            data: { datasets },
+            options: { indexAxis: horizontal ? 'y' : 'x' },
+            ctx: {
+                font: '',
+                save: jest.fn(),
+                restore: jest.fn(),
+                measureText: jest.fn(measure),
+            },
+            isDatasetVisible: (i) => !hidden.includes(i),
+            isZoomedOrPanned: () => zoomed,
+        };
+        return {
+            chart,
+            axis,
+            min,
+            max,
+            width: horizontal ? length : 50,
+            height: horizontal ? 50 : length,
+            options: { stacked },
+            isHorizontal: () => horizontal,
+        };
+    }
+
+    // Value at which a bar ending at `end` leaves `needed` px before the edge.
+    const expectedMax = (end, needed, length = 300, min = 0) =>
+        min + ((end - min) * length) / (length - needed);
+
+    test('extends a horizontal axis so the widest label at the maximum fits', () => {
+        const scale = makeScale({
+            datasets: [
+                {
+                    data: [
+                        { y: 'A', x: 100 },
+                        { y: 'B', x: 40 },
+                    ],
+                },
+            ],
+        });
+        reserveTotalLabelSpace(totalSpec())(scale);
+        // "100" measures 30px.
+        expect(scale.max).toBeCloseTo(expectedMax(100, 30 + LABEL_GAP));
+    });
+
+    test('uses the formatted label text', () => {
+        const scale = makeScale({
+            datasets: [{ data: [{ y: 'A', x: 100 }] }],
+        });
+        reserveTotalLabelSpace(
+            totalSpec({ formatter: (value) => `n = ${value} sites` })
+        )(scale);
+        expect(scale.max).toBeCloseTo(
+            expectedMax(100, 'n = 100 sites'.length * 10 + LABEL_GAP)
+        );
+    });
+
+    test('reserves the label height on a vertical axis', () => {
+        const scale = makeScale({
+            horizontal: false,
+            datasets: [{ data: [{ x: 'A', y: 100 }] }],
+        });
+        reserveTotalLabelSpace(totalSpec({ font: { size: 20 } }))(scale);
+        // Chart.js default line height is 1.2 × font size.
+        expect(scale.max).toBeCloseTo(expectedMax(100, 24 + LABEL_GAP));
+    });
+
+    test('measures stacked bars at the top of the visible stack', () => {
+        const scale = makeScale({
+            stacked: true,
+            max: 100,
+            datasets: [
+                { label: 'X', data: [{ y: 'A', x: 60 }] },
+                { label: 'Y', data: [{ y: 'A', x: 40 }] },
+                { label: 'Z', data: [{ y: 'A', x: 1000 }] },
+            ],
+            hidden: [2],
+        });
+        reserveTotalLabelSpace(totalSpec())(scale);
+        expect(scale.max).toBeCloseTo(expectedMax(100, 30 + LABEL_GAP));
+    });
+
+    test('leaves the axis alone when every label already fits', () => {
+        const scale = makeScale({
+            max: 200,
+            datasets: [{ data: [{ y: 'A', x: 50 }] }],
+        });
+        reserveTotalLabelSpace(totalSpec())(scale);
+        expect(scale.max).toBe(200);
+    });
+
+    test('does not change a zoomed or panned axis', () => {
+        const scale = makeScale({
+            zoomed: true,
+            datasets: [{ data: [{ y: 'A', x: 100 }] }],
+        });
+        reserveTotalLabelSpace(totalSpec())(scale);
+        expect(scale.max).toBe(100);
+    });
+
+    test('does nothing before the axis has a length', () => {
+        const scale = makeScale({
+            length: 0,
+            datasets: [{ data: [{ y: 'A', x: 100 }] }],
+        });
+        reserveTotalLabelSpace(totalSpec())(scale);
+        expect(scale.max).toBe(100);
+    });
+});

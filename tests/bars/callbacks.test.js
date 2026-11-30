@@ -257,3 +257,39 @@ describe('bars zero-value bars (#564)', () => {
         expect(valueLength(chart, 0)).toBeLessThan(1);
     });
 });
+
+describe('bars outside total labels (#565)', () => {
+    afterEach(() => {
+        document.body.innerHTML = '';
+    });
+
+    test.each([
+        ['vertical', 'y'],
+        ['horizontal', 'x'],
+    ])(
+        'a %s chart extends its value axis past the tallest bar',
+        (orientation, valueAxis) => {
+            const container = document.createElement('div');
+            document.body.appendChild(container);
+            const chart = bars(
+                container,
+                [
+                    { category: 'A', value: 100 },
+                    { category: 'B', value: 40 },
+                ],
+                {
+                    ...spec,
+                    orientation,
+                    annotations: { labels: { total: { display: true } } },
+                }
+            );
+            // jsdom canvases have no layout size, so give the chart one.
+            chart.resize(400, 300);
+            const scale = chart.scales[valueAxis];
+            expect(scale.max).toBeGreaterThan(100);
+            const end = scale.getPixelForValue(100);
+            const edge = orientation === 'horizontal' ? scale.right : scale.top;
+            expect(Math.abs(edge - end)).toBeGreaterThanOrEqual(12);
+        }
+    );
+});
