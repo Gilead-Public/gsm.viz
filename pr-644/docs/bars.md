@@ -285,7 +285,7 @@ Use `placement: 'end'` to annotate individual segments outside the bar — usefu
 
 Use `placement: 'inside'` when `total` labels would overlap the legend (e.g., `position: 'fill'` with `orientation: 'vertical'`). The raw stack total is always shown regardless of placement.
 
-With `placement: 'outside'`, the value axis is extended just far enough that the longest bar's total label fits inside the chart instead of being clipped at the edge. Percent axes keep their 0–100% ticks. The axis is not extended when `scales.y.max` is set or while the chart is zoomed or panned.
+With `placement: 'outside'`, the value axis is extended just far enough that the longest bar's total label fits inside the chart instead of being clipped at the edge. Labels hidden by `avoidCategoryOverlap` reserve no space. Percent axes keep their 0–100% ticks. The axis is not extended when `scales.y.max` is set or while the chart is zoomed or panned.
 
 `segment.value` accepts:
 
