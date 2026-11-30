@@ -508,7 +508,7 @@ describe('facetPoints', () => {
         [
             'a common row in a facet-aware layer',
             [{ threshold: 'Mean', x: 1, y: 5 }],
-            'spec.annotations.lines[0].data[1].phase (undefined) does not match any rendered facet',
+            'spec.annotations.lines[0].data[1] omits phase in a facet-aware layer',
         ],
     ])(
         'throws on facet-aware line rows with %s',
@@ -535,6 +535,35 @@ describe('facetPoints', () => {
                 })
             ).toThrow(message);
             expect(parent.querySelector('.gsm-facet-grid')).toBeNull();
+        }
+    );
+
+    test.each([
+        ['without facet.order', undefined],
+        ['with facet.order', ['Baseline', null]],
+    ])(
+        'rejects facet-aware line rows that omit the facet field %s',
+        (_label, order) => {
+            const missingData = [...data, { id: 'M', x: 3, y: 15 }];
+            const render = (rows) =>
+                facetPoints(parent, missingData, {
+                    ...baseSpec,
+                    facet: { field: 'phase', order },
+                    annotations: {
+                        lines: [{ data: rows, mapping: { x: 'x', y: 'y' } }],
+                    },
+                });
+            const own = { phase: 'Baseline', x: 1, y: 5 };
+
+            expect(() => render([own, { x: 2, y: 6 }])).toThrow(
+                'spec.annotations.lines[0].data[1] omits phase in a facet-aware layer; set phase to null for the missing facet or move common rows to a separate layer'
+            );
+
+            const { charts } = render([own, { phase: null, x: 2, y: 6 }]);
+            const missingLine = charts
+                .at(-1)
+                .data.datasets.find((dataset) => dataset._annotation);
+            expect(missingLine.data).toHaveLength(1);
         }
     );
 
