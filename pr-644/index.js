@@ -25586,11 +25586,57 @@ var gsmViz = (() => {
     }, 0);
     return { start: start2, end: start2 + Math.max(value, 0) };
   }
-  var pendingCharts = /* @__PURE__ */ new WeakSet();
-  function settleTotalLabelSpace(chart) {
-    if (!pendingCharts.delete(chart)) return;
-    chart.update("none");
+  function forEachDisplayedTotal(chart, options, spec, callback2) {
+    chart.data.datasets.forEach((dataset, datasetIndex) => {
+      if (dataset._backup_ || !chart.isDatasetVisible(datasetIndex)) return;
+      dataset.data.forEach((_, dataIndex) => {
+        const context = {
+          active: false,
+          chart,
+          dataIndex,
+          dataset,
+          datasetIndex
+        };
+        if (isLargeEnoughForTotal(context, options, spec)) {
+          callback2(context);
+        }
+      });
+    });
   }
+  var totalKey = (context) => `${context.datasetIndex}:${context.dataIndex}`;
+  function displayedTotalsKey(chart, options, spec) {
+    const keys = [];
+    forEachDisplayedTotal(
+      chart,
+      options,
+      spec,
+      (context) => keys.push(totalKey(context))
+    );
+    return keys.join(",");
+  }
+  var PENDING = /* @__PURE__ */ Symbol("pending");
+  var measuredTotals = /* @__PURE__ */ new WeakMap();
+  var settlingCharts = /* @__PURE__ */ new WeakSet();
+  var totalLabelSpacePlugin = {
+    id: "gsmVizTotalLabelSpace",
+    afterUpdate(chart) {
+      const measured = measuredTotals.get(chart);
+      measuredTotals.delete(chart);
+      if (measured === void 0 || settlingCharts.has(chart)) return;
+      if (measured !== PENDING) {
+        const spec = chart.data._spec_;
+        const options = spec?.annotations?.labels?.total;
+        if (!options) return;
+        if (displayedTotalsKey(chart, options, spec) === measured) return;
+      }
+      settlingCharts.add(chart);
+      try {
+        chart.update("none");
+      } finally {
+        settlingCharts.delete(chart);
+      }
+    }
+  };
   function reserveTotalLabelSpace(spec) {
     return (scale) => {
       const chart = scale.chart;
@@ -25598,7 +25644,7 @@ var gsmViz = (() => {
       if (!chart || !options) return;
       if (chart.isZoomedOrPanned?.()) return;
       if (!chart.chartArea) {
-        pendingCharts.add(chart);
+        measuredTotals.set(chart, PENDING);
         return;
       }
       const ctx = chart.ctx;
@@ -25613,45 +25659,35 @@ var gsmViz = (() => {
       const fromAxis = logarithmic ? (value) => 10 ** value : toAxis2;
       const axisMin = toAxis2(min3);
       let requiredMax = max3;
-      chart.data.datasets.forEach((dataset, datasetIndex) => {
-        if (dataset._backup_ || !chart.isDatasetVisible(datasetIndex)) {
-          return;
+      const measured = [];
+      forEachDisplayedTotal(chart, options, spec, (context) => {
+        measured.push(totalKey(context));
+        const { start: start2, end } = getBarSpan(chart, scale, context);
+        if (!(end > min3)) return;
+        const font = toFont(
+          (typeof options.font === "function" ? options.font(context) : options.font) ?? {}
+        );
+        const lines = toTextLines(
+          resolveLabelText(context, options, "total", spec)
+        );
+        if (lines.length === 0) return;
+        const needed = TOTAL_LABEL_OFFSET + 2 * LABEL_PADDING + measureLabel(ctx, lines, font, horizontal);
+        const minBarLength = context.dataset.minBarLength ?? 0;
+        const anchors = [[end, needed]];
+        if (minBarLength > 0 && start2 > min3) {
+          anchors.push([start2, needed + minBarLength]);
         }
-        dataset.data.forEach((_, dataIndex) => {
-          const context = {
-            active: false,
-            chart,
-            dataIndex,
-            dataset,
-            datasetIndex
-          };
-          if (!isLargeEnoughForTotal(context, options, spec)) return;
-          const { start: start2, end } = getBarSpan(chart, scale, context);
-          if (!(end > min3)) return;
-          const font = toFont(
-            (typeof options.font === "function" ? options.font(context) : options.font) ?? {}
+        anchors.forEach(([value, px]) => {
+          if (px >= length) return;
+          requiredMax = Math.max(
+            requiredMax,
+            fromAxis(
+              axisMin + (toAxis2(value) - axisMin) * length / (length - px)
+            )
           );
-          const lines = toTextLines(
-            resolveLabelText(context, options, "total", spec)
-          );
-          if (lines.length === 0) return;
-          const needed = TOTAL_LABEL_OFFSET + 2 * LABEL_PADDING + measureLabel(ctx, lines, font, horizontal);
-          const minBarLength = dataset.minBarLength ?? 0;
-          const anchors = [[end, needed]];
-          if (minBarLength > 0 && start2 > min3) {
-            anchors.push([start2, needed + minBarLength]);
-          }
-          anchors.forEach(([value, px]) => {
-            if (px >= length) return;
-            requiredMax = Math.max(
-              requiredMax,
-              fromAxis(
-                axisMin + (toAxis2(value) - axisMin) * length / (length - px)
-              )
-            );
-          });
         });
       });
+      measuredTotals.set(chart, measured.join(","));
       if (requiredMax > max3) {
         scale.max = requiredMax;
       }
@@ -25807,8 +25843,13 @@ var gsmViz = (() => {
 
   // src/bars/getPlugins/buildTooltip.js
   function buildTooltip(tooltip5, position, stat, ticks) {
-    const { format: format2, formatter: formatter2, ...rest } = tooltip5 || {};
-    const base = { enabled: true, ...rest };
+    const { format: format2, formatter: formatter2, filter: filter2, ...rest } = tooltip5 || {};
+    const base = {
+      enabled: true,
+      ...rest,
+      // Alignment placeholders stand in for absent rows; never describe them.
+      filter: (item, ...args) => !item.raw?._placeholder && (typeof filter2 !== "function" || filter2(item, ...args))
+    };
     if (ticks?.maxLength && !base.callbacks?.title) {
       base.callbacks = {
         ...base.callbacks,
@@ -25980,7 +26021,7 @@ var gsmViz = (() => {
     return labels.map(
       (cat) => pointByCategory.get(cat) || {
         [catKey]: cat,
-        [valKey]: 0,
+        [valKey]: null,
         _rawY: 0,
         _placeholder: true
       }
@@ -26763,9 +26804,17 @@ var gsmViz = (() => {
     return { ...state.selection, values: [...state.selection.values] };
   }
 
+  // src/bars/withoutPlaceholders.js
+  function withoutPlaceholders(activeElements, chart) {
+    return activeElements.filter(
+      ({ datasetIndex, index: index3 }) => !chart.data.datasets[datasetIndex]?.data?.[index3]?._placeholder
+    );
+  }
+
   // src/bars/onClick.js
-  function onClick2(event, activeElements, chart) {
+  function onClick2(event, allActiveElements, chart) {
     const spec = chart.data._spec_;
+    const activeElements = withoutPlaceholders(allActiveElements, chart);
     if (!activeElements.length) {
       if (spec.selection?.enabled) {
         const current = getSelection(chart);
@@ -26805,8 +26854,9 @@ var gsmViz = (() => {
   }
 
   // src/bars/onHover.js
-  function onHover2(event, activeElements, chart) {
+  function onHover2(event, allActiveElements, chart) {
     const spec = chart.data._spec_;
+    const activeElements = withoutPlaceholders(allActiveElements, chart);
     const target = event?.native?.target;
     const hasClickCallback = !!spec.callbacks?.onClick;
     const hasHoverCallback = !!spec.callbacks?.onHover;
@@ -26879,11 +26929,11 @@ var gsmViz = (() => {
         displayWhiteBackground(),
         nCategoriesToggle(),
         positionToggle(),
-        selectionLegendPlugin()
+        selectionLegendPlugin(),
+        totalLabelSpacePlugin
       ]
     });
     canvas.chart = chart;
-    settleTotalLabelSpace(chart);
     el.style.height = "";
     el.style.width = "";
     if (merged.theme.dynamicSizing) {
