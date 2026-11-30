@@ -320,7 +320,10 @@ whose `annotations.lines` rows carry `facet.field` with another facet's value
 throws; rows for the child's own facet, and rows without the field, are
 allowed. A grouped `annotations.lines` layer replaced by a child update keeps
 the grid-wide group order, and therefore its colors, for the layer at the same
-index when its `mapping.group` is unchanged and the update sets no `order`.
+index when its `mapping.group` is unchanged and the update sets no `order`; such
+an update throws if it introduces a group outside that shared order, because the
+new group's fallback color could differ between panels. Set the layer's `order`
+explicitly or reinvoke `facetPoints` to add groups.
 
 When a child update clears that chart's selection, the clear is propagated to
 siblings using the same rules as a programmatic `clearSelection`.
