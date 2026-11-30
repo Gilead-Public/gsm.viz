@@ -70,6 +70,14 @@ export default function reserveTotalLabelSpace(spec) {
         const { min, max } = scale;
         if (!(length > 0) || !(max > min)) return;
 
+        // Logarithmic axes place values by log10, so solve for the maximum in
+        // that space; it is undefined when the axis includes zero.
+        const logarithmic = scale.type === 'logarithmic';
+        if (logarithmic && !(min > 0)) return;
+        const toAxis = logarithmic ? Math.log10 : (value) => value;
+        const fromAxis = logarithmic ? (value) => 10 ** value : toAxis;
+        const axisMin = toAxis(min);
+
         let requiredMax = max;
 
         chart.data.datasets.forEach((dataset, datasetIndex) => {
@@ -108,7 +116,11 @@ export default function reserveTotalLabelSpace(spec) {
 
                 requiredMax = Math.max(
                     requiredMax,
-                    min + ((end - min) * length) / (length - needed)
+                    fromAxis(
+                        axisMin +
+                            ((toAxis(end) - axisMin) * length) /
+                                (length - needed)
+                    )
                 );
             });
         });

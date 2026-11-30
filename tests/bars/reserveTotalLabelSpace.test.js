@@ -22,6 +22,7 @@ describe('bars/reserveTotalLabelSpace (#565)', () => {
         datasets,
         hidden = [],
         zoomed = false,
+        type = 'linear',
         measure = (text) => ({ width: text.length * 10 }),
     }) {
         const axis = horizontal ? 'x' : 'y';
@@ -44,6 +45,7 @@ describe('bars/reserveTotalLabelSpace (#565)', () => {
             max,
             width: horizontal ? length : 50,
             height: horizontal ? 50 : length,
+            type,
             options: { stacked },
             isHorizontal: () => horizontal,
         };
@@ -131,5 +133,21 @@ describe('bars/reserveTotalLabelSpace (#565)', () => {
         });
         reserveTotalLabelSpace(totalSpec())(scale);
         expect(scale.max).toBe(100);
+    });
+
+    test('computes headroom in log space on a logarithmic axis', () => {
+        const scale = makeScale({
+            type: 'logarithmic',
+            min: 1,
+            max: 100,
+            datasets: [{ data: [{ y: 'A', x: 100 }] }],
+        });
+        reserveTotalLabelSpace(totalSpec())(scale);
+        // The bar end must sit `needed` px before the edge in log10 space.
+        const needed = 30 + LABEL_GAP;
+        const fraction =
+            (Math.log10(scale.max) - Math.log10(100)) /
+            (Math.log10(scale.max) - Math.log10(1));
+        expect(fraction * 300).toBeCloseTo(needed);
     });
 });
