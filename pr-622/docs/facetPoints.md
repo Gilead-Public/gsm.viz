@@ -178,6 +178,43 @@ authoritative, including when that facet axis is marked free.
 When all global values on an axis are equal, `facetPoints` expands the domain to
 a finite usable range. Log domains remain positive.
 
+### Facet-aware auxiliary lines
+
+An `annotations.lines` layer is repeated in every child when none of its data
+rows contains `facet.field`. When that field is present, rows are split by the
+same typed and missing-value rules as points:
+
+```js
+facet: { field: 'snapshot' },
+annotations: {
+    lines: [
+        {
+            data: thresholdRows, // includes a snapshot field
+            mapping: {
+                x: 'denominator',
+                y: 'limit',
+                group: 'threshold',
+            },
+        },
+    ],
+}
+```
+
+Each child then receives only its matching threshold rows. Facet-aware line rows
+for values excluded by `facet.order` do not expand the shared domain, and their
+groups take no legend entry or palette slot. Without `facet.order`, every row in
+a facet-aware layer must match a rendered facet: a row whose facet value has no
+panel (for example `'20260930'` against numeric point snapshots) throws instead
+of being dropped. On the full grid, every row in a facet-aware layer must also
+include `facet.field`, with or without `facet.order`; set it to `null` for the
+missing-value panel, and put common curves in a separate layer without the
+field. Reference lines remain global. All auxiliary
+rows are still validated before this allowlist filtering, so an invalid
+coordinate, group, log value, or facet identity cannot be hidden in an
+unrendered panel. This distinction supports both
+one common guide curve and snapshot-specific threshold curves without adding a
+separate annotation-facet option.
+
 ## Global styles and legends
 
 Color and shape levels are resolved once across the complete source data.
@@ -210,7 +247,8 @@ facet: {
 
 Set `sync: false` for local toggles or `display: false` to hide all child
 legends. Point datasets are matched by typed color/shape identity, not label or
-array index. Auxiliary lines are matched by their consistent layer order.
+array index. Auxiliary lines are matched by original layer and typed group
+identity, so a group absent from one facet cannot toggle an unrelated line.
 
 ## Linked hover, selection, and callbacks
 
@@ -277,7 +315,15 @@ calls. Because ghost datasets and legend order come from the global templates,
 a child update that would change any point group's color, shape, or legend
 order (for example through `scales.color.order`, `scales.color.palette`, or
 `scales.shape.order`) throws before the chart is modified; restating the shared
-order is allowed.
+order is allowed. A child cannot widen the shared domain either, so an update
+whose `annotations.lines` rows carry `facet.field` with another facet's value
+throws; rows for the child's own facet, and rows without the field, are
+allowed. A grouped `annotations.lines` layer replaced by a child update keeps
+the grid-wide group order, and therefore its colors, for the layer at the same
+index when its `mapping.group` is unchanged and the update sets no `order`; such
+an update throws if it introduces a group outside that shared order, because the
+new group's fallback color could differ between panels. Set the layer's `order`
+explicitly or reinvoke `facetPoints` to add groups.
 
 When a child update clears that chart's selection, the clear is propagated to
 siblings using the same rules as a programmatic `clearSelection`.
@@ -307,7 +353,11 @@ The label and canvas-container order reflects `facet.label.position`. Layout can
 be customized with these classes in addition to `nCol` and `chartHeight`.
 
 Each child canvas retains the points text alternative, no-data message,
-color/shape encoding summary, and keyboard/live selection behavior. Visible
-facet labels provide the panel context without creating per-point DOM nodes.
-Each canvas also has `aria-describedby` pointing at its facet label, so assistive
-technology announces which panel is focused.
+color/shape encoding summary, and keyboard/live selection behavior. Its
+accessible summary is prefixed with `Facet <field>: <value>.`, including after
+local child updates. String values are quoted in this context so numeric and
+string facets such as `1` and `'1'` remain distinct. Missing and literal
+`"(Missing)"` facet values also remain distinct. Visible facet labels provide
+the same panel context without creating per-point DOM nodes. Each canvas also
+has `aria-describedby` pointing at its facet label, so assistive technology
+announces which panel is focused.

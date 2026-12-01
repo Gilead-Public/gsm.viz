@@ -29902,7 +29902,7 @@ var gsmViz = (() => {
     const palette = line.palette || defaultPalette;
     return level ? palette[index3 % palette.length] : line.color ?? DEFAULT_COLOR;
   }
-  function makeDataset(line, data, color3, label) {
+  function makeDataset(line, data, color3, label, layerIndex) {
     return {
       type: "line",
       label,
@@ -29920,6 +29920,7 @@ var gsmViz = (() => {
       pointStyle: "line",
       order: 1,
       _annotation: true,
+      _annotationLayer: layerIndex,
       _showInLegend: line.showInLegend ?? false
     };
   }
@@ -29952,7 +29953,8 @@ var gsmViz = (() => {
           line,
           records.map(({ point }) => point),
           line.color ?? line.palette?.[0] ?? DEFAULT_COLOR,
-          line.label ?? ""
+          line.label ?? "",
+          layerIndex
         )
       ];
     }
@@ -29969,7 +29971,8 @@ var gsmViz = (() => {
         line,
         groups2.get(getLevelKey2(level)) || [],
         getColor2(level, index3, line, spec.scales.color.palette),
-        label
+        label,
+        layerIndex
       );
       dataset._annotationGroup = level.value;
       dataset._annotationGroupMissing = level.missing;
@@ -32917,6 +32920,146 @@ var gsmViz = (() => {
     return chart;
   }
 
+  // src/facetPoints/splitData.js
+  var MISSING_LABEL2 = "(Missing)";
+  function normalizeFacetValue(value) {
+    return value === void 0 || value === null || value === "" || typeof value === "string" && value.trim().length === 0 || typeof value === "number" && Number.isNaN(value) ? null : value;
+  }
+  function formatFacetValue(value) {
+    if (value === null) return MISSING_LABEL2;
+    return value === MISSING_LABEL2 ? JSON.stringify(value) : String(value);
+  }
+  function splitData2(data, field, order) {
+    const facets = /* @__PURE__ */ new Map();
+    const ordered = order !== void 0;
+    if (ordered) {
+      order.forEach((value) => {
+        facets.set(normalizeFacetValue(value), []);
+      });
+    }
+    data.forEach((row) => {
+      const value = normalizeFacetValue(row?.[field]);
+      if (ordered && !facets.has(value)) return;
+      if (!facets.has(value)) facets.set(value, []);
+      facets.get(value).push(row);
+    });
+    return facets;
+  }
+
+  // src/facetPoints/accessibility.js
+  function applyFacetContext(chart, state) {
+    const currentLabel = chart.canvas.getAttribute("aria-label") || "";
+    const baseLabel = currentLabel === state.label ? state.baseLabel : currentLabel;
+    const formattedFacetValue = typeof state.value === "string" ? JSON.stringify(state.value) : formatFacetValue(state.value);
+    const facetLabel = `Facet ${state.field}: ${formattedFacetValue}.`;
+    const label = baseLabel ? `${facetLabel} ${baseLabel}` : facetLabel;
+    setAccessibleLabel(chart.canvas, label);
+    chart._facetPointsAccessibility = {
+      ...state,
+      baseLabel,
+      label
+    };
+  }
+  function setFacetAccessibleLabel(chart, field, value) {
+    applyFacetContext(chart, { field, value });
+  }
+  function refreshFacetAccessibleLabel(chart) {
+    if (chart._facetPointsAccessibility) {
+      applyFacetContext(chart, chart._facetPointsAccessibility);
+    }
+  }
+
+  // src/facetPoints/facetLines.js
+  function isMissingGroup(value) {
+    return value === null || value === void 0 || value === "" || typeof value === "string" && value.trim().length === 0 || typeof value === "number" && Number.isNaN(value);
+  }
+  function isFacetAware(line, facetField) {
+    return line.data.some(
+      (row) => row !== null && row !== void 0 && Object.prototype.hasOwnProperty.call(row, facetField)
+    );
+  }
+  function validateFacetLines(lines, facetField) {
+    lines.forEach((line, lineIndex) => {
+      if (!isFacetAware(line, facetField)) return;
+      line.data.forEach((row, rowIndex) => {
+        const value = normalizeFacetValue(row?.[facetField]);
+        if (value !== null && typeof value !== "string" && (typeof value !== "number" || !Number.isFinite(value))) {
+          throw new Error(
+            `spec.annotations.lines[${lineIndex}].data[${rowIndex}].${facetField} mapped by spec.facet.field must be a string, finite number, or missing`
+          );
+        }
+      });
+    });
+  }
+  function addGroup(order, seen, value) {
+    const key = getGroupKey(value);
+    if (!seen.has(key)) {
+      seen.add(key);
+      order.push(isMissingGroup(value) ? null : value);
+    }
+  }
+  function getGroupKey(value) {
+    return isMissingGroup(value) ? "missing" : JSON.stringify([typeof value, value]);
+  }
+  function prepareFacetLines(spec, facetValues, complete = false) {
+    const { lines } = spec.annotations;
+    const { field } = spec.facet;
+    validateFacetLines(lines, field);
+    structureLines(spec);
+    const byFacet = new Map(facetValues.map((value) => [value, []]));
+    const facetAwareByFacet = new Map(facetValues.map((value) => [value, []]));
+    const common = [];
+    lines.forEach((line, lineIndex) => {
+      const facetAware = isFacetAware(line, field);
+      const partitions = facetAware ? new Map(facetValues.map((value) => [value, []])) : void 0;
+      const order = line.mapping.group ? [...line.order || []] : void 0;
+      const seenGroups = order ? new Set((line.order || []).map((value) => getGroupKey(value))) : void 0;
+      line.data.forEach((row, rowIndex) => {
+        if (facetAware) {
+          if (complete && (row === null || typeof row !== "object" || !Object.prototype.hasOwnProperty.call(row, field))) {
+            throw new Error(
+              `spec.annotations.lines[${lineIndex}].data[${rowIndex}] omits ${field} in a facet-aware layer; set ${field} to null for the missing facet or move common rows to a separate layer`
+            );
+          }
+          const partition = partitions.get(
+            normalizeFacetValue(row?.[field])
+          );
+          if (!partition) {
+            if (complete && spec.facet.order === void 0) {
+              throw new Error(
+                `spec.annotations.lines[${lineIndex}].data[${rowIndex}].${field} (${JSON.stringify(
+                  row?.[field]
+                )}) does not match any rendered facet`
+              );
+            }
+            return;
+          }
+          partition.push(row);
+        }
+        if (order) addGroup(order, seenGroups, row?.[line.mapping.group]);
+      });
+      const makeLine = (data) => ({
+        ...line,
+        ...order ? { order } : {},
+        data
+      });
+      if (facetAware) {
+        facetValues.forEach((facetValue) => {
+          const prepared = makeLine(partitions.get(facetValue));
+          byFacet.get(facetValue).push(prepared);
+          facetAwareByFacet.get(facetValue).push(prepared);
+        });
+      } else {
+        const prepared = makeLine([...line.data]);
+        common.push(prepared);
+        facetValues.forEach(
+          (facetValue) => byFacet.get(facetValue).push(prepared)
+        );
+      }
+    });
+    return { byFacet, facetAwareByFacet, common };
+  }
+
   // src/facetPoints/buildSubSpec.js
   function getScale(scale) {
     return {
@@ -32939,7 +33082,13 @@ var gsmViz = (() => {
     wrappedCallbacks.add(wrapped);
     return wrapped;
   }
-  function buildSubSpec2(facetValue, mergedSpec, globalScales, globalStyles) {
+  function getAnnotations(annotations5, preparedLines, facetValue) {
+    return {
+      ...annotations5,
+      lines: preparedLines.byFacet.get(facetValue)
+    };
+  }
+  function buildSubSpec2(facetValue, mergedSpec, globalScales, globalStyles, preparedLines = prepareFacetLines(mergedSpec, [facetValue])) {
     const { data, facet, callbacks, ...pointsSpec } = mergedSpec;
     const scales2 = Object.fromEntries(
       Object.entries(mergedSpec.scales).map(([name, scale]) => [
@@ -32963,6 +33112,11 @@ var gsmViz = (() => {
     }
     return {
       ...pointsSpec,
+      annotations: getAnnotations(
+        pointsSpec.annotations,
+        preparedLines,
+        facetValue
+      ),
       scales: scales2,
       callbacks: {
         onClick: wrapCallback(callbacks.onClick, facetValue),
@@ -33042,19 +33196,39 @@ var gsmViz = (() => {
   }
   function addDomain(result, axis, values, spec) {
     if (spec.facet.scales[axis].free) return;
-    const domain = getDomain2(values, spec.scales[axis]);
+    const scale = spec.scales[axis];
+    const domain = getDomain2([...values, ...scale.breaks], scale);
     if (domain !== void 0) {
       result[`${axis}Min`] = domain[0];
       result[`${axis}Max`] = domain[1];
     }
   }
-  function computeGlobalScales2(facetDataMap, spec) {
+  function computeGlobalScales2(facetDataMap, spec, preparedLines = prepareFacetLines(spec, [...facetDataMap.keys()])) {
     const domains = { x: [], y: [] };
-    facetDataMap.forEach((facetData) => {
+    facetDataMap.forEach((facetData, facetValue) => {
       const pointData = structureData4({ ...spec, data: facetData });
       collectDatasetValues(domains, pointData.datasets);
+      const lines = preparedLines.facetAwareByFacet.get(facetValue);
+      collectDatasetValues(
+        domains,
+        structureLines({
+          ...spec,
+          annotations: { ...spec.annotations, lines }
+        })
+      );
     });
-    collectDatasetValues(domains, structureLines(spec));
+    if (facetDataMap.size > 0) {
+      collectDatasetValues(
+        domains,
+        structureLines({
+          ...spec,
+          annotations: {
+            ...spec.annotations,
+            lines: preparedLines.common
+          }
+        })
+      );
+    }
     collectReferenceValues(domains, spec);
     const result = {};
     addDomain(result, "x", domains.x, spec);
@@ -33066,39 +33240,24 @@ var gsmViz = (() => {
   function getAnnotationOrdinal(datasets, index3) {
     return datasets.slice(0, index3 + 1).filter((dataset) => dataset._annotation).length;
   }
+  function getAnnotationIdentity(dataset, datasets, index3) {
+    if (!Number.isInteger(dataset._annotationLayer)) {
+      return JSON.stringify([
+        "annotation",
+        getAnnotationOrdinal(datasets, index3)
+      ]);
+    }
+    const hasGroup = Object.prototype.hasOwnProperty.call(
+      dataset,
+      "_annotationGroup"
+    );
+    const group2 = !hasGroup ? ["ungrouped"] : dataset._annotationGroupMissing ? ["group", "missing"] : ["group", typeof dataset._annotationGroup, dataset._annotationGroup];
+    return JSON.stringify(["annotation", dataset._annotationLayer, group2]);
+  }
   function getLegendIdentity(chart, index3) {
     const dataset = chart.data.datasets[index3];
     const pointIdentity = getDatasetIdentity(dataset, chart.data._spec_);
-    return pointIdentity === void 0 ? JSON.stringify([
-      "annotation",
-      getAnnotationOrdinal(chart.data.datasets, index3)
-    ]) : pointIdentity;
-  }
-
-  // src/facetPoints/splitData.js
-  var MISSING_LABEL2 = "(Missing)";
-  function normalizeFacetValue(value) {
-    return value === void 0 || value === null || value === "" || typeof value === "string" && value.trim().length === 0 || typeof value === "number" && Number.isNaN(value) ? null : value;
-  }
-  function formatFacetValue(value) {
-    if (value === null) return MISSING_LABEL2;
-    return value === MISSING_LABEL2 ? JSON.stringify(value) : String(value);
-  }
-  function splitData2(data, field, order) {
-    const facets = /* @__PURE__ */ new Map();
-    const ordered = order !== void 0;
-    if (ordered) {
-      order.forEach((value) => {
-        facets.set(normalizeFacetValue(value), []);
-      });
-    }
-    data.forEach((row) => {
-      const value = normalizeFacetValue(row?.[field]);
-      if (ordered && !facets.has(value)) return;
-      if (!facets.has(value)) facets.set(value, []);
-      facets.get(value).push(row);
-    });
-    return facets;
+    return pointIdentity === void 0 ? getAnnotationIdentity(dataset, chart.data.datasets, index3) : pointIdentity;
   }
 
   // src/facetPoints/globalStyles.js
@@ -33581,12 +33740,26 @@ var gsmViz = (() => {
   function decorateChart(chart, charts, templates, legend5, hidden) {
     chart.options.plugins.legend.display = legend5.display && chart.options.plugins.legend.display;
     applyGlobalStyles(chart, templates, hidden);
+    refreshFacetAccessibleLabel(chart);
     const activeCharts = charts.filter((sibling) => sibling.canvas);
     syncHover(activeCharts);
     syncSelection2(activeCharts);
     syncLegendClicks2(activeCharts, { sync: legend5.sync });
   }
-  function validateUpdate(chart, name, args, templates, mapping) {
+  function rejectForeignFacetLines(spec, field, facetValue) {
+    spec?.annotations?.lines?.forEach((line, lineIndex) => {
+      if (!Array.isArray(line?.data)) return;
+      const rowIndex = line.data.findIndex(
+        (row) => row !== null && typeof row === "object" && Object.prototype.hasOwnProperty.call(row, field) && normalizeFacetValue(row[field]) !== facetValue
+      );
+      if (rowIndex !== -1) {
+        throw new Error(
+          `facetPoints child updates cannot add annotation rows for another facet (annotations.lines[${lineIndex}].data[${rowIndex}].${field}); reinvoke facetPoints to update the grid`
+        );
+      }
+    });
+  }
+  function validateUpdate(chart, name, args, templates, mapping, facet) {
     let data;
     let spec;
     if (name === "updateData") {
@@ -33596,6 +33769,7 @@ var gsmViz = (() => {
     } else {
       ({ data, spec } = getUpdateSpec(chart, args[0]));
     }
+    rejectForeignFacetLines(spec, facet.field, facet.value);
     const state = buildState(data, spec);
     if (["color", "shape"].some(
       (aesthetic) => spec.mapping?.[aesthetic] !== mapping[aesthetic]
@@ -33705,6 +33879,35 @@ var gsmViz = (() => {
       mapping
     );
   }
+  function withSharedLineOrders(chart, spec) {
+    if (!isPlainObject4(spec) || !isPlainObject4(spec.annotations)) return spec;
+    const { lines } = spec.annotations;
+    if (!Array.isArray(lines)) return spec;
+    const current = chart.data._spec_.annotations?.lines ?? [];
+    return {
+      ...spec,
+      annotations: {
+        ...spec.annotations,
+        lines: lines.map((line, index3) => {
+          const shared = current[index3];
+          if (!isPlainObject4(line) || line.order !== void 0 || line.mapping?.group === void 0 || line.mapping.group !== shared?.mapping?.group || !Array.isArray(shared.order)) {
+            return line;
+          }
+          const sharedKeys = new Set(shared.order.map(getGroupKey));
+          const groups2 = Array.isArray(line.data) ? line.data.map((row) => row?.[line.mapping.group]) : [];
+          const outside = groups2.findIndex(
+            (value) => !sharedKeys.has(getGroupKey(value))
+          );
+          if (outside !== -1) {
+            throw new Error(
+              `facetPoints child updates cannot add auxiliary line group ${JSON.stringify(groups2[outside]) ?? "undefined"} outside the shared order (annotations.lines[${index3}]); set annotations.lines[${index3}].order or reinvoke facetPoints`
+            );
+          }
+          return { ...line, order: [...shared.order] };
+        })
+      }
+    };
+  }
   function wrapSpecCallbacks(spec, facetValue) {
     if (!isPlainObject4(spec) || !isPlainObject4(spec.callbacks)) return spec;
     const callbacks = { ...spec.callbacks };
@@ -33715,7 +33918,7 @@ var gsmViz = (() => {
     });
     return { ...spec, callbacks };
   }
-  function syncUpdates(charts, globalStyles, globalScales, legend5, facetValues, mapping) {
+  function syncUpdates(charts, globalStyles, globalScales, legend5, facetValues, mapping, field) {
     const { templates } = globalStyles;
     const sharedScales = getSharedScales(globalStyles, globalScales);
     charts.forEach((chart, chartIndex) => {
@@ -33724,6 +33927,7 @@ var gsmViz = (() => {
         const update = chart.helpers[name];
         chart.helpers[name] = function(chartInstance, ...args) {
           const index3 = specIndex[name];
+          args[index3] = withSharedLineOrders(chartInstance, args[index3]);
           args[index3] = withSharedScales(
             chartInstance,
             name,
@@ -33731,7 +33935,10 @@ var gsmViz = (() => {
             sharedScales,
             mapping
           );
-          validateUpdate(chartInstance, name, args, templates, mapping);
+          validateUpdate(chartInstance, name, args, templates, mapping, {
+            field,
+            value: facetValues[chartIndex]
+          });
           const hidden = getHiddenIdentities(chartInstance);
           args[index3] = wrapSpecCallbacks(
             args[index3],
@@ -33911,9 +34118,10 @@ var gsmViz = (() => {
     }
     const merged = mergeSpec5(data, spec);
     const facets = splitData2(data, merged.facet.field, merged.facet.order);
-    const globalScales = computeGlobalScales2(facets, merged);
-    const globalStyles = getGlobalStyles(facets, merged);
     const facetValues = [...facets.keys()];
+    const preparedLines = prepareFacetLines(merged, facetValues, true);
+    const globalScales = computeGlobalScales2(facets, merged, preparedLines);
+    const globalStyles = getGlobalStyles(facets, merged);
     const { containers, labels, grid } = renderGrid2(
       parent,
       facetValues,
@@ -33925,7 +34133,13 @@ var gsmViz = (() => {
         const chart = points(
           containers.get(facetValue),
           facets.get(facetValue),
-          buildSubSpec2(facetValue, merged, globalScales, globalStyles)
+          buildSubSpec2(
+            facetValue,
+            merged,
+            globalScales,
+            globalStyles,
+            preparedLines
+          )
         );
         charts.push(chart);
         chart.canvas.setAttribute(
@@ -33934,6 +34148,7 @@ var gsmViz = (() => {
         );
         chart.options.plugins.legend.display = merged.facet.legend.display && chart.options.plugins.legend.display;
         applyGlobalStyles(chart, globalStyles.templates);
+        setFacetAccessibleLabel(chart, merged.facet.field, facetValue);
       });
       syncHover(charts);
       syncSelection2(charts);
@@ -33944,7 +34159,8 @@ var gsmViz = (() => {
         globalScales,
         merged.facet.legend,
         facetValues,
-        merged.mapping
+        merged.mapping,
+        merged.facet.field
       );
     } catch (error) {
       charts.forEach((chart) => chart.destroy());
