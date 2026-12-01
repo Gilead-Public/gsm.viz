@@ -3,7 +3,10 @@ import { wrapCallback } from './buildSubSpec.js';
 import getLegendIdentity from './legendIdentity.js';
 import buildState from '../points/buildState.js';
 import { getUpdateSpec } from '../points/updateSpec.js';
+import { refreshFacetAccessibleLabel } from './accessibility.js';
 import { applyGlobalStyles } from './globalStyles.js';
+import { getGroupKey } from './facetLines.js';
+import { normalizeFacetValue } from './splitData.js';
 import syncHover from './syncHover.js';
 import syncLegendClicks from './syncLegendClicks.js';
 import syncSelection, { propagateDroppedSelection } from './syncSelection.js';
@@ -24,13 +27,34 @@ function decorateChart(chart, charts, templates, legend, hidden) {
     chart.options.plugins.legend.display =
         legend.display && chart.options.plugins.legend.display;
     applyGlobalStyles(chart, templates, hidden);
+    refreshFacetAccessibleLabel(chart);
     const activeCharts = charts.filter((sibling) => sibling.canvas);
     syncHover(activeCharts);
     syncSelection(activeCharts);
     syncLegendClicks(activeCharts, { sync: legend.sync });
 }
 
-function validateUpdate(chart, name, args, templates, mapping) {
+// A child cannot widen the shared domain, so it may only draw its own rows.
+function rejectForeignFacetLines(spec, field, facetValue) {
+    spec?.annotations?.lines?.forEach((line, lineIndex) => {
+        if (!Array.isArray(line?.data)) return;
+
+        const rowIndex = line.data.findIndex(
+            (row) =>
+                row !== null &&
+                typeof row === 'object' &&
+                Object.prototype.hasOwnProperty.call(row, field) &&
+                normalizeFacetValue(row[field]) !== facetValue
+        );
+        if (rowIndex !== -1) {
+            throw new Error(
+                `facetPoints child updates cannot add annotation rows for another facet (annotations.lines[${lineIndex}].data[${rowIndex}].${field}); reinvoke facetPoints to update the grid`
+            );
+        }
+    });
+}
+
+function validateUpdate(chart, name, args, templates, mapping, facet) {
     let data;
     let spec;
 
@@ -42,6 +66,7 @@ function validateUpdate(chart, name, args, templates, mapping) {
         ({ data, spec } = getUpdateSpec(chart, args[0]));
     }
 
+    rejectForeignFacetLines(spec, facet.field, facet.value);
     const state = buildState(data, spec);
     if (
         ['color', 'shape'].some(
@@ -184,6 +209,49 @@ function withSharedScales(chart, name, spec, sharedScales, mapping) {
     );
 }
 
+// Replacing a grouped layer keeps the grid-wide group order, and so the
+// palette slots, unless the update sets its own order or regroups the layer.
+function withSharedLineOrders(chart, spec) {
+    if (!isPlainObject(spec) || !isPlainObject(spec.annotations)) return spec;
+    const { lines } = spec.annotations;
+    if (!Array.isArray(lines)) return spec;
+
+    const current = chart.data._spec_.annotations?.lines ?? [];
+    return {
+        ...spec,
+        annotations: {
+            ...spec.annotations,
+            lines: lines.map((line, index) => {
+                const shared = current[index];
+                if (
+                    !isPlainObject(line) ||
+                    line.order !== undefined ||
+                    line.mapping?.group === undefined ||
+                    line.mapping.group !== shared?.mapping?.group ||
+                    !Array.isArray(shared.order)
+                ) {
+                    return line;
+                }
+                const sharedKeys = new Set(shared.order.map(getGroupKey));
+                const groups = Array.isArray(line.data)
+                    ? line.data.map((row) => row?.[line.mapping.group])
+                    : [];
+                const outside = groups.findIndex(
+                    (value) => !sharedKeys.has(getGroupKey(value))
+                );
+                if (outside !== -1) {
+                    throw new Error(
+                        `facetPoints child updates cannot add auxiliary line group ${
+                            JSON.stringify(groups[outside]) ?? 'undefined'
+                        } outside the shared order (annotations.lines[${index}]); set annotations.lines[${index}].order or reinvoke facetPoints`
+                    );
+                }
+                return { ...line, order: [...shared.order] };
+            }),
+        },
+    };
+}
+
 // Callbacks supplied by a later update still receive the facet value.
 function wrapSpecCallbacks(spec, facetValue) {
     if (!isPlainObject(spec) || !isPlainObject(spec.callbacks)) return spec;
@@ -206,6 +274,7 @@ function wrapSpecCallbacks(spec, facetValue) {
  * @param {Object} legend - Merged facet legend options.
  * @param {Array} facetValues - Typed facet identity for each child chart.
  * @param {Object} mapping - Merged facet mapping used for the global styles.
+ * @param {string} field - Facet field used to split points and line rows.
  */
 export default function syncUpdates(
     charts,
@@ -213,7 +282,8 @@ export default function syncUpdates(
     globalScales,
     legend,
     facetValues,
-    mapping
+    mapping,
+    field
 ) {
     const { templates } = globalStyles;
     const sharedScales = getSharedScales(globalStyles, globalScales);
@@ -226,6 +296,7 @@ export default function syncUpdates(
 
             chart.helpers[name] = function (chartInstance, ...args) {
                 const index = specIndex[name];
+                args[index] = withSharedLineOrders(chartInstance, args[index]);
                 args[index] = withSharedScales(
                     chartInstance,
                     name,
@@ -233,7 +304,10 @@ export default function syncUpdates(
                     sharedScales,
                     mapping
                 );
-                validateUpdate(chartInstance, name, args, templates, mapping);
+                validateUpdate(chartInstance, name, args, templates, mapping, {
+                    field,
+                    value: facetValues[chartIndex],
+                });
                 const hidden = getHiddenIdentities(chartInstance);
                 args[index] = wrapSpecCallbacks(
                     args[index],
