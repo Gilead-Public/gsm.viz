@@ -19,6 +19,10 @@
 - Add optional `scales.size.domain` and `scales.opacity.domain` to `points` for fixed continuous aesthetic domains, and keep numeric and string color levels such as `1` and `'1'` distinct in explicit color orders (#581).
 - Qualify Status Tracker, Premature Deaths, and `Visualize_Scatter` migration contracts; add facet-specific auxiliary curves that reject unmatched facet rows and cross-facet child updates, explicit facet context in accessible summaries, combined edge regressions, and a non-thresholded 10,000-point render/update benchmark (#582).
 
+### New: `metricOverview` Module
+
+- Add `metricOverview(element, data, spec)`: one metric's value, numerator and denominator for one group, labelled from its `Reporting_Metrics` row and shown as given in its `Reporting_Results` row, never recalculated. The spec chooses the study, group level, group and snapshot, the list fields, labels, d3-format number formats and the text for unavailable values and the empty state. A `header` layout gives the bar-chart header (metric name, percent, numerator / denominator), and its builder is exported for reuse by other widgets. The header takes keyboard focus and shows the numerator and denominator labels while focused (#618).
+
 ### `bars`
 
 - Add `theme.dynamicValueAxis` so the value axis of `fill` and percent bar charts fits the visible categories instead of a fixed 0–100% (#606).
