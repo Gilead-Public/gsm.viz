@@ -18,6 +18,14 @@
 - Add `facetPoints(element, data, spec)` for ordered and explicitly empty point-chart small multiples with independently fixed/free numeric axes, global composite legends, typed legend synchronization, keyed hover/selection, facet-aware callbacks, and safe full-grid rerendering (#580, #581).
 - Add optional `scales.size.domain` and `scales.opacity.domain` to `points` for fixed continuous aesthetic domains, and keep numeric and string color levels such as `1` and `'1'` distinct in explicit color orders (#581).
 
+### New: `metricOverview` Module
+
+- Add `metricOverview(element, data, spec)`: one metric's value, numerator and denominator for one group, labelled from its `Reporting_Metrics` row and shown as given in its `Reporting_Results` row, never recalculated. The spec chooses the study, group level, group and snapshot, the list fields, labels, d3-format number formats and the text for unavailable values and the empty state. A `header` layout gives the bar-chart header (metric name, percent, numerator / denominator), and its builder is exported for reuse by other widgets. The header takes keyboard focus and shows the numerator and denominator labels while focused (#618).
+
+### New: `metricDistribution` Module
+
+- Add the `metricDistribution(element, data, spec)` widget, which displays one metric's `Reporting_Distributions` rows at one group as Layout A horizontal bars under the `metricOverview` header (configurable through `spec.header`): sections per source and variable (numerator first by default), bars by descending count with "Not recorded" last, a top-N limit collapsing the rest into "+ k more", one value per bar by default (counts for reason sections, one percentage of a named population for status sections) with business labels, status colours with a neutral fallback, automatic footnotes, and empty and missing states. The widget never sums rows (#619).
+
 ### `bars`
 
 - Add `theme.dynamicValueAxis` so the value axis of `fill` and percent bar charts fits the visible categories instead of a fixed 0–100% (#606).
