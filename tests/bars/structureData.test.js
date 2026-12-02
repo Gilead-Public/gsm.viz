@@ -1758,4 +1758,43 @@ describe('bars/structureData – theme.minBarLength (#564)', () => {
         const result = structureData({ ...spec, theme: { minBarLength: 0 } });
         expect(result.datasets[0].minBarLength).toBe(0);
     });
+
+    test.each(['stack', 'fill'])(
+        'omits explicit zero segments only when their stack category has nonzero data (%s)',
+        (position) => {
+            const result = structureData({
+                data: [
+                    { cat: 'A', group: 'SAE', val: 0 },
+                    { cat: 'A', group: 'AE', val: 5 },
+                    { cat: 'B', group: 'SAE', val: 0 },
+                    { cat: 'B', group: 'AE', val: 0 },
+                ],
+                mapping: { x: 'cat', y: 'val', fill: 'group' },
+                orientation: 'vertical',
+                position,
+                scales: { x: {}, y: {}, fill: {} },
+                theme: { minBarLength: 2 },
+            });
+            const points = result.datasets.flatMap((dataset) => dataset.data);
+
+            expect(points).toEqual(
+                expect.arrayContaining([
+                    expect.objectContaining({
+                        x: 'A',
+                        _datum: expect.objectContaining({ val: 5 }),
+                    }),
+                ])
+            );
+            expect(
+                points.filter(
+                    (point) => point.x === 'A' && point._datum.val === 0
+                )
+            ).toHaveLength(0);
+            expect(
+                points.filter(
+                    (point) => point.x === 'B' && point._datum.val === 0
+                )
+            ).toHaveLength(2);
+        }
+    );
 });
