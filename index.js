@@ -32689,6 +32689,92 @@ var gsmViz = (() => {
     }
   }
 
+  // src/timeSeries/isStudyMetric.js
+  function isStudyMetric(config) {
+    return config.GroupLevel === "Study" && config.y === "Metric";
+  }
+
+  // src/timeSeries/compileMetricFormat.js
+  var NUMERIC_SCALES = ["linear", "logarithmic"];
+  function compileMetricFormat(config) {
+    const { metricFormat } = config;
+    if (metricFormat === null) return null;
+    if (typeof metricFormat !== "string")
+      throw new Error(
+        `timeSeries: metricFormat must be a d3 format string, but received ${typeof metricFormat}.`
+      );
+    let formatter2;
+    try {
+      formatter2 = format(metricFormat);
+    } catch {
+      throw new Error(
+        `timeSeries: metricFormat "${metricFormat}" is not a valid d3 format specifier.`
+      );
+    }
+    if (!isStudyMetric(config)) return null;
+    if (!NUMERIC_SCALES.includes(config.yType))
+      throw new Error(
+        `timeSeries: metricFormat needs a numeric y-axis (yType 'linear' or 'logarithmic'), but yType is "${config.yType}".`
+      );
+    return formatter2;
+  }
+
+  // src/timeSeries/checkTheme.js
+  function isPlainObject5(value) {
+    if (value === null || typeof value !== "object" || Array.isArray(value))
+      return false;
+    const prototype = Object.getPrototypeOf(value);
+    return prototype === Object.prototype || prototype === null;
+  }
+  var isText = (value) => typeof value === "string" && value.trim() !== "";
+  var isSize = (value) => Number.isFinite(value) && value >= 0;
+  var isFontSize = (value) => Number.isFinite(value) && value > 0;
+  var TEXT = ["a non-empty string", isText];
+  var SIZE = ["a number of at least 0", isSize];
+  var FONT_SIZE = ["a number greater than 0", isFontSize];
+  var TOOLTIP_RULES = {
+    backgroundColor: TEXT,
+    borderColor: TEXT,
+    textColor: TEXT
+  };
+  var RULES = {
+    lineColor: TEXT,
+    lineWidth: SIZE,
+    pointColor: TEXT,
+    pointRadius: SIZE,
+    textColor: TEXT,
+    gridColor: TEXT,
+    fontFamily: TEXT,
+    fontSize: FONT_SIZE,
+    titleFontSize: FONT_SIZE,
+    tooltip: ["a plain object", isPlainObject5, TOOLTIP_RULES],
+    backgroundColor: TEXT
+  };
+  function checkKeys(path, object, rules) {
+    return Object.entries(object).reduce((checked, [key, value]) => {
+      if (!Object.prototype.hasOwnProperty.call(rules, key))
+        throw new Error(
+          `timeSeries: ${path}.${key} is not a theme option. Use one of: ${Object.keys(
+            rules
+          ).join(", ")}.`
+        );
+      if (value === null || value === void 0) return checked;
+      const [description, isValid, nestedRules] = rules[key];
+      if (!isValid(value))
+        throw new Error(
+          `timeSeries: ${path}.${key} must be ${description}.`
+        );
+      checked[key] = nestedRules ? checkKeys(`${path}.${key}`, value, nestedRules) : value;
+      return checked;
+    }, {});
+  }
+  function checkTheme(theme) {
+    if (theme === null || theme === void 0) return {};
+    if (!isPlainObject5(theme))
+      throw new Error("timeSeries: theme must be a plain object.");
+    return checkKeys("theme", theme, RULES);
+  }
+
   // src/timeSeries/configure.js
   function configure7(_config_, _results_, _thresholds_, _intervals_) {
     const defaults9 = {};
@@ -32705,6 +32791,7 @@ var gsmViz = (() => {
     defaults9.dataType = "continuous";
     defaults9.discreteUnit = null;
     defaults9.distributionDisplay = "boxplot";
+    defaults9.metricFormat = null;
     defaults9.x = "SnapshotDate";
     defaults9.xType = "category";
     defaults9.y = "Score";
@@ -32717,6 +32804,7 @@ var gsmViz = (() => {
     };
     defaults9.aggregateLabel = "Study";
     defaults9.annotateThreshold = _thresholds_ !== null;
+    defaults9.displayLegend = true;
     defaults9.displayTitle = false;
     defaults9.maintainAspectRatio = false;
     if (_config_ !== null)
@@ -32731,6 +32819,12 @@ var gsmViz = (() => {
       ),
       thresholds: checkThresholds.bind(null, _config_, _thresholds_)
     });
+    if (typeof config.displayLegend !== "boolean")
+      throw new Error(
+        `timeSeries: displayLegend must be a boolean, but received ${typeof config.displayLegend}.`
+      );
+    config.metricFormatter = compileMetricFormat(config);
+    config.theme = checkTheme(config.theme);
     config.selectedGroupDatum = updateSelectedGroupDatum(
       _results_,
       config.selectedGroupIDs
@@ -32760,7 +32854,18 @@ var gsmViz = (() => {
     return labels;
   }
 
+  // src/timeSeries/toMetricValue.js
+  function toMetricValue(value) {
+    if (typeof value === "number") return Number.isFinite(value) ? value : null;
+    if (typeof value === "string" && value.trim() !== "") {
+      const number = Number(value);
+      return Number.isFinite(number) ? number : null;
+    }
+    return null;
+  }
+
   // src/timeSeries/structureData/mutate.js
+  var BOUNDS = ["lowerCI", "upperCI"];
   function mutate4(_results_, config, _thresholds_, _intervals_, groupMetadata = null) {
     const results = _results_.map((d) => {
       const datum2 = { ...d };
@@ -32784,6 +32889,10 @@ var gsmViz = (() => {
           (interval2) => interval2.Param === "UpCI"
         )?.Value;
       }
+      if (config.GroupLevel === "Study")
+        BOUNDS.filter((bound) => bound in datum2).forEach((bound) => {
+          datum2[bound] = toMetricValue(datum2[bound]);
+        });
       return datum2;
     }).sort((a, b) => ascending(a[config.x], b[config.x]));
     const labels = getLabels(results, config);
@@ -32876,38 +32985,40 @@ var gsmViz = (() => {
   // src/timeSeries/structureData/selectedGroupLine.js
   function selectedGroupLine(data, config, labels) {
     if (config.selectedGroupIDs.length === 0) return [null];
+    const keepGaps = isStudyMetric(config);
     const lineData = data.filter((d) => config.selectedGroupIDs.includes(d.GroupID)).map((d, i) => {
       const datum2 = { ...d };
       datum2.x = datum2[config.x];
-      datum2.y = +datum2[config.y];
+      datum2.y = keepGaps ? toMetricValue(datum2[config.y]) : +datum2[config.y];
       return datum2;
     });
-    const color3 = "black";
-    const backgroundColor4 = color2(color3);
-    backgroundColor4.opacity = 0.5;
-    const borderColor4 = color2(color3);
-    borderColor4.opacity = 0.5;
+    const { lineColor, lineWidth, pointColor, pointRadius } = config.theme;
+    const defaultLineColor = color2("black");
+    defaultLineColor.opacity = 0.5;
+    const lineStroke = lineColor ?? defaultLineColor;
     const datasets = config.selectedGroupIDs.map((GroupID) => {
       return {
         data: lineData.filter((d) => d.GroupID === GroupID),
         backgroundColor: function(d) {
           if (d.element === void 0) {
-            return backgroundColor4;
+            return lineStroke;
           }
-          const color4 = colorScheme_default.find(
-            (color5) => falsy_default.includes(d.raw.Flag) ? color5.Flag.includes(d.raw?.Flag) : color5.Flag.includes(+d.raw?.Flag)
+          if (pointColor !== void 0) return pointColor;
+          const color3 = colorScheme_default.find(
+            (color4) => falsy_default.includes(d.raw.Flag) ? color4.Flag.includes(d.raw?.Flag) : color4.Flag.includes(+d.raw?.Flag)
           );
-          color4.rgba.opacity = 0.75;
-          return color4.rgba + "";
+          color3.rgba.opacity = 0.75;
+          return color3.rgba + "";
         },
         borderColor: function(d) {
-          return d.type === "data" ? "black" : borderColor4;
+          return d.type === "data" ? pointColor ?? "black" : lineStroke;
         },
         label: "",
         pointStyle: "circle",
         purpose: "highlight",
-        radius: 3,
-        spanGaps: true,
+        radius: pointRadius ?? 3,
+        spanGaps: !keepGaps,
+        ...lineWidth !== void 0 && { lineBorderWidth: lineWidth },
         type: "line"
       };
     });
@@ -33178,6 +33289,7 @@ var gsmViz = (() => {
           ...getThresholdLines(thresholds2, config, labels)
         ];
       } else {
+        const { lineColor, lineWidth } = config.theme;
         datasets = [
           ...selectedGroupLine(results, config, labels),
           {
@@ -33186,9 +33298,12 @@ var gsmViz = (() => {
             pointStyle: "line",
             pointStyleWidth: 24,
             boxWidth: 24,
-            backgroundColor: "rgba(0,0,0,.5)",
-            borderColor: "rgba(0,0,0,.5)",
-            borderWidth: 3
+            backgroundColor: lineColor ?? "rgba(0,0,0,.5)",
+            borderColor: lineColor ?? "rgba(0,0,0,.5)",
+            borderWidth: lineWidth ?? 3,
+            ...lineWidth !== void 0 && {
+              legendLineWidth: lineWidth
+            }
           },
           ...colorScheme_default.map((color3) => ({
             type: "bar",
@@ -33241,6 +33356,17 @@ var gsmViz = (() => {
     return datasets;
   }
 
+  // src/timeSeries/themeStyle.js
+  function defined2(values) {
+    return Object.fromEntries(
+      Object.entries(values).filter(([, value]) => value !== void 0)
+    );
+  }
+  function themeFont(theme, size, base = {}) {
+    const font = { ...base, ...defined2({ family: theme.fontFamily, size }) };
+    return Object.keys(font).length > 0 ? font : void 0;
+  }
+
   // src/timeSeries/getPlugins/annotations.js
   function annotations4(config) {
     let annotations5 = null;
@@ -33266,9 +33392,7 @@ var gsmViz = (() => {
             //    .replace(/^(.*\.\d{3})(\d+)$/, '$1')}`, //colorScheme.filter((y) => y.Flag.includes(+x.Flag))[0].description,
             display: true,
             //Math.sign(+x.Flag) === 1,
-            font: {
-              size: 12
-            }
+            font: themeFont(config.theme, void 0, { size: 12 })
           };
         }
         return annotation2;
@@ -33283,10 +33407,15 @@ var gsmViz = (() => {
     legendOrder.unshift("Confidence Interval");
     legendOrder.unshift(`${config.aggregateLabel} Average`);
     legendOrder.unshift(`${config.GroupLevel} Distribution`);
+    const labelStyle = defined2({
+      color: config.theme.textColor,
+      font: themeFont(config.theme, config.theme.fontSize)
+    });
     if (config.GroupLevel === "Study")
       return {
-        display: true,
+        display: config.displayLegend,
         labels: {
+          ...labelStyle,
           boxHeight: 7,
           filter: (legendItem, chartData) => {
             return legendItem.text !== "";
@@ -33295,7 +33424,7 @@ var gsmViz = (() => {
             return {
               datasetIndex: i,
               fillStyle: dataset.backgroundColor,
-              lineWidth: dataset.label !== "Study Average" ? 1 : 3,
+              lineWidth: dataset.legendLineWidth ?? (dataset.label !== "Study Average" ? 1 : 3),
               lineDash: dataset.borderDash,
               pointStyle: dataset.pointStyle,
               strokeStyle: dataset.borderColor,
@@ -33314,8 +33443,9 @@ var gsmViz = (() => {
       };
     else
       return {
-        display: true,
+        display: config.displayLegend,
         labels: {
+          ...labelStyle,
           boxHeight: 7,
           lineWidth: 10,
           borderWidth: 10,
@@ -33338,20 +33468,33 @@ var gsmViz = (() => {
   function title3(config) {
     return {
       display: config.displayTitle,
-      text: `${config.Metric} by ${config.GroupLevel}`
+      text: `${config.Metric} by ${config.GroupLevel}`,
+      ...defined2({
+        color: config.theme.textColor,
+        font: themeFont(config.theme, config.theme.titleFontSize)
+      })
     };
   }
 
   // src/util/formatResultTooltipContent.js
+  var isMissing = (value) => value === null || value === void 0;
+  function formatInterval({ lowerCI, upperCI }, formatValue2) {
+    if (isMissing(lowerCI) && isMissing(upperCI)) return [];
+    const formatBound = (value) => isMissing(value) ? "\u2014" : formatValue2(value);
+    return [
+      `Confidence Interval: (${formatBound(lowerCI)}, ${formatBound(
+        upperCI
+      )})`
+    ];
+  }
   function formatResultTooltipContent(data, config) {
     const datum2 = data.dataset.data[data.dataIndex];
+    const formatValue2 = config.metricFormatter ?? format(".3f");
     let content;
     if (["bar", "line", "scatter"].includes(data.dataset.type) && config.dataType !== "discrete") {
       content = config.GroupLevel === "Study" ? [
-        `${config.yLabel}: ${falsy_default.includes(datum2.Metric) ? "\u2014" : format(".3f")(datum2.Metric)}`,
-        `Confidence Interval: (${format(".3f")(
-          datum2.lowerCI
-        )}, ${format(".3f")(datum2.upperCI)})`,
+        `${config.yLabel}: ${falsy_default.includes(datum2.Metric) ? "\u2014" : formatValue2(datum2.Metric)}`,
+        ...formatInterval(datum2, formatValue2),
         `${config.Numerator}: ${format(",")(datum2.Numerator)}`,
         `${config.Denominator}: ${format(",")(
           datum2.Denominator
@@ -33381,6 +33524,8 @@ var gsmViz = (() => {
   // src/timeSeries/getPlugins/tooltip.js
   function tooltip4(config) {
     const tooltipAesthetics = getTooltipAesthetics();
+    const { theme } = config;
+    const tooltipTheme = theme.tooltip ?? {};
     return {
       callbacks: {
         label: (d) => {
@@ -33434,7 +33579,19 @@ var gsmViz = (() => {
         const isScatter = data.dataset.type === "scatter";
         return !isAnnotation && isObject2 && !(isSelected2 && isScatter);
       },
-      ...tooltipAesthetics
+      ...tooltipAesthetics,
+      ...defined2({
+        backgroundColor: tooltipTheme.backgroundColor,
+        borderColor: tooltipTheme.borderColor,
+        titleColor: tooltipTheme.textColor,
+        bodyColor: tooltipTheme.textColor
+      }),
+      titleFont: themeFont(
+        theme,
+        theme.titleFontSize,
+        tooltipAesthetics.titleFont
+      ),
+      bodyFont: themeFont(theme, theme.fontSize, tooltipAesthetics.bodyFont)
     };
   }
 
@@ -33446,7 +33603,12 @@ var gsmViz = (() => {
       },
       legend: legend4(config),
       title: title3(config),
-      tooltip: tooltip4(config)
+      tooltip: tooltip4(config),
+      ...config.theme.backgroundColor !== void 0 && {
+        customCanvasBackgroundColor: {
+          color: config.theme.backgroundColor
+        }
+      }
     };
   }
 
@@ -33457,6 +33619,26 @@ var gsmViz = (() => {
     scales2.x.type = config.xType;
     scales2.y.title.text = config.yLabel;
     scales2.y.type = config.yType;
+    if (config.metricFormatter)
+      scales2.y.ticks.callback = config.metricFormatter;
+    const { theme } = config;
+    ["x", "y"].forEach((axis) => {
+      Object.assign(
+        scales2[axis].ticks,
+        defined2({
+          color: theme.textColor,
+          font: themeFont(theme, theme.fontSize)
+        })
+      );
+      Object.assign(
+        scales2[axis].title,
+        defined2({
+          color: theme.textColor,
+          font: themeFont(theme, theme.titleFontSize)
+        })
+      );
+      Object.assign(scales2[axis].grid, defined2({ color: theme.gridColor }));
+    });
     return scales2;
   }
 
@@ -33907,11 +34089,11 @@ var gsmViz = (() => {
   function getKey2(value) {
     return value === null ? "missing" : JSON.stringify([typeof value, value]);
   }
-  function isMissing(value) {
+  function isMissing2(value) {
     return value === void 0 || value === null || typeof value === "string" && value.trim().length === 0 || typeof value === "number" && Number.isNaN(value);
   }
   function getObservedLevels(rows, field) {
-    return rows.map((row) => row?.[field]).map((value) => isMissing(value) ? null : value).filter(
+    return rows.map((row) => row?.[field]).map((value) => isMissing2(value) ? null : value).filter(
       (value) => value === null || typeof value === "string" || typeof value === "number" && Number.isFinite(value)
     );
   }
@@ -34453,7 +34635,7 @@ var gsmViz = (() => {
     return dataset._baseColor ?? dataset.backgroundColor;
   }
   var CALLBACK_NAMES = ["onClick", "onHover", "onSelect"];
-  function isPlainObject5(value) {
+  function isPlainObject6(value) {
     if (value === null || typeof value !== "object" || Array.isArray(value)) {
       return false;
     }
@@ -34486,12 +34668,12 @@ var gsmViz = (() => {
     return mapping[aesthetic] !== void 0 && spec.mapping?.[aesthetic] === mapping[aesthetic];
   }
   function alignSharedScales(spec, resolved, current, sharedScales, mapping) {
-    if (!isPlainObject5(spec)) return spec;
-    if (spec.scales !== void 0 && !isPlainObject5(spec.scales)) return spec;
+    if (!isPlainObject6(spec)) return spec;
+    if (spec.scales !== void 0 && !isPlainObject6(spec.scales)) return spec;
     const scales2 = { ...spec.scales };
     sharedScales.forEach(({ aesthetic, key, value }) => {
       const scale = scales2[aesthetic];
-      if (scale !== void 0 && !isPlainObject5(scale)) return;
+      if (scale !== void 0 && !isPlainObject6(scale)) return;
       if (scale?.[key] !== void 0) return;
       if (isSameField(resolved, mapping, aesthetic)) {
         if (resolved.scales?.[aesthetic]?.[key] === void 0) {
@@ -34507,7 +34689,7 @@ var gsmViz = (() => {
     if (name === "updateData") {
       return alignSharedScales(spec, spec, void 0, sharedScales, mapping);
     }
-    if (!isPlainObject5(spec)) return spec;
+    if (!isPlainObject6(spec)) return spec;
     const { spec: resolved } = getUpdateSpec(chart, spec);
     return alignSharedScales(
       spec,
@@ -34518,7 +34700,7 @@ var gsmViz = (() => {
     );
   }
   function withSharedLineOrders(chart, spec) {
-    if (!isPlainObject5(spec) || !isPlainObject5(spec.annotations)) return spec;
+    if (!isPlainObject6(spec) || !isPlainObject6(spec.annotations)) return spec;
     const { lines } = spec.annotations;
     if (!Array.isArray(lines)) return spec;
     const current = chart.data._spec_.annotations?.lines ?? [];
@@ -34528,7 +34710,7 @@ var gsmViz = (() => {
         ...spec.annotations,
         lines: lines.map((line, index3) => {
           const shared = current[index3];
-          if (!isPlainObject5(line) || line.order !== void 0 || line.mapping?.group === void 0 || line.mapping.group !== shared?.mapping?.group || !Array.isArray(shared.order)) {
+          if (!isPlainObject6(line) || line.order !== void 0 || line.mapping?.group === void 0 || line.mapping.group !== shared?.mapping?.group || !Array.isArray(shared.order)) {
             return line;
           }
           const sharedKeys = new Set(shared.order.map(getGroupKey));
@@ -34547,7 +34729,7 @@ var gsmViz = (() => {
     };
   }
   function wrapSpecCallbacks(spec, facetValue) {
-    if (!isPlainObject5(spec) || !isPlainObject5(spec.callbacks)) return spec;
+    if (!isPlainObject6(spec) || !isPlainObject6(spec.callbacks)) return spec;
     const callbacks = { ...spec.callbacks };
     CALLBACK_NAMES.forEach((name) => {
       if (typeof callbacks[name] === "function") {
@@ -34607,7 +34789,7 @@ var gsmViz = (() => {
     axis: ["free"],
     legend: ["display", "sync"]
   };
-  function isPlainObject6(value) {
+  function isPlainObject7(value) {
     if (value === null || typeof value !== "object" || Array.isArray(value)) {
       return false;
     }
@@ -34615,7 +34797,7 @@ var gsmViz = (() => {
     return prototype === Object.prototype || prototype === null;
   }
   function validatePlainObject4(value, path) {
-    if (!isPlainObject6(value)) {
+    if (!isPlainObject7(value)) {
       throw new Error(`${path} must be a plain object`);
     }
   }
@@ -34710,7 +34892,7 @@ var gsmViz = (() => {
     });
   }
   function validateSpec6(data, spec) {
-    if (!isPlainObject6(spec)) {
+    if (!isPlainObject7(spec)) {
       validateSpec5(data, spec);
       return;
     }
