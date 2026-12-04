@@ -32689,6 +32689,36 @@ var gsmViz = (() => {
     }
   }
 
+  // src/timeSeries/isStudyMetric.js
+  function isStudyMetric(config) {
+    return config.GroupLevel === "Study" && config.y === "Metric";
+  }
+
+  // src/timeSeries/compileMetricFormat.js
+  var NUMERIC_SCALES = ["linear", "logarithmic"];
+  function compileMetricFormat(config) {
+    const { metricFormat } = config;
+    if (metricFormat === null) return null;
+    if (typeof metricFormat !== "string")
+      throw new Error(
+        `timeSeries: metricFormat must be a d3 format string, but received ${typeof metricFormat}.`
+      );
+    let formatter2;
+    try {
+      formatter2 = format(metricFormat);
+    } catch {
+      throw new Error(
+        `timeSeries: metricFormat "${metricFormat}" is not a valid d3 format specifier.`
+      );
+    }
+    if (!isStudyMetric(config)) return null;
+    if (!NUMERIC_SCALES.includes(config.yType))
+      throw new Error(
+        `timeSeries: metricFormat needs a numeric y-axis (yType 'linear' or 'logarithmic'), but yType is "${config.yType}".`
+      );
+    return formatter2;
+  }
+
   // src/timeSeries/configure.js
   function configure7(_config_, _results_, _thresholds_, _intervals_) {
     const defaults9 = {};
@@ -32705,6 +32735,7 @@ var gsmViz = (() => {
     defaults9.dataType = "continuous";
     defaults9.discreteUnit = null;
     defaults9.distributionDisplay = "boxplot";
+    defaults9.metricFormat = null;
     defaults9.x = "SnapshotDate";
     defaults9.xType = "category";
     defaults9.y = "Score";
@@ -32731,6 +32762,7 @@ var gsmViz = (() => {
       ),
       thresholds: checkThresholds.bind(null, _config_, _thresholds_)
     });
+    config.metricFormatter = compileMetricFormat(config);
     config.selectedGroupDatum = updateSelectedGroupDatum(
       _results_,
       config.selectedGroupIDs
@@ -32886,11 +32918,6 @@ var gsmViz = (() => {
       };
     });
     return datasets;
-  }
-
-  // src/timeSeries/isStudyMetric.js
-  function isStudyMetric(config) {
-    return config.GroupLevel === "Study" && config.y === "Metric";
   }
 
   // src/timeSeries/structureData/selectedGroupLine.js
@@ -33365,9 +33392,9 @@ var gsmViz = (() => {
 
   // src/util/formatResultTooltipContent.js
   var isMissing = (value) => value === null || value === void 0;
-  var formatBound = (value) => isMissing(value) ? "\u2014" : format(".3f")(value);
-  function formatInterval({ lowerCI, upperCI }) {
+  function formatInterval({ lowerCI, upperCI }, formatValue2) {
     if (isMissing(lowerCI) && isMissing(upperCI)) return [];
+    const formatBound = (value) => isMissing(value) ? "\u2014" : formatValue2(value);
     return [
       `Confidence Interval: (${formatBound(lowerCI)}, ${formatBound(
         upperCI
@@ -33376,11 +33403,12 @@ var gsmViz = (() => {
   }
   function formatResultTooltipContent(data, config) {
     const datum2 = data.dataset.data[data.dataIndex];
+    const formatValue2 = config.metricFormatter ?? format(".3f");
     let content;
     if (["bar", "line", "scatter"].includes(data.dataset.type) && config.dataType !== "discrete") {
       content = config.GroupLevel === "Study" ? [
-        `${config.yLabel}: ${falsy_default.includes(datum2.Metric) ? "\u2014" : format(".3f")(datum2.Metric)}`,
-        ...formatInterval(datum2),
+        `${config.yLabel}: ${falsy_default.includes(datum2.Metric) ? "\u2014" : formatValue2(datum2.Metric)}`,
+        ...formatInterval(datum2, formatValue2),
         `${config.Numerator}: ${format(",")(datum2.Numerator)}`,
         `${config.Denominator}: ${format(",")(
           datum2.Denominator
@@ -33486,6 +33514,8 @@ var gsmViz = (() => {
     scales2.x.type = config.xType;
     scales2.y.title.text = config.yLabel;
     scales2.y.type = config.yType;
+    if (config.metricFormatter)
+      scales2.y.ticks.callback = config.metricFormatter;
     return scales2;
   }
 

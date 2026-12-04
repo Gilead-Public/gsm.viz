@@ -8,12 +8,12 @@ const config = {
     Denominator: 'All enrolled',
 };
 
-function content(bounds) {
+function content(bounds, overrides = {}) {
     const datum = { Metric: 0.037, Numerator: 37, Denominator: 988, ...bounds };
 
     return formatResultTooltipContent(
         { dataset: { type: 'line', data: [datum] }, dataIndex: 0 },
-        config
+        { ...config, ...overrides }
     );
 }
 
@@ -52,5 +52,18 @@ describe('study-level result tooltip', () => {
         expect(content({ lowerCI: 0, upperCI: 0.05 })[1]).toBe(
             'Confidence Interval: (0.000, 0.050)'
         );
+    });
+
+    test('uses the metric formatter for the value and bounds, not the counts', () => {
+        const metricFormatter = (value) => `${(value * 100).toFixed(1)}%`;
+
+        expect(
+            content({ lowerCI: 0.02, upperCI: null }, { metricFormatter })
+        ).toEqual([
+            'Eligibility: 3.7%',
+            'Confidence Interval: (2.0%, —)',
+            'Number of ineligible participants: 37',
+            'All enrolled: 988',
+        ]);
     });
 });

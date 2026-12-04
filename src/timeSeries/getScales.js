@@ -11,5 +11,8 @@ export default function getScales(config) {
     scales.y.title.text = config.yLabel;
     scales.y.type = config.yType;
 
+    if (config.metricFormatter)
+        scales.y.ticks.callback = config.metricFormatter;
+
     return scales;
 }

@@ -48,6 +48,7 @@ All properties are optional and merged with the defaults shown below.
 | `color`                    | `string`              | `'Flag'`                                       | Data field used to colour lines                                                             |
 | `dataType`                 | `string`              | _(derived)_                                    | `'continuous'` or `'discrete'` — auto-detected from `y` field                               |
 | `distributionDisplay`      | `string`              | `'boxplot'`                                    | Aggregate distribution overlay: `'boxplot'`, `'violin'`, or `'none'` for no distribution    |
+| `metricFormat`             | `string\|null`        | `null`                                         | d3 format for ticks and tooltip values in Study metric charts, e.g. `'.1%'`                 |
 | `discreteUnit`             | `string\|null`        | `null`                                         | Unit label for discrete data (`'Metric'` or `'Site'`)                                       |
 | `aggregateLabel`           | `string`              | `'Study'`                                      | Label for the study-level aggregate series                                                  |
 | `annotateThreshold`        | `boolean`             | _(true when thresholds provided)_              | Draw threshold annotation lines                                                             |
@@ -75,6 +76,7 @@ When `GroupLevel` is `'Study'`, a point's tooltip shows the metric value, its co
 -   When both bounds are missing, the tooltip leaves out the confidence-interval line.
 -   When one bound is missing, it shows `—` in its place, for example `Confidence Interval: (—, 0.050)`.
 -   A zero bound is shown as a value: `0.000`.
+-   In a Study metric chart (`GroupLevel: 'Study'` and `y: 'Metric'`), `metricFormat` sets the format of the metric value and the bounds, for example `'.1%'` for `Eligibility: 3.7%`. The numerator and denominator keep their count format. Without it, values use three decimals. It needs a numeric y-axis (`yType` `'linear'` or `'logarithmic'`): with any other `yType` it throws, because a category axis would label its ticks with their positions, not rates. It has no effect on other charts, but an invalid specifier throws on any chart.
 
 ### Missing values in Study metric charts
 

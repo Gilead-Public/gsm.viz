@@ -4,6 +4,7 @@ import checkSelectedGroupIDs from '../util/checkSelectedGroupIDs.js';
 import checkThresholds from '../util/checkThresholds.js';
 import updateSelectedGroupDatum from '../util/updateSelectedGroupDatum.js';
 import getCallbackWrapper from '../util/addCanvas/getCallbackWrapper.js';
+import compileMetricFormat from './compileMetricFormat.js';
 
 export default function configure(
     _config_,
@@ -28,6 +29,7 @@ export default function configure(
     defaults.discreteUnit = null;
 
     defaults.distributionDisplay = 'boxplot';
+    defaults.metricFormat = null;
 
     // horizontal
     defaults.x = 'SnapshotDate';
@@ -74,6 +76,8 @@ export default function configure(
         ),
         thresholds: checkThresholds.bind(null, _config_, _thresholds_),
     });
+
+    config.metricFormatter = compileMetricFormat(config);
 
     // Update selected group datum.
     config.selectedGroupDatum = updateSelectedGroupDatum(

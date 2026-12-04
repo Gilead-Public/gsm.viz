@@ -55,6 +55,23 @@ export function render(...args) {
     return chart;
 }
 
+// jsdom lays every element out at 0 x 0, which leaves Chart.js one tick per
+// axis; a reported size gives the axes real ticks to check.
+export function renderSized(...args) {
+    const element = container();
+    element.getBoundingClientRect = () => ({
+        width: 600,
+        height: 400,
+        top: 0,
+        left: 0,
+        right: 600,
+        bottom: 400,
+    });
+    const chart = timeSeries(element, ...args);
+    rendered.push(chart);
+    return chart;
+}
+
 export function lineOptions(chart, dataset) {
     return chart.getDatasetMeta(chart.data.datasets.indexOf(dataset)).dataset
         .options;

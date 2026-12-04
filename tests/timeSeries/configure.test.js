@@ -65,6 +65,8 @@ describe('configuration', () => {
                 'distributionDisplay',
                 'displayTitle',
                 'maintainAspectRatio',
+                'metricFormat',
+                'metricFormatter',
                 'selectedGroupIDs',
                 'selectedGroupDatum',
                 'thresholds',
