@@ -32748,6 +32748,7 @@ var gsmViz = (() => {
     };
     defaults9.aggregateLabel = "Study";
     defaults9.annotateThreshold = _thresholds_ !== null;
+    defaults9.displayLegend = true;
     defaults9.displayTitle = false;
     defaults9.maintainAspectRatio = false;
     if (_config_ !== null)
@@ -32762,6 +32763,10 @@ var gsmViz = (() => {
       ),
       thresholds: checkThresholds.bind(null, _config_, _thresholds_)
     });
+    if (typeof config.displayLegend !== "boolean")
+      throw new Error(
+        `timeSeries: displayLegend must be a boolean, but received ${typeof config.displayLegend}.`
+      );
     config.metricFormatter = compileMetricFormat(config);
     config.selectedGroupDatum = updateSelectedGroupDatum(
       _results_,
@@ -33333,7 +33338,7 @@ var gsmViz = (() => {
     legendOrder.unshift(`${config.GroupLevel} Distribution`);
     if (config.GroupLevel === "Study")
       return {
-        display: true,
+        display: config.displayLegend,
         labels: {
           boxHeight: 7,
           filter: (legendItem, chartData) => {
@@ -33362,7 +33367,7 @@ var gsmViz = (() => {
       };
     else
       return {
-        display: true,
+        display: config.displayLegend,
         labels: {
           boxHeight: 7,
           lineWidth: 10,

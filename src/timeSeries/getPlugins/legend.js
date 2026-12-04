@@ -11,7 +11,7 @@ export default function legend(config) {
 
     if (config.GroupLevel === 'Study')
         return {
-            display: true,
+            display: config.displayLegend,
             labels: {
                 boxHeight: 7,
                 filter: (legendItem, chartData) => {
@@ -49,7 +49,7 @@ export default function legend(config) {
         };
     else
         return {
-            display: true,
+            display: config.displayLegend,
             labels: {
                 boxHeight: 7,
                 lineWidth: 10,

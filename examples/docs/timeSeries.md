@@ -58,6 +58,7 @@ All properties are optional and merged with the defaults shown below.
 | `groupTooltipKeys`         | `Array\|null`         | `null`                                         | Extra fields shown in the group tooltip                                                     |
 | `resultTooltipKeys`        | `Array`               | `['Score','Metric','Numerator','Denominator']` | Fields shown in the result tooltip                                                          |
 | `selectedGroupIDs`         | `string\|Array\|null` | `null`                                         | Pre-selected group ID(s) to highlight                                                       |
+| `displayLegend`            | `boolean`             | `true`                                         | Show the legend; `false` hides it, flag entries included                                    |
 | `displayTitle`             | `boolean`             | `false`                                        | Show the auto-generated chart title                                                         |
 | `maintainAspectRatio`      | `boolean`             | `false`                                        | Passed to Chart.js                                                                          |
 

@@ -51,6 +51,7 @@ export default function configure(
     // miscellaneous
     defaults.aggregateLabel = 'Study';
     defaults.annotateThreshold = _thresholds_ !== null;
+    defaults.displayLegend = true;
     defaults.displayTitle = false;
     defaults.maintainAspectRatio = false;
     //defaults.displayBoxplots = true;
@@ -76,6 +77,11 @@ export default function configure(
         ),
         thresholds: checkThresholds.bind(null, _config_, _thresholds_),
     });
+
+    if (typeof config.displayLegend !== 'boolean')
+        throw new Error(
+            `timeSeries: displayLegend must be a boolean, but received ${typeof config.displayLegend}.`
+        );
 
     config.metricFormatter = compileMetricFormat(config);
 

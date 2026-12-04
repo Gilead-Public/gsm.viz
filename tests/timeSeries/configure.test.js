@@ -63,6 +63,7 @@ describe('configuration', () => {
                 'dataType',
                 'discreteUnit',
                 'distributionDisplay',
+                'displayLegend',
                 'displayTitle',
                 'maintainAspectRatio',
                 'metricFormat',
