@@ -32760,7 +32760,18 @@ var gsmViz = (() => {
     return labels;
   }
 
+  // src/timeSeries/toMetricValue.js
+  function toMetricValue(value) {
+    if (typeof value === "number") return Number.isFinite(value) ? value : null;
+    if (typeof value === "string" && value.trim() !== "") {
+      const number = Number(value);
+      return Number.isFinite(number) ? number : null;
+    }
+    return null;
+  }
+
   // src/timeSeries/structureData/mutate.js
+  var BOUNDS = ["lowerCI", "upperCI"];
   function mutate4(_results_, config, _thresholds_, _intervals_, groupMetadata = null) {
     const results = _results_.map((d) => {
       const datum2 = { ...d };
@@ -32784,6 +32795,10 @@ var gsmViz = (() => {
           (interval2) => interval2.Param === "UpCI"
         )?.Value;
       }
+      if (config.GroupLevel === "Study")
+        BOUNDS.filter((bound) => bound in datum2).forEach((bound) => {
+          datum2[bound] = toMetricValue(datum2[bound]);
+        });
       return datum2;
     }).sort((a, b) => ascending(a[config.x], b[config.x]));
     const labels = getLabels(results, config);
@@ -33343,15 +33358,23 @@ var gsmViz = (() => {
   }
 
   // src/util/formatResultTooltipContent.js
+  var isMissing = (value) => value === null || value === void 0;
+  var formatBound = (value) => isMissing(value) ? "\u2014" : format(".3f")(value);
+  function formatInterval({ lowerCI, upperCI }) {
+    if (isMissing(lowerCI) && isMissing(upperCI)) return [];
+    return [
+      `Confidence Interval: (${formatBound(lowerCI)}, ${formatBound(
+        upperCI
+      )})`
+    ];
+  }
   function formatResultTooltipContent(data, config) {
     const datum2 = data.dataset.data[data.dataIndex];
     let content;
     if (["bar", "line", "scatter"].includes(data.dataset.type) && config.dataType !== "discrete") {
       content = config.GroupLevel === "Study" ? [
         `${config.yLabel}: ${falsy_default.includes(datum2.Metric) ? "\u2014" : format(".3f")(datum2.Metric)}`,
-        `Confidence Interval: (${format(".3f")(
-          datum2.lowerCI
-        )}, ${format(".3f")(datum2.upperCI)})`,
+        ...formatInterval(datum2),
         `${config.Numerator}: ${format(",")(datum2.Numerator)}`,
         `${config.Denominator}: ${format(",")(
           datum2.Denominator
@@ -33907,11 +33930,11 @@ var gsmViz = (() => {
   function getKey2(value) {
     return value === null ? "missing" : JSON.stringify([typeof value, value]);
   }
-  function isMissing(value) {
+  function isMissing2(value) {
     return value === void 0 || value === null || typeof value === "string" && value.trim().length === 0 || typeof value === "number" && Number.isNaN(value);
   }
   function getObservedLevels(rows, field) {
-    return rows.map((row) => row?.[field]).map((value) => isMissing(value) ? null : value).filter(
+    return rows.map((row) => row?.[field]).map((value) => isMissing2(value) ? null : value).filter(
       (value) => value === null || typeof value === "string" || typeof value === "number" && Number.isFinite(value)
     );
   }

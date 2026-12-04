@@ -67,6 +67,15 @@ All properties are optional and merged with the defaults shown below.
 | `hoverCallback` | `(datum) => void` | no-op                |
 | `clickCallback` | `(datum) => void` | `console.log(datum)` |
 
+### Study-level tooltips
+
+When `GroupLevel` is `'Study'`, a point's tooltip shows the metric value, its confidence interval, and the numerator and denominator. The interval bounds come from `lowerCI` and `upperCI` on the result row, or from the `intervals` argument (`LowCI` and `UpCI` rows), which replaces the row's own bounds.
+
+-   A bound is present when it is a finite number or a numeric string, including `0`. A blank string, `'NA'`, `null`, or a non-finite value counts as missing.
+-   When both bounds are missing, the tooltip leaves out the confidence-interval line.
+-   When one bound is missing, it shows `—` in its place, for example `Confidence Interval: (—, 0.050)`.
+-   A zero bound is shown as a value: `0.000`.
+
 ---
 
 ## Helper methods

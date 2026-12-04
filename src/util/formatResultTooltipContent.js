@@ -2,6 +2,22 @@ import { format } from 'd3';
 import falsy from './falsy.js';
 import formatMetricTooltipLabel from './formatMetricTooltipLabel.js';
 
+const isMissing = (value) => value === null || value === undefined;
+
+const formatBound = (value) => (isMissing(value) ? '—' : format('.3f')(value));
+
+// Bounds arrive normalized (a number or null), so only null and undefined
+// count as missing here; a zero bound is shown.
+function formatInterval({ lowerCI, upperCI }) {
+    if (isMissing(lowerCI) && isMissing(upperCI)) return [];
+
+    return [
+        `Confidence Interval: (${formatBound(lowerCI)}, ${formatBound(
+            upperCI
+        )})`,
+    ];
+}
+
 export default function formatResultTooltipContent(data, config) {
     const datum = data.dataset.data[data.dataIndex];
 
@@ -19,9 +35,7 @@ export default function formatResultTooltipContent(data, config) {
                               ? '—'
                               : format('.3f')(datum.Metric)
                       }`,
-                      `Confidence Interval: (${format('.3f')(
-                          datum.lowerCI
-                      )}, ${format('.3f')(datum.upperCI)})`,
+                      ...formatInterval(datum),
                       `${config.Numerator}: ${format(',')(datum.Numerator)}`,
                       `${config.Denominator}: ${format(',')(
                           datum.Denominator
