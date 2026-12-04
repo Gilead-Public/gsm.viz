@@ -32726,34 +32726,53 @@ var gsmViz = (() => {
     const prototype = Object.getPrototypeOf(value);
     return prototype === Object.prototype || prototype === null;
   }
-  var isColor = (value) => typeof value === "string" && value.trim() !== "";
+  var isText = (value) => typeof value === "string" && value.trim() !== "";
   var isSize = (value) => Number.isFinite(value) && value >= 0;
-  var COLOR = ["a non-empty string", isColor];
+  var isFontSize = (value) => Number.isFinite(value) && value > 0;
+  var TEXT = ["a non-empty string", isText];
   var SIZE = ["a number of at least 0", isSize];
-  var RULES = {
-    lineColor: COLOR,
-    lineWidth: SIZE,
-    pointColor: COLOR,
-    pointRadius: SIZE
+  var FONT_SIZE = ["a number greater than 0", isFontSize];
+  var TOOLTIP_RULES = {
+    backgroundColor: TEXT,
+    borderColor: TEXT,
+    textColor: TEXT
   };
+  var RULES = {
+    lineColor: TEXT,
+    lineWidth: SIZE,
+    pointColor: TEXT,
+    pointRadius: SIZE,
+    textColor: TEXT,
+    gridColor: TEXT,
+    fontFamily: TEXT,
+    fontSize: FONT_SIZE,
+    titleFontSize: FONT_SIZE,
+    tooltip: ["a plain object", isPlainObject5, TOOLTIP_RULES],
+    backgroundColor: TEXT
+  };
+  function checkKeys(path, object, rules) {
+    return Object.entries(object).reduce((checked, [key, value]) => {
+      if (!Object.prototype.hasOwnProperty.call(rules, key))
+        throw new Error(
+          `timeSeries: ${path}.${key} is not a theme option. Use one of: ${Object.keys(
+            rules
+          ).join(", ")}.`
+        );
+      if (value === null || value === void 0) return checked;
+      const [description, isValid, nestedRules] = rules[key];
+      if (!isValid(value))
+        throw new Error(
+          `timeSeries: ${path}.${key} must be ${description}.`
+        );
+      checked[key] = nestedRules ? checkKeys(`${path}.${key}`, value, nestedRules) : value;
+      return checked;
+    }, {});
+  }
   function checkTheme(theme) {
     if (theme === null || theme === void 0) return {};
     if (!isPlainObject5(theme))
       throw new Error("timeSeries: theme must be a plain object.");
-    return Object.entries(theme).reduce((checked, [key, value]) => {
-      if (!Object.prototype.hasOwnProperty.call(RULES, key))
-        throw new Error(
-          `timeSeries: theme.${key} is not a theme option. Use one of: ${Object.keys(
-            RULES
-          ).join(", ")}.`
-        );
-      if (value === null || value === void 0) return checked;
-      const [description, isValid] = RULES[key];
-      if (!isValid(value))
-        throw new Error(`timeSeries: theme.${key} must be ${description}.`);
-      checked[key] = value;
-      return checked;
-    }, {});
+    return checkKeys("theme", theme, RULES);
   }
 
   // src/timeSeries/configure.js
@@ -33337,6 +33356,17 @@ var gsmViz = (() => {
     return datasets;
   }
 
+  // src/timeSeries/themeStyle.js
+  function defined2(values) {
+    return Object.fromEntries(
+      Object.entries(values).filter(([, value]) => value !== void 0)
+    );
+  }
+  function themeFont(theme, size, base = {}) {
+    const font = { ...base, ...defined2({ family: theme.fontFamily, size }) };
+    return Object.keys(font).length > 0 ? font : void 0;
+  }
+
   // src/timeSeries/getPlugins/annotations.js
   function annotations4(config) {
     let annotations5 = null;
@@ -33362,9 +33392,7 @@ var gsmViz = (() => {
             //    .replace(/^(.*\.\d{3})(\d+)$/, '$1')}`, //colorScheme.filter((y) => y.Flag.includes(+x.Flag))[0].description,
             display: true,
             //Math.sign(+x.Flag) === 1,
-            font: {
-              size: 12
-            }
+            font: themeFont(config.theme, void 0, { size: 12 })
           };
         }
         return annotation2;
@@ -33379,10 +33407,15 @@ var gsmViz = (() => {
     legendOrder.unshift("Confidence Interval");
     legendOrder.unshift(`${config.aggregateLabel} Average`);
     legendOrder.unshift(`${config.GroupLevel} Distribution`);
+    const labelStyle = defined2({
+      color: config.theme.textColor,
+      font: themeFont(config.theme, config.theme.fontSize)
+    });
     if (config.GroupLevel === "Study")
       return {
         display: config.displayLegend,
         labels: {
+          ...labelStyle,
           boxHeight: 7,
           filter: (legendItem, chartData) => {
             return legendItem.text !== "";
@@ -33412,6 +33445,7 @@ var gsmViz = (() => {
       return {
         display: config.displayLegend,
         labels: {
+          ...labelStyle,
           boxHeight: 7,
           lineWidth: 10,
           borderWidth: 10,
@@ -33434,7 +33468,11 @@ var gsmViz = (() => {
   function title3(config) {
     return {
       display: config.displayTitle,
-      text: `${config.Metric} by ${config.GroupLevel}`
+      text: `${config.Metric} by ${config.GroupLevel}`,
+      ...defined2({
+        color: config.theme.textColor,
+        font: themeFont(config.theme, config.theme.titleFontSize)
+      })
     };
   }
 
@@ -33486,6 +33524,8 @@ var gsmViz = (() => {
   // src/timeSeries/getPlugins/tooltip.js
   function tooltip4(config) {
     const tooltipAesthetics = getTooltipAesthetics();
+    const { theme } = config;
+    const tooltipTheme = theme.tooltip ?? {};
     return {
       callbacks: {
         label: (d) => {
@@ -33539,7 +33579,19 @@ var gsmViz = (() => {
         const isScatter = data.dataset.type === "scatter";
         return !isAnnotation && isObject2 && !(isSelected2 && isScatter);
       },
-      ...tooltipAesthetics
+      ...tooltipAesthetics,
+      ...defined2({
+        backgroundColor: tooltipTheme.backgroundColor,
+        borderColor: tooltipTheme.borderColor,
+        titleColor: tooltipTheme.textColor,
+        bodyColor: tooltipTheme.textColor
+      }),
+      titleFont: themeFont(
+        theme,
+        theme.titleFontSize,
+        tooltipAesthetics.titleFont
+      ),
+      bodyFont: themeFont(theme, theme.fontSize, tooltipAesthetics.bodyFont)
     };
   }
 
@@ -33551,7 +33603,12 @@ var gsmViz = (() => {
       },
       legend: legend4(config),
       title: title3(config),
-      tooltip: tooltip4(config)
+      tooltip: tooltip4(config),
+      ...config.theme.backgroundColor !== void 0 && {
+        customCanvasBackgroundColor: {
+          color: config.theme.backgroundColor
+        }
+      }
     };
   }
 
@@ -33564,6 +33621,24 @@ var gsmViz = (() => {
     scales2.y.type = config.yType;
     if (config.metricFormatter)
       scales2.y.ticks.callback = config.metricFormatter;
+    const { theme } = config;
+    ["x", "y"].forEach((axis) => {
+      Object.assign(
+        scales2[axis].ticks,
+        defined2({
+          color: theme.textColor,
+          font: themeFont(theme, theme.fontSize)
+        })
+      );
+      Object.assign(
+        scales2[axis].title,
+        defined2({
+          color: theme.textColor,
+          font: themeFont(theme, theme.titleFontSize)
+        })
+      );
+      Object.assign(scales2[axis].grid, defined2({ color: theme.gridColor }));
+    });
     return scales2;
   }
 

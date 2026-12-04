@@ -1,4 +1,5 @@
 import colorScheme from '../../util/colorScheme.js';
+import { themeFont } from '../themeStyle.js';
 
 export default function annotations(config) {
     let annotations = null;
@@ -39,9 +40,7 @@ export default function annotations(config) {
                     }`,
                     //    .replace(/^(.*\.\d{3})(\d+)$/, '$1')}`, //colorScheme.filter((y) => y.Flag.includes(+x.Flag))[0].description,
                     display: true, //Math.sign(+x.Flag) === 1,
-                    font: {
-                        size: 12,
-                    },
+                    font: themeFont(config.theme, undefined, { size: 12 }),
                 };
             }
 

@@ -94,14 +94,23 @@ Pass one row per snapshot. For the gap to have no point and no tooltip, other la
 
 `theme` styles the chart. Every key is optional, and an unset or `null` key keeps the default look. An unknown key, or a value of the wrong type, throws.
 
-| Key           | Type         | Applies to                                      | Default                                                    |
-| ------------- | ------------ | ----------------------------------------------- | ---------------------------------------------------------- |
-| `lineColor`   | `string`     | The selected group's line and its legend swatch | black at 50% opacity                                       |
-| `lineWidth`   | `number` ≥ 0 | The selected group's line and its legend swatch | line 3; swatch 3 in the Site legend, 1 in the Study legend |
-| `pointColor`  | `string`     | The selected group's points, fill and border    | flag colour with a black border                            |
-| `pointRadius` | `number` ≥ 0 | The selected group's points                     | `3`                                                        |
+| Key               | Type         | Applies to                                                 | Default                                                    |
+| ----------------- | ------------ | ---------------------------------------------------------- | ---------------------------------------------------------- |
+| `lineColor`       | `string`     | The selected group's line and its legend swatch            | black at 50% opacity                                       |
+| `lineWidth`       | `number` ≥ 0 | The selected group's line and its legend swatch            | line 3; swatch 3 in the Site legend, 1 in the Study legend |
+| `pointColor`      | `string`     | The selected group's points, fill and border               | flag colour with a black border                            |
+| `pointRadius`     | `number` ≥ 0 | The selected group's points                                | `3`                                                        |
+| `textColor`       | `string`     | Tick labels, axis titles, legend labels and chart title    | Chart.js default                                           |
+| `gridColor`       | `string`     | Grid lines; the axes have no border line                   | Chart.js default                                           |
+| `fontFamily`      | `string`     | All chart text, including the tooltip and threshold labels | Chart.js default; `roboto` in the tooltip                  |
+| `fontSize`        | `number` > 0 | Tick labels, legend labels and the tooltip body            | 12                                                         |
+| `titleFontSize`   | `number` > 0 | Axis titles, the chart title and the tooltip title         | 12; 16 in the tooltip                                      |
+| `tooltip`         | `Object`     | The tooltip box (see below)                                | translucent white box, black border and text               |
+| `backgroundColor` | `string`     | Canvas background; `'transparent'` allowed                 | `'white'`                                                  |
 
 `lineWidth` changes only the line: the points keep their 1-pixel border.
+
+`tooltip` takes `backgroundColor`, `borderColor` and `textColor` (strings); other keys throw. Font keys merge into the existing fonts, so setting only `fontFamily` keeps the tooltip's bold weight, sizes and line height. Threshold labels take `fontFamily` and keep their size.
 
 ---
 

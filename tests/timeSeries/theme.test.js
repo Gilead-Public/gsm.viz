@@ -88,7 +88,7 @@ describe('theme validation', () => {
 
     test('rejects an unknown key and lists the allowed ones', () => {
         expect(() => checkedTheme({ colour: TEAL })).toThrow(
-            /theme\.colour is not a theme option\. Use one of: lineColor, lineWidth, pointColor, pointRadius/
+            /theme\.colour is not a theme option\. Use one of: lineColor, lineWidth, pointColor, pointRadius, textColor, gridColor, fontFamily, fontSize, titleFontSize, tooltip, backgroundColor/
         );
     });
 

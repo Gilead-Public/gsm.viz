@@ -1,4 +1,5 @@
 import colorScheme from '../../util/colorScheme.js';
+import { defined, themeFont } from '../themeStyle.js';
 
 // TODO: refactor
 export default function legend(config) {
@@ -9,10 +10,16 @@ export default function legend(config) {
     legendOrder.unshift(`${config.aggregateLabel} Average`);
     legendOrder.unshift(`${config.GroupLevel} Distribution`);
 
+    const labelStyle = defined({
+        color: config.theme.textColor,
+        font: themeFont(config.theme, config.theme.fontSize),
+    });
+
     if (config.GroupLevel === 'Study')
         return {
             display: config.displayLegend,
             labels: {
+                ...labelStyle,
                 boxHeight: 7,
                 filter: (legendItem, chartData) => {
                     return legendItem.text !== '';
@@ -52,6 +59,7 @@ export default function legend(config) {
         return {
             display: config.displayLegend,
             labels: {
+                ...labelStyle,
                 boxHeight: 7,
                 lineWidth: 10,
                 borderWidth: 10,

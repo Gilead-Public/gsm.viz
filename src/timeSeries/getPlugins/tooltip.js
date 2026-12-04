@@ -3,10 +3,13 @@ import formatResultTooltipContent from '../../util/formatResultTooltipContent.js
 import formatGroupTooltipLabel from '../../util/formatGroupTooltipLabel.js';
 import formatResultTooltipTitle from '../../util/formatMetricTooltipTitle.js';
 import sortByGroupID from '../../util/sortByGroupID.js';
+import { defined, themeFont } from '../themeStyle.js';
 
 // TODO: figure out better approach to coincidental highlight and group aggregate distribution
 export default function tooltip(config) {
     const tooltipAesthetics = getTooltipAesthetics();
+    const { theme } = config;
+    const tooltipTheme = theme.tooltip ?? {};
 
     return {
         callbacks: {
@@ -88,5 +91,17 @@ export default function tooltip(config) {
             return !isAnnotation && isObject && !(isSelected && isScatter);
         },
         ...tooltipAesthetics,
+        ...defined({
+            backgroundColor: tooltipTheme.backgroundColor,
+            borderColor: tooltipTheme.borderColor,
+            titleColor: tooltipTheme.textColor,
+            bodyColor: tooltipTheme.textColor,
+        }),
+        titleFont: themeFont(
+            theme,
+            theme.titleFontSize,
+            tooltipAesthetics.titleFont
+        ),
+        bodyFont: themeFont(theme, theme.fontSize, tooltipAesthetics.bodyFont),
     };
 }
