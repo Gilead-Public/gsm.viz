@@ -70,6 +70,7 @@ describe('configuration', () => {
                 'metricFormatter',
                 'selectedGroupIDs',
                 'selectedGroupDatum',
+                'theme',
                 'thresholds',
                 'variableThresholds',
             ].sort()

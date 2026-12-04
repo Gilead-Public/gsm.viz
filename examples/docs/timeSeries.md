@@ -61,6 +61,7 @@ All properties are optional and merged with the defaults shown below.
 | `displayLegend`            | `boolean`             | `true`                                         | Show the legend; `false` hides it, flag entries included                                    |
 | `displayTitle`             | `boolean`             | `false`                                        | Show the auto-generated chart title                                                         |
 | `maintainAspectRatio`      | `boolean`             | `false`                                        | Passed to Chart.js                                                                          |
+| `theme`                    | `Object\|null`        | `null`                                         | Chart styling; see [Theme](#theme)                                                          |
 
 ### Callbacks
 
@@ -88,6 +89,19 @@ Pass one row per snapshot. For the gap to have no point and no tooltip, other la
 -   set `distributionDisplay: 'none'`, because the distribution draws missing values as 0;
 -   leave `Flag` as `null` on the rows, so no flagged points are drawn;
 -   pass `null` for `intervals`. An empty array still switches the chart to its confidence-interval layout.
+
+### Theme
+
+`theme` styles the chart. Every key is optional, and an unset or `null` key keeps the default look. An unknown key, or a value of the wrong type, throws.
+
+| Key           | Type         | Applies to                                      | Default                                                    |
+| ------------- | ------------ | ----------------------------------------------- | ---------------------------------------------------------- |
+| `lineColor`   | `string`     | The selected group's line and its legend swatch | black at 50% opacity                                       |
+| `lineWidth`   | `number` ≥ 0 | The selected group's line and its legend swatch | line 3; swatch 3 in the Site legend, 1 in the Study legend |
+| `pointColor`  | `string`     | The selected group's points, fill and border    | flag colour with a black border                            |
+| `pointRadius` | `number` ≥ 0 | The selected group's points                     | `3`                                                        |
+
+`lineWidth` changes only the line: the points keep their 1-pixel border.
 
 ---
 

@@ -20,11 +20,10 @@ export default function selectedGroupLine(data, config, labels) {
             return datum;
         });
 
-    const color = 'black';
-    const backgroundColor = d3color(color);
-    backgroundColor.opacity = 0.5;
-    const borderColor = d3color(color);
-    borderColor.opacity = 0.5;
+    const { lineColor, lineWidth, pointColor, pointRadius } = config.theme;
+    const defaultLineColor = d3color('black');
+    defaultLineColor.opacity = 0.5;
+    const lineStroke = lineColor ?? defaultLineColor;
 
     const datasets = config.selectedGroupIDs.map((GroupID) => {
         return {
@@ -32,10 +31,12 @@ export default function selectedGroupLine(data, config, labels) {
             backgroundColor: function (d) {
                 // line element
                 if (d.element === undefined) {
-                    return backgroundColor;
+                    return lineStroke;
                 }
 
                 // point elements
+                if (pointColor !== undefined) return pointColor;
+
                 const color = colorScheme.find((color) =>
                     falsy.includes(d.raw.Flag)
                         ? color.Flag.includes(d.raw?.Flag)
@@ -46,13 +47,14 @@ export default function selectedGroupLine(data, config, labels) {
                 return color.rgba + '';
             },
             borderColor: function (d) {
-                return d.type === 'data' ? 'black' : borderColor;
+                return d.type === 'data' ? pointColor ?? 'black' : lineStroke;
             },
             label: '',
             pointStyle: 'circle',
             purpose: 'highlight',
-            radius: 3,
+            radius: pointRadius ?? 3,
             spanGaps: !keepGaps,
+            ...(lineWidth !== undefined && { lineBorderWidth: lineWidth }),
             type: 'line',
         };
     });

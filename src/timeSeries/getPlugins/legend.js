@@ -23,7 +23,8 @@ export default function legend(config) {
                             datasetIndex: i,
                             fillStyle: dataset.backgroundColor,
                             lineWidth:
-                                dataset.label !== 'Study Average' ? 1 : 3,
+                                dataset.legendLineWidth ??
+                                (dataset.label !== 'Study Average' ? 1 : 3),
                             lineDash: dataset.borderDash,
                             pointStyle: dataset.pointStyle,
                             strokeStyle: dataset.borderColor,

@@ -32719,6 +32719,43 @@ var gsmViz = (() => {
     return formatter2;
   }
 
+  // src/timeSeries/checkTheme.js
+  function isPlainObject5(value) {
+    if (value === null || typeof value !== "object" || Array.isArray(value))
+      return false;
+    const prototype = Object.getPrototypeOf(value);
+    return prototype === Object.prototype || prototype === null;
+  }
+  var isColor = (value) => typeof value === "string" && value.trim() !== "";
+  var isSize = (value) => Number.isFinite(value) && value >= 0;
+  var COLOR = ["a non-empty string", isColor];
+  var SIZE = ["a number of at least 0", isSize];
+  var RULES = {
+    lineColor: COLOR,
+    lineWidth: SIZE,
+    pointColor: COLOR,
+    pointRadius: SIZE
+  };
+  function checkTheme(theme) {
+    if (theme === null || theme === void 0) return {};
+    if (!isPlainObject5(theme))
+      throw new Error("timeSeries: theme must be a plain object.");
+    return Object.entries(theme).reduce((checked, [key, value]) => {
+      if (!Object.prototype.hasOwnProperty.call(RULES, key))
+        throw new Error(
+          `timeSeries: theme.${key} is not a theme option. Use one of: ${Object.keys(
+            RULES
+          ).join(", ")}.`
+        );
+      if (value === null || value === void 0) return checked;
+      const [description, isValid] = RULES[key];
+      if (!isValid(value))
+        throw new Error(`timeSeries: theme.${key} must be ${description}.`);
+      checked[key] = value;
+      return checked;
+    }, {});
+  }
+
   // src/timeSeries/configure.js
   function configure7(_config_, _results_, _thresholds_, _intervals_) {
     const defaults9 = {};
@@ -32768,6 +32805,7 @@ var gsmViz = (() => {
         `timeSeries: displayLegend must be a boolean, but received ${typeof config.displayLegend}.`
       );
     config.metricFormatter = compileMetricFormat(config);
+    config.theme = checkTheme(config.theme);
     config.selectedGroupDatum = updateSelectedGroupDatum(
       _results_,
       config.selectedGroupIDs
@@ -32935,32 +32973,33 @@ var gsmViz = (() => {
       datum2.y = keepGaps ? toMetricValue(datum2[config.y]) : +datum2[config.y];
       return datum2;
     });
-    const color3 = "black";
-    const backgroundColor4 = color2(color3);
-    backgroundColor4.opacity = 0.5;
-    const borderColor4 = color2(color3);
-    borderColor4.opacity = 0.5;
+    const { lineColor, lineWidth, pointColor, pointRadius } = config.theme;
+    const defaultLineColor = color2("black");
+    defaultLineColor.opacity = 0.5;
+    const lineStroke = lineColor ?? defaultLineColor;
     const datasets = config.selectedGroupIDs.map((GroupID) => {
       return {
         data: lineData.filter((d) => d.GroupID === GroupID),
         backgroundColor: function(d) {
           if (d.element === void 0) {
-            return backgroundColor4;
+            return lineStroke;
           }
-          const color4 = colorScheme_default.find(
-            (color5) => falsy_default.includes(d.raw.Flag) ? color5.Flag.includes(d.raw?.Flag) : color5.Flag.includes(+d.raw?.Flag)
+          if (pointColor !== void 0) return pointColor;
+          const color3 = colorScheme_default.find(
+            (color4) => falsy_default.includes(d.raw.Flag) ? color4.Flag.includes(d.raw?.Flag) : color4.Flag.includes(+d.raw?.Flag)
           );
-          color4.rgba.opacity = 0.75;
-          return color4.rgba + "";
+          color3.rgba.opacity = 0.75;
+          return color3.rgba + "";
         },
         borderColor: function(d) {
-          return d.type === "data" ? "black" : borderColor4;
+          return d.type === "data" ? pointColor ?? "black" : lineStroke;
         },
         label: "",
         pointStyle: "circle",
         purpose: "highlight",
-        radius: 3,
+        radius: pointRadius ?? 3,
         spanGaps: !keepGaps,
+        ...lineWidth !== void 0 && { lineBorderWidth: lineWidth },
         type: "line"
       };
     });
@@ -33231,6 +33270,7 @@ var gsmViz = (() => {
           ...getThresholdLines(thresholds2, config, labels)
         ];
       } else {
+        const { lineColor, lineWidth } = config.theme;
         datasets = [
           ...selectedGroupLine(results, config, labels),
           {
@@ -33239,9 +33279,12 @@ var gsmViz = (() => {
             pointStyle: "line",
             pointStyleWidth: 24,
             boxWidth: 24,
-            backgroundColor: "rgba(0,0,0,.5)",
-            borderColor: "rgba(0,0,0,.5)",
-            borderWidth: 3
+            backgroundColor: lineColor ?? "rgba(0,0,0,.5)",
+            borderColor: lineColor ?? "rgba(0,0,0,.5)",
+            borderWidth: lineWidth ?? 3,
+            ...lineWidth !== void 0 && {
+              legendLineWidth: lineWidth
+            }
           },
           ...colorScheme_default.map((color3) => ({
             type: "bar",
@@ -33348,7 +33391,7 @@ var gsmViz = (() => {
             return {
               datasetIndex: i,
               fillStyle: dataset.backgroundColor,
-              lineWidth: dataset.label !== "Study Average" ? 1 : 3,
+              lineWidth: dataset.legendLineWidth ?? (dataset.label !== "Study Average" ? 1 : 3),
               lineDash: dataset.borderDash,
               pointStyle: dataset.pointStyle,
               strokeStyle: dataset.borderColor,
@@ -34517,7 +34560,7 @@ var gsmViz = (() => {
     return dataset._baseColor ?? dataset.backgroundColor;
   }
   var CALLBACK_NAMES = ["onClick", "onHover", "onSelect"];
-  function isPlainObject5(value) {
+  function isPlainObject6(value) {
     if (value === null || typeof value !== "object" || Array.isArray(value)) {
       return false;
     }
@@ -34550,12 +34593,12 @@ var gsmViz = (() => {
     return mapping[aesthetic] !== void 0 && spec.mapping?.[aesthetic] === mapping[aesthetic];
   }
   function alignSharedScales(spec, resolved, current, sharedScales, mapping) {
-    if (!isPlainObject5(spec)) return spec;
-    if (spec.scales !== void 0 && !isPlainObject5(spec.scales)) return spec;
+    if (!isPlainObject6(spec)) return spec;
+    if (spec.scales !== void 0 && !isPlainObject6(spec.scales)) return spec;
     const scales2 = { ...spec.scales };
     sharedScales.forEach(({ aesthetic, key, value }) => {
       const scale = scales2[aesthetic];
-      if (scale !== void 0 && !isPlainObject5(scale)) return;
+      if (scale !== void 0 && !isPlainObject6(scale)) return;
       if (scale?.[key] !== void 0) return;
       if (isSameField(resolved, mapping, aesthetic)) {
         if (resolved.scales?.[aesthetic]?.[key] === void 0) {
@@ -34571,7 +34614,7 @@ var gsmViz = (() => {
     if (name === "updateData") {
       return alignSharedScales(spec, spec, void 0, sharedScales, mapping);
     }
-    if (!isPlainObject5(spec)) return spec;
+    if (!isPlainObject6(spec)) return spec;
     const { spec: resolved } = getUpdateSpec(chart, spec);
     return alignSharedScales(
       spec,
@@ -34582,7 +34625,7 @@ var gsmViz = (() => {
     );
   }
   function withSharedLineOrders(chart, spec) {
-    if (!isPlainObject5(spec) || !isPlainObject5(spec.annotations)) return spec;
+    if (!isPlainObject6(spec) || !isPlainObject6(spec.annotations)) return spec;
     const { lines } = spec.annotations;
     if (!Array.isArray(lines)) return spec;
     const current = chart.data._spec_.annotations?.lines ?? [];
@@ -34592,7 +34635,7 @@ var gsmViz = (() => {
         ...spec.annotations,
         lines: lines.map((line, index3) => {
           const shared = current[index3];
-          if (!isPlainObject5(line) || line.order !== void 0 || line.mapping?.group === void 0 || line.mapping.group !== shared?.mapping?.group || !Array.isArray(shared.order)) {
+          if (!isPlainObject6(line) || line.order !== void 0 || line.mapping?.group === void 0 || line.mapping.group !== shared?.mapping?.group || !Array.isArray(shared.order)) {
             return line;
           }
           const sharedKeys = new Set(shared.order.map(getGroupKey));
@@ -34611,7 +34654,7 @@ var gsmViz = (() => {
     };
   }
   function wrapSpecCallbacks(spec, facetValue) {
-    if (!isPlainObject5(spec) || !isPlainObject5(spec.callbacks)) return spec;
+    if (!isPlainObject6(spec) || !isPlainObject6(spec.callbacks)) return spec;
     const callbacks = { ...spec.callbacks };
     CALLBACK_NAMES.forEach((name) => {
       if (typeof callbacks[name] === "function") {
@@ -34671,7 +34714,7 @@ var gsmViz = (() => {
     axis: ["free"],
     legend: ["display", "sync"]
   };
-  function isPlainObject6(value) {
+  function isPlainObject7(value) {
     if (value === null || typeof value !== "object" || Array.isArray(value)) {
       return false;
     }
@@ -34679,7 +34722,7 @@ var gsmViz = (() => {
     return prototype === Object.prototype || prototype === null;
   }
   function validatePlainObject4(value, path) {
-    if (!isPlainObject6(value)) {
+    if (!isPlainObject7(value)) {
       throw new Error(`${path} must be a plain object`);
     }
   }
@@ -34774,7 +34817,7 @@ var gsmViz = (() => {
     });
   }
   function validateSpec6(data, spec) {
-    if (!isPlainObject6(spec)) {
+    if (!isPlainObject7(spec)) {
       validateSpec5(data, spec);
       return;
     }
