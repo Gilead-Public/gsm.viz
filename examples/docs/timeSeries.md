@@ -118,10 +118,12 @@ Pass one row per snapshot. For the gap to have no point and no tooltip, other la
 
 After instantiation the chart exposes `chart.helpers`:
 
-| Method                                                              | Description                                             |
-| ------------------------------------------------------------------- | ------------------------------------------------------- |
-| `updateData(results, config, thresholds, intervals, groupMetadata)` | Replace the underlying data and re-render               |
-| `updateSelectedGroupIDs(groupIDs)`                                  | Highlight one or more groups without a full data reload |
+| Method                                                                     | Description                                                                |
+| -------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `updateData(chart, results, config, thresholds, intervals, groupMetadata)` | Replace the underlying data and config and re-render; pass the chart first |
+| `updateSelectedGroupIDs(groupIDs)`                                         | Highlight one or more groups without a full data reload                    |
+
+`updateData` rebuilds the chart from the config it receives, so a `theme`, `metricFormat` or `displayLegend` left out of that config returns to its default. `updateSelectedGroupIDs` keeps the current config, including the theme, format and Study metric gaps. It rebuilds the datasets without the `intervals` data, so use it on charts drawn without intervals.
 
 ---
 
@@ -150,6 +152,36 @@ After instantiation the chart exposes `chart.helpers`:
 </script>
 ```
 
+### Study-level proportion
+
+One study's rate at each snapshot, as a percentage, with gaps where the rate is missing and the host's colours. Each row is the study's result for one snapshot, with `Metric: null` where the rate isn't usable and `Flag: null`. Each row's `GroupID` must match the ID in `selectedGroupIDs`; the study's `StudyID` alone doesn't select it, and the chart then draws no selected line.
+
+```js
+gsmViz.default.timeSeries(
+    element,
+    studyRows,
+    {
+        ...metricMetadata, // MetricID, Metric, Numerator, Denominator, …
+        GroupLevel: 'Study',
+        y: 'Metric',
+        selectedGroupIDs: ['STUDY001'],
+        distributionDisplay: 'none',
+        displayLegend: false,
+        metricFormat: '.1%',
+        theme: {
+            lineColor: '#0e6e64',
+            textColor: '#55605b',
+            gridColor: '#dde3e0',
+            fontFamily: '"Source Sans 3", sans-serif',
+            fontSize: 11,
+            backgroundColor: 'transparent',
+        },
+    },
+    null,
+    null
+);
+```
+
 ### Updating the chart
 
 ```js
@@ -158,6 +190,7 @@ chart.helpers.updateSelectedGroupIDs('SITE-007');
 
 // Reload with new snapshot data
 chart.helpers.updateData(
+    chart,
     newResults,
     chart.data.config,
     newThresholds,
@@ -172,3 +205,4 @@ chart.helpers.updateData(
 
 -   [Time Series (continuous)](../timeSeriesContinuous/ ':ignore')
 -   [Time Series (with confidence intervals)](../timeSeriesWithCI/ ':ignore')
+-   [Time Series (Study proportion, light and dark)](../timeSeriesStudyProportion/ ':ignore')
