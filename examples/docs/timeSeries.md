@@ -47,7 +47,7 @@ All properties are optional and merged with the defaults shown below.
 | `yLabel`                   | `string`              | _(derived from `y` and `dataType`)_            | y-axis label                                                                                |
 | `color`                    | `string`              | `'Flag'`                                       | Data field used to colour lines                                                             |
 | `dataType`                 | `string`              | _(derived)_                                    | `'continuous'` or `'discrete'` — auto-detected from `y` field                               |
-| `distributionDisplay`      | `string`              | `'boxplot'`                                    | Aggregate distribution overlay: `'boxplot'` or `'violin'`                                   |
+| `distributionDisplay`      | `string`              | `'boxplot'`                                    | Aggregate distribution overlay: `'boxplot'`, `'violin'`, or `'none'` for no distribution    |
 | `discreteUnit`             | `string\|null`        | `null`                                         | Unit label for discrete data (`'Metric'` or `'Site'`)                                       |
 | `aggregateLabel`           | `string`              | `'Study'`                                      | Label for the study-level aggregate series                                                  |
 | `annotateThreshold`        | `boolean`             | _(true when thresholds provided)_              | Draw threshold annotation lines                                                             |
@@ -75,6 +75,16 @@ When `GroupLevel` is `'Study'`, a point's tooltip shows the metric value, its co
 -   When both bounds are missing, the tooltip leaves out the confidence-interval line.
 -   When one bound is missing, it shows `—` in its place, for example `Confidence Interval: (—, 0.050)`.
 -   A zero bound is shown as a value: `0.000`.
+
+### Missing values in Study metric charts
+
+In a Study metric chart (`GroupLevel: 'Study'` and `y: 'Metric'`), a snapshot whose `Metric` is missing leaves a gap in the selected line instead of being drawn as 0. A value counts as missing by the same rule as the interval bounds above, so `0` and `'0'` are drawn as 0. The snapshot stays on the x-axis. Other charts, including Study charts of `Score` or `Numerator`, keep converting values with `Number()` and joining the line across gaps, as before: `null` and blank strings are drawn as 0, and non-numeric strings such as `'NA'` become `NaN` and get no point.
+
+Pass one row per snapshot. For the gap to have no point and no tooltip, other layers must not draw there:
+
+-   set `distributionDisplay: 'none'`, because the distribution draws missing values as 0;
+-   leave `Flag` as `null` on the rows, so no flagged points are drawn;
+-   pass `null` for `intervals`. An empty array still switches the chart to its confidence-interval layout.
 
 ---
 

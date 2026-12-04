@@ -32888,13 +32888,19 @@ var gsmViz = (() => {
     return datasets;
   }
 
+  // src/timeSeries/isStudyMetric.js
+  function isStudyMetric(config) {
+    return config.GroupLevel === "Study" && config.y === "Metric";
+  }
+
   // src/timeSeries/structureData/selectedGroupLine.js
   function selectedGroupLine(data, config, labels) {
     if (config.selectedGroupIDs.length === 0) return [null];
+    const keepGaps = isStudyMetric(config);
     const lineData = data.filter((d) => config.selectedGroupIDs.includes(d.GroupID)).map((d, i) => {
       const datum2 = { ...d };
       datum2.x = datum2[config.x];
-      datum2.y = +datum2[config.y];
+      datum2.y = keepGaps ? toMetricValue(datum2[config.y]) : +datum2[config.y];
       return datum2;
     });
     const color3 = "black";
@@ -32922,7 +32928,7 @@ var gsmViz = (() => {
         pointStyle: "circle",
         purpose: "highlight",
         radius: 3,
-        spanGaps: true,
+        spanGaps: !keepGaps,
         type: "line"
       };
     });
