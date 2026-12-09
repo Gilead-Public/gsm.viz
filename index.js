@@ -2002,8 +2002,8 @@ var gsmViz = (() => {
     const parts = key.split(".");
     const keys = [];
     let tmp = "";
-    for (const part of parts) {
-      tmp += part;
+    for (const part2 of parts) {
+      tmp += part2;
       if (tmp.endsWith("\\")) {
         tmp = tmp.slice(0, -1) + ".";
       } else {
@@ -3360,12 +3360,12 @@ var gsmViz = (() => {
   var LINE_HEIGHT = new RegExp(/^(normal|(\d+(?:\.\d+)?)(px|em|%)?)$/);
   var FONT_STYLE = new RegExp(/^(normal|italic|initial|inherit|unset|(oblique( -?[0-9]?[0-9]deg)?))$/);
   function toLineHeight(value, size) {
-    const matches = ("" + value).match(LINE_HEIGHT);
-    if (!matches || matches[1] === "normal") {
+    const matches2 = ("" + value).match(LINE_HEIGHT);
+    if (!matches2 || matches2[1] === "normal") {
       return size * 1.2;
     }
-    value = +matches[2];
-    switch (matches[3]) {
+    value = +matches2[2];
+    switch (matches2[3]) {
       case "px":
         return value;
       case "%":
@@ -3546,8 +3546,8 @@ var gsmViz = (() => {
       }
     });
   }
-  function _descriptors(proxy, defaults7 = { scriptable: true, indexable: true }) {
-    const { _scriptable = defaults7.scriptable, _indexable = defaults7.indexable, _allKeys = defaults7.allKeys } = proxy;
+  function _descriptors(proxy, defaults9 = { scriptable: true, indexable: true }) {
+    const { _scriptable = defaults9.scriptable, _indexable = defaults9.indexable, _allKeys = defaults9.allKeys } = proxy;
     return {
       allKeys: _allKeys,
       scriptable: _scriptable,
@@ -4036,8 +4036,8 @@ var gsmViz = (() => {
   })();
   function readUsedSize(element, property) {
     const value = getStyle(element, property);
-    const matches = value && value.match(/^(\d+)(\.\d+)?px$/);
-    return matches ? +matches[1] : void 0;
+    const matches2 = value && value.match(/^(\d+)(\.\d+)?px$/);
+    return matches2 ? +matches2[1] : void 0;
   }
   function _pointInLine(p1, p2, t, mode) {
     return {
@@ -8712,9 +8712,9 @@ var gsmViz = (() => {
     }
     return layoutBoxes;
   }
-  function buildStacks(layouts2) {
+  function buildStacks(layouts3) {
     const stacks = {};
-    for (const wrap of layouts2) {
+    for (const wrap of layouts3) {
       const { stack, pos, stackWeight } = wrap;
       if (!stack || !STATIC_POSITIONS.includes(pos)) {
         continue;
@@ -8725,12 +8725,12 @@ var gsmViz = (() => {
     }
     return stacks;
   }
-  function setLayoutDims(layouts2, params) {
-    const stacks = buildStacks(layouts2);
+  function setLayoutDims(layouts3, params) {
+    const stacks = buildStacks(layouts3);
     const { vBoxMaxWidth, hBoxMaxHeight } = params;
     let i, ilen, layout2;
-    for (i = 0, ilen = layouts2.length; i < ilen; ++i) {
-      layout2 = layouts2[i];
+    for (i = 0, ilen = layouts3.length; i < ilen; ++i) {
+      layout2 = layouts3[i];
       const { fullSize } = layout2.box;
       const stack = stacks[layout2.stack];
       const factor = stack && layout2.stackWeight / stack.weight;
@@ -23713,10 +23713,10 @@ var gsmViz = (() => {
   }
 
   // src/util/configure.js
-  function configure2(defaults7, _config_, customSettings = null) {
+  function configure2(defaults9, _config_, customSettings = null) {
     const config = { ..._config_ };
-    for (const key in defaults7) {
-      config[key] = coalesce(config[key], defaults7[key]);
+    for (const key in defaults9) {
+      config[key] = coalesce(config[key], defaults9[key]);
     }
     if (customSettings !== null) {
       for (const key in customSettings) {
@@ -23837,31 +23837,31 @@ var gsmViz = (() => {
 
   // src/barChart/configure.js
   function configure3(_config_, _results_, _thresholds_) {
-    const defaults7 = {};
-    defaults7.resultTooltipKeys = [
+    const defaults9 = {};
+    defaults9.resultTooltipKeys = [
       "Score",
       "Metric",
       "Numerator",
       "Denominator"
     ];
-    defaults7.GroupLevel = "Site";
-    defaults7.groupLabelKey = "InvestigatorLastName";
-    defaults7.groupParticipantCountKey = "ParticipantCount";
-    defaults7.groupTooltipKeys = null;
-    defaults7.x = "GroupID";
-    defaults7.xType = "category";
-    defaults7.y = "Score";
-    defaults7.yType = "linear";
-    defaults7.color = "Flag";
-    defaults7.hoverCallback = (datum2) => {
+    defaults9.GroupLevel = "Site";
+    defaults9.groupLabelKey = "InvestigatorLastName";
+    defaults9.groupParticipantCountKey = "ParticipantCount";
+    defaults9.groupTooltipKeys = null;
+    defaults9.x = "GroupID";
+    defaults9.xType = "category";
+    defaults9.y = "Score";
+    defaults9.yType = "linear";
+    defaults9.color = "Flag";
+    defaults9.hoverCallback = (datum2) => {
     };
-    defaults7.clickCallback = (datum2) => {
+    defaults9.clickCallback = (datum2) => {
       console.log(datum2);
     };
-    defaults7.displayTitle = false;
-    defaults7.dynamicSizing = false;
-    defaults7.maintainAspectRatio = false;
-    const config = configure2(defaults7, _config_ || {}, {
+    defaults9.displayTitle = false;
+    defaults9.dynamicSizing = false;
+    defaults9.maintainAspectRatio = false;
+    const config = configure2(defaults9, _config_ || {}, {
       selectedGroupIDs: checkSelectedGroupIDs.bind(
         null,
         _config_?.selectedGroupIDs,
@@ -25598,9 +25598,9 @@ var gsmViz = (() => {
     }
     if (options.format) {
       const usesPercentFormat = options.format.includes("%");
-      const formatValue = valueType === "percent" && usesPercentFormat ? value / 100 : value;
+      const formatValue2 = valueType === "percent" && usesPercentFormat ? value / 100 : value;
       const suffix = valueType === "percent" && !usesPercentFormat ? "%" : "";
-      return `${format(options.format)(formatValue)}${suffix}`;
+      return `${format(options.format)(formatValue2)}${suffix}`;
     }
     return defaultFormat(value, valueType);
   }
@@ -27436,26 +27436,26 @@ var gsmViz = (() => {
 
   // src/groupOverview/configure.js
   function configure4(_config_) {
-    const defaults7 = {};
-    defaults7.resultTooltipKeys = [
+    const defaults9 = {};
+    defaults9.resultTooltipKeys = [
       "Score",
       "Metric",
       "Numerator",
       "Denominator"
     ];
-    defaults7.GroupLevel = "Site";
-    defaults7.groupLabelKey = null;
-    defaults7.groupParticipantCountKey = "ParticipantCount";
-    defaults7.groupTooltipKeys = null;
-    defaults7.SiteRiskScoreMetricID = "Analysis_srs0001";
-    defaults7.SiteRiskScoreURL = "https://gilead-biostats.github.io/gsm.kri/articles/SiteRiskScore.html";
-    defaults7.groupClickCallback = (datum2) => {
+    defaults9.GroupLevel = "Site";
+    defaults9.groupLabelKey = null;
+    defaults9.groupParticipantCountKey = "ParticipantCount";
+    defaults9.groupTooltipKeys = null;
+    defaults9.SiteRiskScoreMetricID = "Analysis_srs0001";
+    defaults9.SiteRiskScoreURL = "https://gilead-biostats.github.io/gsm.kri/articles/SiteRiskScore.html";
+    defaults9.groupClickCallback = (datum2) => {
       console.log(datum2);
     };
-    defaults7.metricClickCallback = (datum2) => {
+    defaults9.metricClickCallback = (datum2) => {
       console.log(datum2);
     };
-    const config = configure2(defaults7, _config_);
+    const config = configure2(defaults9, _config_);
     return config;
   }
 
@@ -27998,18 +27998,18 @@ var gsmViz = (() => {
       lines.forEach((line) => {
         const lineElement = tooltip5.append("div");
         const urlRegex = /(https?:\/\/[^\s]+)/g;
-        const matches = line.match(urlRegex);
-        if (matches) {
+        const matches2 = line.match(urlRegex);
+        if (matches2) {
           const parts = line.split(urlRegex);
-          parts.forEach((part) => {
-            if (urlRegex.test(part)) {
-              lineElement.append("a").attr("href", part).attr("target", "_blank").attr("rel", "noopener noreferrer").style("color", "#0066cc").style("text-decoration", "underline").text(part).on("mouseover", function() {
+          parts.forEach((part2) => {
+            if (urlRegex.test(part2)) {
+              lineElement.append("a").attr("href", part2).attr("target", "_blank").attr("rel", "noopener noreferrer").style("color", "#0066cc").style("text-decoration", "underline").text(part2).on("mouseover", function() {
                 select_default2(this).style("color", "#004499");
               }).on("mouseout", function() {
                 select_default2(this).style("color", "#0066cc");
               });
-            } else if (part) {
-              lineElement.append("span").text(part);
+            } else if (part2) {
+              lineElement.append("span").text(part2);
             }
           });
         } else {
@@ -28117,6 +28117,1036 @@ var gsmViz = (() => {
     return table;
   }
 
+  // src/metricDistribution/isPlainObject.js
+  function isPlainObject(value) {
+    if (value === null || typeof value !== "object" || Array.isArray(value)) {
+      return false;
+    }
+    const prototype = Object.getPrototypeOf(value);
+    return prototype === Object.prototype || prototype === null;
+  }
+
+  // src/metricDistribution/normalizeResult.js
+  var RESULT_VALUES = ["Numerator", "Denominator", "Metric"];
+  var UNAVAILABLE = ["", "NA"];
+  function parseResultValue(value) {
+    if (value === null || value === void 0) return null;
+    if (typeof value === "number") return value;
+    if (typeof value !== "string") return NaN;
+    const text = value.trim();
+    return UNAVAILABLE.includes(text) ? null : Number(text);
+  }
+  function normalizeResult(result) {
+    if (result === void 0 || result === null) return result;
+    const values = RESULT_VALUES.map((field) => [
+      field,
+      parseResultValue(result[field])
+    ]);
+    return { ...result, ...Object.fromEntries(values) };
+  }
+
+  // src/metricDistribution/validateData.js
+  function isSet(value) {
+    return value !== void 0 && value !== null;
+  }
+  function isCount(value) {
+    return typeof value === "number" && Number.isFinite(value) && value >= 0;
+  }
+  function isOptionalNumber(value) {
+    return value === null || value === void 0 || typeof value === "number" && Number.isFinite(value);
+  }
+  function validateRow(row, path) {
+    if (!isPlainObject(row)) {
+      throw new Error(`${path} must be a plain object`);
+    }
+    ["Source", "Variable"].forEach((field) => {
+      if (typeof row[field] !== "string" || row[field] === "") {
+        throw new Error(`${path}.${field} must be a non-empty string`);
+      }
+    });
+    if (row.Category !== void 0 && row.Category !== null && typeof row.Category !== "string") {
+      throw new Error(`${path}.Category must be a string or null`);
+    }
+    ["Count", "Total"].forEach((field) => {
+      if (!isCount(row[field])) {
+        throw new Error(
+          `${path}.${field} must be a non-negative finite number`
+        );
+      }
+    });
+    if (!isOptionalNumber(row.Percent) || typeof row.Percent === "number" && (row.Percent < 0 || row.Percent > 1)) {
+      throw new Error(
+        `${path}.Percent must be a number between 0 and 1, or null`
+      );
+    }
+  }
+  function categoryName(category) {
+    return category === null || category === void 0 ? "blank" : JSON.stringify(category);
+  }
+  function validateRows(rows) {
+    if (!Array.isArray(rows)) {
+      throw new Error("data.distributions must be an array");
+    }
+    const totals = /* @__PURE__ */ new Map();
+    const categories = /* @__PURE__ */ new Set();
+    const levels = /* @__PURE__ */ new Set();
+    const groupIds = /* @__PURE__ */ new Set();
+    const metrics = /* @__PURE__ */ new Set();
+    const studies = /* @__PURE__ */ new Set();
+    const snapshots = /* @__PURE__ */ new Set();
+    rows.forEach((row, i) => {
+      validateRow(row, `data.distributions[${i}]`);
+      const section = `${row.Source} / ${row.Variable}`;
+      const category = `${section} / ${categoryName(row.Category)}`;
+      if (categories.has(category)) {
+        throw new Error(
+          `data.distributions has more than one row for ${category}; sum rows to one group before display`
+        );
+      }
+      categories.add(category);
+      if (totals.has(section) && totals.get(section) !== row.Total) {
+        throw new Error(
+          `data.distributions has more than one Total for ${section}`
+        );
+      }
+      totals.set(section, row.Total);
+      if (isSet(row.GroupLevel)) levels.add(String(row.GroupLevel));
+      if (isSet(row.GroupID)) groupIds.add(String(row.GroupID));
+      if (row.MetricID !== void 0) metrics.add(row.MetricID);
+      if (isSet(row.StudyID)) studies.add(String(row.StudyID));
+      if (isSet(row.SnapshotDate)) snapshots.add(String(row.SnapshotDate));
+    });
+    if (levels.size > 1 || groupIds.size > 1) {
+      throw new Error("data.distributions must contain rows for one group");
+    }
+    if (metrics.size > 1) {
+      throw new Error("data.distributions must contain rows for one metric");
+    }
+    if (studies.size > 1) {
+      throw new Error("data.distributions must contain rows for one study");
+    }
+    if (snapshots.size > 1) {
+      throw new Error(
+        "data.distributions must contain rows for one snapshot"
+      );
+    }
+    return {
+      groupLevel: [...levels][0],
+      groupId: [...groupIds][0],
+      metricId: [...metrics][0],
+      studyId: [...studies][0],
+      snapshotDate: [...snapshots][0]
+    };
+  }
+  function validateResultScope(result, field, name, expected) {
+    if (isSet(expected) && isSet(result[field]) && String(result[field]) !== String(expected)) {
+      throw new Error(
+        `data.result is for ${name} ${result[field]} but the rows are for ${expected}`
+      );
+    }
+  }
+  function validateResult(result, metricId, rowScope) {
+    if (!isPlainObject(result)) {
+      throw new Error("data.result must be a plain object");
+    }
+    RESULT_VALUES.forEach((field) => {
+      const value = parseResultValue(result[field]);
+      if (value !== null && !Number.isFinite(value)) {
+        throw new Error(
+          `data.result.${field} must be a finite number, a numeric string, or unavailable (null, '' or 'NA')`
+        );
+      }
+    });
+    if (metricId !== void 0 && result.MetricID !== void 0 && result.MetricID !== metricId) {
+      throw new Error(
+        `data.result is for ${result.MetricID} but data.metric is ${metricId}`
+      );
+    }
+    validateResultScope(
+      result,
+      "GroupLevel",
+      "group level",
+      rowScope.groupLevel
+    );
+    validateResultScope(result, "GroupID", "group", rowScope.groupId);
+    validateResultScope(result, "MetricID", "metric", rowScope.metricId);
+    validateResultScope(result, "StudyID", "study", rowScope.studyId);
+    validateResultScope(
+      result,
+      "SnapshotDate",
+      "snapshot",
+      rowScope.snapshotDate
+    );
+  }
+  function validateData(data) {
+    if (!isPlainObject(data)) {
+      throw new Error("data must be a plain object");
+    }
+    const { distributions, metric, result } = data;
+    if (!isPlainObject(metric)) {
+      throw new Error("data.metric must be a plain object");
+    }
+    if (typeof metric.Metric !== "string" || metric.Metric === "") {
+      throw new Error("data.metric.Metric must be a non-empty string");
+    }
+    let rowScope = {};
+    if (distributions !== void 0 && distributions !== null) {
+      rowScope = validateRows(distributions);
+    }
+    if (rowScope.metricId !== void 0 && metric.MetricID !== void 0 && rowScope.metricId !== metric.MetricID) {
+      throw new Error(
+        `data.distributions rows are for ${rowScope.metricId} but data.metric is ${metric.MetricID}`
+      );
+    }
+    if (result !== void 0 && result !== null) {
+      validateResult(result, metric.MetricID, rowScope);
+    }
+  }
+
+  // src/metricDistribution/defaults.js
+  var VALUES = ["count", "percent", "percentOfDenominator"];
+  var NOT_RECORDED = "Not recorded";
+  var defaults5 = {
+    topN: Infinity,
+    theme: {
+      // The first and the grey colour of the library's categorical palette
+      // (see src/bars/defaults.js).
+      barColor: "#4e79a7",
+      neutralColor: "#bab0ac"
+    }
+  };
+  var defaults_default3 = defaults5;
+  var MESSAGES = {
+    missing: "Breakdowns are not available for this metric.",
+    empty: "There are no records to break down.",
+    emptySection: "There are no records in this breakdown."
+  };
+  var TEXT_COLORS = {
+    primary: "#222222",
+    muted: "#5f6368"
+  };
+
+  // src/metricDistribution/validateSpec.js
+  var supportedFields = {
+    spec: ["sections", "values", "labels", "topN", "colors", "theme", "header"],
+    header: ["labels", "format", "unavailable"],
+    section: [
+      "source",
+      "variable",
+      "title",
+      "status",
+      "topN",
+      "values",
+      "labels"
+    ],
+    theme: ["barColor", "neutralColor"]
+  };
+  function validatePlainObject(value, path, fields) {
+    if (!isPlainObject(value)) {
+      throw new Error(`${path} must be a plain object`);
+    }
+    if (fields) {
+      const unsupported = Object.keys(value).find(
+        (key) => !fields.includes(key)
+      );
+      if (unsupported !== void 0) {
+        throw new Error(`${path}.${unsupported} is not supported`);
+      }
+    }
+  }
+  function validateStrings(object, path) {
+    Object.entries(object).forEach(([key, value]) => {
+      if (typeof value !== "string") {
+        throw new Error(`${path}.${key} must be a string`);
+      }
+    });
+  }
+  function validateTopN(topN, path) {
+    if (topN !== void 0 && !(Number.isInteger(topN) && topN > 0)) {
+      throw new Error(`${path} must be a positive integer`);
+    }
+  }
+  function validateValues(values, path) {
+    if (values === void 0) return;
+    if (!Array.isArray(values) || values.length === 0 || !values.every((value) => VALUES.includes(value))) {
+      throw new Error(
+        `${path} must be a non-empty array of 'count', 'percent', or 'percentOfDenominator'`
+      );
+    }
+    if (new Set(values).size !== values.length) {
+      throw new Error(`${path} must contain unique values`);
+    }
+  }
+  function validateLabels(labels, path) {
+    if (labels === void 0) return;
+    validatePlainObject(labels, path, VALUES);
+    validateStrings(labels, path);
+  }
+  function validateSection(section, path) {
+    validatePlainObject(section, path, supportedFields.section);
+    ["source", "variable"].forEach((field) => {
+      if (typeof section[field] !== "string" || section[field] === "") {
+        throw new Error(`${path}.${field} must be a non-empty string`);
+      }
+    });
+    if (section.title !== void 0 && typeof section.title !== "string") {
+      throw new Error(`${path}.title must be a string`);
+    }
+    if (section.status !== void 0 && typeof section.status !== "boolean") {
+      throw new Error(`${path}.status must be a boolean`);
+    }
+    validateTopN(section.topN, `${path}.topN`);
+    validateValues(section.values, `${path}.values`);
+    validateLabels(section.labels, `${path}.labels`);
+  }
+  function validateSections(sections) {
+    if (sections === void 0) return;
+    if (!Array.isArray(sections)) {
+      throw new Error("spec.sections must be an array");
+    }
+    const seen = /* @__PURE__ */ new Set();
+    sections.forEach((section, i) => {
+      validateSection(section, `spec.sections[${i}]`);
+      const key = `${section.source} / ${section.variable}`;
+      if (seen.has(key)) {
+        throw new Error(`spec.sections lists ${key} more than once`);
+      }
+      seen.add(key);
+    });
+  }
+  function validateSpec3(spec) {
+    if (spec === void 0) return;
+    validatePlainObject(spec, "spec", supportedFields.spec);
+    validateSections(spec.sections);
+    validateValues(spec.values, "spec.values");
+    validateLabels(spec.labels, "spec.labels");
+    validateTopN(spec.topN, "spec.topN");
+    if (spec.colors !== void 0) {
+      validatePlainObject(spec.colors, "spec.colors");
+      validateStrings(spec.colors, "spec.colors");
+    }
+    if (spec.header !== void 0) {
+      validatePlainObject(spec.header, "spec.header", supportedFields.header);
+    }
+    if (spec.theme !== void 0) {
+      validatePlainObject(spec.theme, "spec.theme", supportedFields.theme);
+      validateStrings(spec.theme, "spec.theme");
+    }
+  }
+
+  // src/metricDistribution/mergeSpec.js
+  function mergeSpec3(spec = {}) {
+    return {
+      sections: spec.sections,
+      values: spec.values,
+      labels: { ...spec.labels },
+      topN: spec.topN ?? defaults_default3.topN,
+      colors: { ...spec.colors },
+      theme: { ...defaults_default3.theme, ...spec.theme }
+    };
+  }
+
+  // src/metricDistribution/format.js
+  var UNAVAILABLE2 = "\u2014";
+  function isAvailable(value) {
+    return typeof value === "number" && Number.isFinite(value);
+  }
+  function formatCount(value) {
+    return isAvailable(value) ? value.toLocaleString("en-US") : UNAVAILABLE2;
+  }
+  function formatPercent(proportion) {
+    return isAvailable(proportion) ? `${(proportion * 100).toFixed(1)}%` : UNAVAILABLE2;
+  }
+
+  // src/metricDistribution/isNamed.js
+  function isNamed(label) {
+    return typeof label === "string" && label.trim() !== "" && label !== "NA";
+  }
+
+  // src/metricDistribution/orderCategories.js
+  function isBlank(row) {
+    return row.Category === null || row.Category === void 0;
+  }
+  function orderCategories(rows, topN = Infinity) {
+    const sorted = rows.filter((row) => !isBlank(row)).sort((a, b) => b.Count - a.Count);
+    const blank = rows.find(isBlank);
+    return {
+      shown: sorted.slice(0, topN),
+      collapsed: sorted.slice(topN),
+      notRecorded: blank && blank.Count > 0 ? blank : null
+    };
+  }
+
+  // src/metricDistribution/structureSection.js
+  var FOOTNOTES = {
+    multipleCategories: (total) => `Some records fall in more than one category, so the counts add up to more than ${formatCount(
+      total
+    )}.`,
+    notRecorded: () => `${NOT_RECORDED}: the source value was blank.`
+  };
+  function populationLabel(population) {
+    return isNamed(population) ? `% of ${population}` : "%";
+  }
+  function defaultLabel(value, source, metric) {
+    if (value === "count") return "n";
+    if (value === "percent" && source === "Numerator") {
+      return populationLabel(metric.Numerator);
+    }
+    if (value === "percent" && source !== "Denominator") return "%";
+    return populationLabel(metric.Denominator);
+  }
+  function defaultValues(source) {
+    return source === "Denominator" ? ["percent"] : ["count"];
+  }
+  function sumPercent(rows) {
+    return rows.some((row) => typeof row.Percent !== "number") ? null : rows.reduce((sum, row) => sum + row.Percent, 0);
+  }
+  function categoryColor(category, status, spec) {
+    if (!status) return spec.theme.barColor;
+    return Object.prototype.hasOwnProperty.call(spec.colors, category) ? spec.colors[category] : spec.theme.neutralColor;
+  }
+  function structureSection(rows, section, spec, { metric, result }) {
+    const { source, variable } = section;
+    const values = section.values ?? spec.values ?? defaultValues(source);
+    const columns = values.map((value) => ({
+      value,
+      label: section.labels?.[value] ?? spec.labels[value] ?? defaultLabel(value, source, metric)
+    }));
+    const total = rows.length ? rows[0].Total : null;
+    const denominator = result?.Denominator > 0 ? result.Denominator : null;
+    const ofTotal = (count) => `${formatCount(count)} of ${formatCount(total)}`;
+    const bar2 = (kind, label, count, percent, color3, description) => ({
+      kind,
+      label,
+      count,
+      percent,
+      percentOfDenominator: denominator === null ? null : count / denominator,
+      color: color3,
+      description: description ?? ofTotal(count)
+    });
+    const { shown, collapsed, notRecorded } = orderCategories(
+      rows,
+      section.topN ?? spec.topN
+    );
+    const bars2 = shown.map(
+      (row) => bar2(
+        "category",
+        row.Category,
+        row.Count,
+        row.Percent ?? null,
+        categoryColor(row.Category, section.status === true, spec)
+      )
+    );
+    if (collapsed.length) {
+      const label = `+ ${collapsed.length} more`;
+      const count = collapsed.reduce((sum, row) => sum + row.Count, 0);
+      const detail = collapsed.map((row) => `${row.Category}: ${formatCount(row.Count)}`).join(", ");
+      bars2.push(
+        bar2(
+          "more",
+          label,
+          count,
+          sumPercent(collapsed),
+          spec.theme.neutralColor,
+          `${ofTotal(count)} (${detail})`
+        )
+      );
+    }
+    if (notRecorded) {
+      bars2.push(
+        bar2(
+          "notRecorded",
+          NOT_RECORDED,
+          notRecorded.Count,
+          notRecorded.Percent ?? null,
+          spec.theme.neutralColor
+        )
+      );
+    }
+    const maxCount = Math.max(0, ...bars2.map((b) => b.count));
+    bars2.forEach((b) => {
+      b.width = maxCount > 0 ? b.count / maxCount : 0;
+    });
+    const footnotes = [];
+    if (rows.reduce((sum, row) => sum + row.Count, 0) > total) {
+      footnotes.push(FOOTNOTES.multipleCategories(total));
+    }
+    if (notRecorded) footnotes.push(FOOTNOTES.notRecorded());
+    return {
+      source,
+      variable,
+      title: section.title ?? variable,
+      total,
+      empty: rows.length === 0,
+      columns,
+      bars: bars2,
+      footnotes
+    };
+  }
+
+  // src/metricDistribution/structureData.js
+  var SOURCE_ORDER = ["Numerator", "Denominator"];
+  function sourceRank(source) {
+    const rank = SOURCE_ORDER.indexOf(source);
+    return rank === -1 ? SOURCE_ORDER.length : rank;
+  }
+  function sectionKey(source, variable) {
+    return JSON.stringify([source, variable]);
+  }
+  function groupRows(rows) {
+    const groups2 = /* @__PURE__ */ new Map();
+    rows.forEach((row) => {
+      const key = sectionKey(row.Source, row.Variable);
+      if (!groups2.has(key)) {
+        groups2.set(key, {
+          section: { source: row.Source, variable: row.Variable },
+          rows: []
+        });
+      }
+      groups2.get(key).rows.push(row);
+    });
+    return groups2;
+  }
+  function defaultSections(groups2) {
+    return [...groups2.values()].map(({ section }, index3) => ({ section, index: index3 })).sort(
+      (a, b) => sourceRank(a.section.source) - sourceRank(b.section.source) || a.index - b.index
+    ).map(({ section }) => section);
+  }
+  function structureData4(data, spec) {
+    if (data.distributions === void 0 || data.distributions === null) {
+      return { state: "missing", sections: [] };
+    }
+    const groups2 = groupRows(data.distributions);
+    const sections = (spec.sections ?? defaultSections(groups2)).map(
+      (section) => structureSection(
+        groups2.get(sectionKey(section.source, section.variable))?.rows ?? [],
+        section,
+        spec,
+        data
+      )
+    );
+    if (sections.every((section) => section.empty)) {
+      return { state: "empty", sections: [] };
+    }
+    return { state: "ok", sections };
+  }
+
+  // src/metricOverview/columns.js
+  var resultsColumns = results_default.items.required;
+  var columnTitle = (column) => results_default.items.properties[column].title;
+
+  // src/metricOverview/validateSpec.js
+  var supportedFields2 = {
+    spec: [
+      "studyId",
+      "groupLevel",
+      "groupId",
+      "snapshotDate",
+      "layout",
+      "fields",
+      "labels",
+      "format",
+      "unavailable"
+    ],
+    unavailable: ["value", "empty"]
+  };
+  var layouts2 = ["list", "header"];
+  function isPlainObject2(value) {
+    if (value === null || typeof value !== "object" || Array.isArray(value)) {
+      return false;
+    }
+    const prototype = Object.getPrototypeOf(value);
+    return prototype === Object.prototype || prototype === null;
+  }
+  function isNonEmptyString(value) {
+    return typeof value === "string" && value.trim().length > 0;
+  }
+  function validatePlainObject2(value, path) {
+    if (!isPlainObject2(value)) {
+      throw new Error(`${path} must be a plain object`);
+    }
+  }
+  function validateSupportedFields(value, fields, path) {
+    const unsupported = Object.keys(value).find(
+      (field) => !fields.includes(field)
+    );
+    if (unsupported !== void 0) {
+      throw new Error(`${path}.${unsupported} is not supported`);
+    }
+  }
+  function validateColumn(column, path) {
+    if (!resultsColumns.includes(column)) {
+      throw new Error(`${path} must be a Reporting_Results column`);
+    }
+  }
+  function validateSelector(value, path) {
+    if (value === void 0) return;
+    if (!isNonEmptyString(value) && !(typeof value === "number" && Number.isFinite(value))) {
+      throw new Error(`${path} must be a non-empty string or a number`);
+    }
+  }
+  function validateData2(data) {
+    if (!isPlainObject2(data)) {
+      throw new Error("data must be a plain object with results and metric");
+    }
+    if (!Array.isArray(data.results)) {
+      throw new Error("data.results must be an array");
+    }
+    data.results.forEach((row, index3) => {
+      if (!isPlainObject2(row)) {
+        throw new Error(`data.results[${index3}] must be a plain object`);
+      }
+    });
+    if (!isPlainObject2(data.metric)) {
+      throw new Error("data.metric must be a plain object");
+    }
+    const metricIds = new Set(
+      [data.metric, ...data.results].map((row) => row.MetricID).filter((id2) => id2 !== void 0 && id2 !== null && id2 !== "").map(String)
+    );
+    if (metricIds.size > 1) {
+      throw new Error(
+        `data.results and data.metric must describe one metric; found ${[
+          ...metricIds
+        ].join(", ")}`
+      );
+    }
+  }
+  function validateFields(fields) {
+    if (fields === void 0) return;
+    if (!Array.isArray(fields) || fields.length === 0) {
+      throw new Error("spec.fields must be a non-empty array");
+    }
+    fields.forEach(
+      (field, index3) => validateColumn(field, `spec.fields[${index3}]`)
+    );
+    if (new Set(fields).size !== fields.length) {
+      throw new Error("spec.fields must not repeat a field");
+    }
+  }
+  function validateLabels2(labels) {
+    if (labels === void 0) return;
+    validatePlainObject2(labels, "spec.labels");
+    Object.entries(labels).forEach(([column, label]) => {
+      validateColumn(column, `spec.labels.${column}`);
+      if (!isNonEmptyString(label)) {
+        throw new Error(`spec.labels.${column} must be a non-empty string`);
+      }
+    });
+  }
+  function validateFormat(format2) {
+    if (format2 === void 0) return;
+    validatePlainObject2(format2, "spec.format");
+    Object.entries(format2).forEach(([column, specifier]) => {
+      validateColumn(column, `spec.format.${column}`);
+      try {
+        if (typeof specifier !== "string") throw new Error();
+        formatSpecifier(specifier);
+      } catch {
+        throw new Error(
+          `spec.format.${column} must be a d3-format specifier`
+        );
+      }
+    });
+  }
+  function validateUnavailable(unavailable) {
+    if (unavailable === void 0) return;
+    validatePlainObject2(unavailable, "spec.unavailable");
+    validateSupportedFields(
+      unavailable,
+      supportedFields2.unavailable,
+      "spec.unavailable"
+    );
+    Object.entries(unavailable).forEach(([state, text]) => {
+      if (!isNonEmptyString(text)) {
+        throw new Error(
+          `spec.unavailable.${state} must be a non-empty string`
+        );
+      }
+    });
+  }
+  function validateSpec4(data, spec) {
+    validateData2(data);
+    validatePlainObject2(spec, "spec");
+    validateSupportedFields(spec, supportedFields2.spec, "spec");
+    validateSelector(spec.studyId, "spec.studyId");
+    validateSelector(spec.groupLevel, "spec.groupLevel");
+    validateSelector(spec.groupId, "spec.groupId");
+    validateSelector(spec.snapshotDate, "spec.snapshotDate");
+    if (spec.layout !== void 0 && !layouts2.includes(spec.layout)) {
+      throw new Error("spec.layout must be 'list' or 'header'");
+    }
+    validateFields(spec.fields);
+    validateLabels2(spec.labels);
+    validateFormat(spec.format);
+    validateUnavailable(spec.unavailable);
+  }
+
+  // src/metricOverview/defaults.js
+  var defaults6 = {
+    layout: "list",
+    fields: ["Metric", "Numerator", "Denominator"],
+    // d3-format specifiers, all grouping thousands. The metric reads as a
+    // percent, as in the bar-chart header; scores keep the two decimals of the
+    // existing result tooltips.
+    format: {
+      Metric: ",.1%",
+      Numerator: ",",
+      Denominator: ",",
+      Score: ",.2f",
+      Flag: ","
+    },
+    // The dash matches the placeholder of the existing result tooltips.
+    unavailable: {
+      value: "\u2014",
+      empty: "No data"
+    }
+  };
+  var defaults_default4 = defaults6;
+
+  // src/metricOverview/mergeSpec.js
+  function mergeSpec4(spec) {
+    return {
+      studyId: spec.studyId,
+      groupLevel: spec.groupLevel,
+      groupId: spec.groupId,
+      snapshotDate: spec.snapshotDate,
+      layout: spec.layout ?? defaults_default4.layout,
+      fields: [...spec.fields ?? defaults_default4.fields],
+      labels: { ...spec.labels },
+      format: { ...defaults_default4.format, ...spec.format },
+      unavailable: { ...defaults_default4.unavailable, ...spec.unavailable }
+    };
+  }
+
+  // src/metricOverview/selectRow.js
+  var matches = (value, selector) => selector === void 0 || String(value) === String(selector);
+  function selectRow(results, { studyId, groupLevel, groupId, snapshotDate }) {
+    const matching = results.filter(
+      (row) => matches(row.StudyID, studyId) && matches(row.GroupLevel, groupLevel) && matches(row.GroupID, groupId) && matches(row.SnapshotDate, snapshotDate)
+    );
+    if (matching.length > 1) {
+      throw new Error(
+        `${matching.length} results rows match; set spec.studyId, spec.groupLevel, spec.groupId and/or spec.snapshotDate to choose one`
+      );
+    }
+    return matching[0] ?? null;
+  }
+
+  // src/metricOverview/describeField.js
+  var metricLabelColumns = ["Metric", "Numerator", "Denominator", "Score"];
+  var isBlank2 = (value) => typeof value === "string" && value.trim() === "";
+  function resolveLabel(field, metric, spec) {
+    if (spec.labels[field] !== void 0) return spec.labels[field];
+    const label = metric[field];
+    const named2 = metricLabelColumns.includes(field) && typeof label === "string" && !isBlank2(label) && label !== "NA";
+    return named2 ? label : columnTitle(field);
+  }
+  function toNumber2(value) {
+    if (typeof value === "number") return value;
+    if (typeof value === "string" && !isBlank2(value)) return Number(value);
+    return NaN;
+  }
+  function formatValue(value, specifier) {
+    if (specifier !== void 0) {
+      const number = toNumber2(value);
+      return Number.isFinite(number) ? format(specifier)(number) : null;
+    }
+    if (typeof value === "number") {
+      return Number.isFinite(value) ? String(value) : null;
+    }
+    return typeof value === "string" && !isBlank2(value) ? value : null;
+  }
+  function describeField(field, row, metric, spec) {
+    const text = formatValue(row[field], spec.format[field]);
+    return {
+      field,
+      label: resolveLabel(field, metric, spec),
+      text: text ?? spec.unavailable.value,
+      available: text !== null
+    };
+  }
+
+  // src/metricOverview/makeElement.js
+  function makeElement(tag, className, text) {
+    const el = document.createElement(tag);
+    el.className = className;
+    if (text !== void 0) el.textContent = text;
+    return el;
+  }
+
+  // src/metricOverview/header.js
+  var block = "gsm-metric-header";
+  var VISUALLY_HIDDEN = {
+    position: "absolute",
+    width: "1px",
+    height: "1px",
+    margin: "-1px",
+    padding: "0",
+    border: "0",
+    overflow: "hidden",
+    clip: "rect(0, 0, 0, 0)",
+    whiteSpace: "nowrap"
+  };
+  function structureHeader(row, metric, spec) {
+    const value = describeField("Metric", row ?? {}, metric, spec);
+    const name = value.label;
+    if (row === null) {
+      const emptyText = spec.unavailable.empty;
+      return {
+        state: "empty",
+        name,
+        emptyText,
+        label: `${name}: ${emptyText}`
+      };
+    }
+    const numerator = describeField("Numerator", row, metric, spec);
+    const denominator = describeField("Denominator", row, metric, spec);
+    return {
+      state: "ok",
+      name,
+      value,
+      numerator,
+      denominator,
+      label: [value, numerator, denominator].map((part2) => `${part2.label}: ${part2.text}`).join("; ")
+    };
+  }
+  function part(element, described, title4) {
+    const el = makeElement("span", `${block}__${element}`, described.text);
+    if (title4 !== void 0) el.title = title4;
+    if (!described.available) el.dataset.state = "unavailable";
+    return el;
+  }
+  function revealOnFocus(el, labels) {
+    const hide = () => Object.assign(labels.style, VISUALLY_HIDDEN);
+    hide();
+    el.tabIndex = 0;
+    el.addEventListener("focus", () => labels.removeAttribute("style"));
+    el.addEventListener("blur", hide);
+  }
+  function renderHeader(header) {
+    const el = makeElement("div", block);
+    el.dataset.state = header.state;
+    el.setAttribute("role", "img");
+    el.setAttribute("aria-label", header.label);
+    el.append(makeElement("span", `${block}__name`, header.name), " ");
+    if (header.state === "empty") {
+      el.append(makeElement("span", `${block}__empty`, header.emptyText));
+      return el;
+    }
+    const fraction = makeElement("span", `${block}__fraction`);
+    fraction.append(
+      part("numerator", header.numerator, header.numerator.label),
+      " / ",
+      part("denominator", header.denominator, header.denominator.label)
+    );
+    const labels = makeElement(
+      "span",
+      `${block}__labels`,
+      `${header.numerator.label} / ${header.denominator.label}`
+    );
+    revealOnFocus(el, labels);
+    el.append(part("value", header.value), " ", fraction, " ", labels);
+    return el;
+  }
+
+  // src/metricOverview/list.js
+  var block2 = "gsm-metric-overview";
+  function structureList(row, metric, spec) {
+    const name = describeField("Metric", {}, metric, spec).label;
+    if (row === null) {
+      return {
+        state: "empty",
+        name,
+        emptyText: spec.unavailable.empty,
+        fields: []
+      };
+    }
+    return {
+      state: "ok",
+      name,
+      fields: spec.fields.map(
+        (field) => describeField(field, row, metric, spec)
+      )
+    };
+  }
+  function renderList(list) {
+    if (list.state === "empty") {
+      return makeElement("p", `${block2}__empty`, list.emptyText);
+    }
+    const dl = makeElement("dl", `${block2}__fields`);
+    list.fields.forEach(({ field, label, text, available }) => {
+      const item = makeElement("div", `${block2}__field`);
+      item.dataset.field = field;
+      if (!available) item.dataset.state = "unavailable";
+      item.append(
+        makeElement("dt", `${block2}__label`, label),
+        makeElement("dd", `${block2}__value`, text)
+      );
+      dl.append(item);
+    });
+    return dl;
+  }
+
+  // src/metricOverview.js
+  var block3 = "gsm-metric-overview";
+  function metricOverview(element = "body", data, spec = {}) {
+    validateSpec4(data, spec);
+    let el = element;
+    if (typeof el === "string") {
+      el = document.querySelector(el);
+      if (!el) {
+        throw new Error(
+          `metricOverview: could not find element matching "${element}"`
+        );
+      }
+    }
+    const merged = mergeSpec4(spec);
+    const row = selectRow(data.results, merged);
+    const root2 = makeElement("div", block3);
+    root2.dataset.layout = merged.layout;
+    if (merged.layout === "header") {
+      const header = structureHeader(row, data.metric, merged);
+      root2.dataset.state = header.state;
+      root2.append(renderHeader(header));
+    } else {
+      const list = structureList(row, data.metric, merged);
+      root2.dataset.state = list.state;
+      root2.setAttribute("role", "group");
+      root2.setAttribute("aria-label", list.name);
+      root2.append(renderList(list));
+    }
+    const previous = [...el.children].find(
+      (child) => child.classList.contains(block3)
+    );
+    if (previous) previous.replaceWith(root2);
+    else el.append(root2);
+    return root2;
+  }
+
+  // src/metricDistribution/makeHeader.js
+  var FALLBACK_LABELS = { Numerator: "n", Denominator: "N" };
+  function fallbackLabels(metric) {
+    return Object.fromEntries(
+      Object.entries(FALLBACK_LABELS).filter(
+        ([field]) => !isNamed(metric[field])
+      )
+    );
+  }
+  function makeHeader({ metric, result }, header = {}) {
+    if (header.labels !== void 0 && !isPlainObject(header.labels)) {
+      throw new Error("spec.header.labels must be a plain object");
+    }
+    try {
+      return metricOverview(
+        document.createElement("div"),
+        {
+          results: result === void 0 || result === null ? [] : [result],
+          metric
+        },
+        {
+          ...header,
+          layout: "header",
+          labels: { ...fallbackLabels(metric), ...header.labels }
+        }
+      );
+    } catch (error) {
+      throw new Error(error.message.replace(/^spec\./, "spec.header."));
+    }
+  }
+
+  // src/metricDistribution/makeSection.js
+  var FORMATTERS = {
+    count: formatCount,
+    percent: formatPercent,
+    percentOfDenominator: formatPercent
+  };
+  var BAR_HEIGHT = "8px";
+  var VISUALLY_HIDDEN2 = {
+    position: "absolute",
+    width: "1px",
+    height: "1px",
+    margin: "-1px",
+    padding: "0",
+    border: "0",
+    overflow: "hidden",
+    clip: "rect(0, 0, 0, 0)",
+    "white-space": "nowrap"
+  };
+  function appendMessage(parent, text) {
+    return parent.append("p").classed("metric-distribution--message", true).style("margin", "0").style("color", TEXT_COLORS.muted).text(text);
+  }
+  function appendHeaderRow(table, columns) {
+    const row = table.append("thead").append("tr");
+    row.append("th").attr("scope", "col");
+    columns.forEach(({ label }) => {
+      row.append("th").attr("scope", "col").style("padding-left", "12px").style("text-align", "right").style("font-weight", "normal").style("font-size", "0.85em").style("color", TEXT_COLORS.muted).text(label);
+    });
+  }
+  function appendBarRow(tbody, bar2, columns) {
+    const row = tbody.append("tr").attr("data-kind", bar2.kind).attr("title", `${bar2.label}: ${bar2.description}`);
+    const labelCell = row.append("th").attr("scope", "row").style("width", "100%").style("padding", "3px 0").style("text-align", "left").style("font-weight", "normal").style("font-style", bar2.kind === "category" ? null : "italic").attr("tabindex", 0);
+    labelCell.append("span").classed("metric-distribution--label", true).text(bar2.label);
+    const description = labelCell.append("span").classed("metric-distribution--description", true).text(`: ${bar2.description}`);
+    const hide = (hidden) => Object.entries(VISUALLY_HIDDEN2).forEach(
+      ([property, value]) => description.style(property, hidden ? value : null)
+    );
+    hide(true);
+    labelCell.on("focus", () => hide(false)).on("blur", () => hide(true));
+    labelCell.append("div").classed("metric-distribution--track", true).attr("aria-hidden", "true").style("margin-top", "2px").style("background", "#f0f0f0").style("border-radius", "0 4px 4px 0").append("div").classed("metric-distribution--bar", true).style("width", `${Number((bar2.width * 100).toFixed(2))}%`).style("height", BAR_HEIGHT).style("border-radius", "0 4px 4px 0").style("background-color", bar2.color);
+    columns.forEach(({ value }) => {
+      row.append("td").attr("data-value", value).style("padding", "3px 0 3px 12px").style("vertical-align", "top").style("text-align", "right").style("white-space", "nowrap").style("font-variant-numeric", "tabular-nums").text(FORMATTERS[value](bar2[value]));
+    });
+  }
+  function makeSection(root2, section) {
+    const container = select_default2(root2).append("div").classed("metric-distribution--section", true).attr("data-source", section.source).attr("data-variable", section.variable);
+    container.append("div").classed("metric-distribution--title", true).style("font-weight", "600").style("margin-bottom", "4px").text(section.title);
+    if (section.empty) {
+      appendMessage(container, MESSAGES.emptySection);
+      return container;
+    }
+    const table = container.append("table").attr(
+      "aria-label",
+      section.title.trim() === "" ? section.variable : section.title
+    ).style("width", "100%").style("border-collapse", "collapse").style("color", TEXT_COLORS.primary);
+    appendHeaderRow(table, section.columns);
+    const tbody = table.append("tbody");
+    section.bars.forEach((bar2) => appendBarRow(tbody, bar2, section.columns));
+    section.footnotes.forEach((footnote) => {
+      container.append("p").classed("metric-distribution--footnote", true).style("margin", "4px 0 0").style("font-size", "0.85em").style("color", TEXT_COLORS.muted).text(footnote);
+    });
+    return container;
+  }
+
+  // src/metricDistribution.js
+  var ROOT_CLASS = "metric-distribution";
+  function resolveElement(element) {
+    if (typeof element !== "string") return element;
+    const el = document.querySelector(element);
+    if (!el) {
+      throw new Error(
+        `metricDistribution: could not find element matching "${element}"`
+      );
+    }
+    return el;
+  }
+  function metricDistribution(element = "body", data = {}, spec = {}) {
+    validateData(data);
+    validateSpec3(spec);
+    const el = resolveElement(element);
+    const display = { ...data, result: normalizeResult(data.result) };
+    const header = makeHeader(display, spec.header);
+    const model = structureData4(display, mergeSpec3(spec));
+    [...el.children].filter((child) => child.classList.contains(ROOT_CLASS)).forEach((child) => child.remove());
+    const root2 = select_default2(el).append("div").classed(ROOT_CLASS, true).attr("role", "group").attr("aria-label", `${data.metric.Metric} breakdowns`).attr("data-state", model.state).style("display", "flex").style("flex-direction", "column").style("gap", "12px").style("color", TEXT_COLORS.primary).node();
+    root2.append(header);
+    if (model.state === "ok") {
+      model.sections.forEach((section) => makeSection(root2, section));
+    } else {
+      appendMessage(select_default2(root2), MESSAGES[model.state]);
+    }
+    return root2;
+  }
+
   // src/points/tooltipFormat.js
   var STRUCTURED_FIELDS = /* @__PURE__ */ new Set(["x", "y", "color", "key", "_color", "_key"]);
   var COLOR_FIELDS = /* @__PURE__ */ new Set(["color", "_color"]);
@@ -28199,7 +29229,7 @@ var gsmViz = (() => {
   );
 
   // src/points/validateSpec.js
-  var supportedFields = {
+  var supportedFields3 = {
     spec: [
       "mapping",
       "scales",
@@ -28320,7 +29350,7 @@ var gsmViz = (() => {
     zoom: ["enabled", "mode", "pan", "wheel", "pinch"],
     theme: ["maintainAspectRatio", "animation"]
   };
-  function isPlainObject(value) {
+  function isPlainObject3(value) {
     if (value === null || typeof value !== "object" || Array.isArray(value)) {
       return false;
     }
@@ -28348,10 +29378,10 @@ var gsmViz = (() => {
   function validateShapeScale(scale) {
     if (scale === void 0) return;
     const path = "spec.scales.shape";
-    validatePlainObject(scale, path);
-    validateSupportedFields(scale, supportedFields.shapeScale, path);
+    validatePlainObject3(scale, path);
+    validateSupportedFields2(scale, supportedFields3.shapeScale, path);
     if (scale.values !== void 0) {
-      validatePlainObject(scale.values, `${path}.values`);
+      validatePlainObject3(scale.values, `${path}.values`);
       Object.entries(scale.values).forEach(([level, pointStyle]) => {
         if (!POINT_STYLES.includes(pointStyle)) {
           throw new Error(
@@ -28367,12 +29397,12 @@ var gsmViz = (() => {
       throw new Error(`${path}.label must be a string or null`);
     }
   }
-  function validatePlainObject(value, path) {
-    if (!isPlainObject(value)) {
+  function validatePlainObject3(value, path) {
+    if (!isPlainObject3(value)) {
       throw new Error(`${path} must be a plain object`);
     }
   }
-  function validateSupportedFields(value, fields, path) {
+  function validateSupportedFields2(value, fields, path) {
     const unsupported = Object.keys(value).find(
       (field) => !fields.includes(field)
     );
@@ -28416,8 +29446,8 @@ var gsmViz = (() => {
     }
     referenceLines3.forEach((line, index3) => {
       const path = `spec.annotations.referenceLines[${index3}]`;
-      validatePlainObject(line, path);
-      validateSupportedFields(line, supportedFields.referenceLine, path);
+      validatePlainObject3(line, path);
+      validateSupportedFields2(line, supportedFields3.referenceLine, path);
       if (!["x", "y"].includes(line.axis)) {
         throw new Error(`${path}.axis must be 'x' or 'y'`);
       }
@@ -28446,15 +29476,15 @@ var gsmViz = (() => {
   }
   function validateAnnotationLine(line, index3) {
     const path = `spec.annotations.lines[${index3}]`;
-    validatePlainObject(line, path);
-    validateSupportedFields(line, supportedFields.annotationLine, path);
+    validatePlainObject3(line, path);
+    validateSupportedFields2(line, supportedFields3.annotationLine, path);
     if (!Array.isArray(line.data)) {
       throw new Error(`${path}.data must be an array`);
     }
-    validatePlainObject(line.mapping, `${path}.mapping`);
-    validateSupportedFields(
+    validatePlainObject3(line.mapping, `${path}.mapping`);
+    validateSupportedFields2(
       line.mapping,
-      supportedFields.annotationLineMapping,
+      supportedFields3.annotationLineMapping,
       `${path}.mapping`
     );
     ["x", "y"].forEach(
@@ -28474,7 +29504,7 @@ var gsmViz = (() => {
     }
     validateColor(line.color, `${path}.color`);
     if (line.colors !== void 0) {
-      validatePlainObject(line.colors, `${path}.colors`);
+      validatePlainObject3(line.colors, `${path}.colors`);
       Object.entries(line.colors).forEach(
         ([level, color3]) => validateRequiredColor(color3, `${path}.colors.${level}`)
       );
@@ -28515,8 +29545,8 @@ var gsmViz = (() => {
   }
   function validatePointLabelFont(font, path) {
     if (font === void 0) return;
-    validatePlainObject(font, path);
-    validateSupportedFields(font, supportedFields.pointLabelFont, path);
+    validatePlainObject3(font, path);
+    validateSupportedFields2(font, supportedFields3.pointLabelFont, path);
     ["family", "style"].forEach((field) => {
       if (font[field] !== void 0) {
         validateNonEmptyString(font[field], `${path}.${field}`);
@@ -28539,17 +29569,17 @@ var gsmViz = (() => {
   function validatePointLabels(labels, data) {
     if (labels === void 0) return;
     const labelsPath = "spec.annotations.labels";
-    validatePlainObject(labels, labelsPath);
-    validateSupportedFields(
+    validatePlainObject3(labels, labelsPath);
+    validateSupportedFields2(
       labels,
-      supportedFields.annotationLabels,
+      supportedFields3.annotationLabels,
       labelsPath
     );
     const point = labels.point;
     if (point === void 0 || point === null || point === false) return;
     const path = `${labelsPath}.point`;
-    validatePlainObject(point, path);
-    validateSupportedFields(point, supportedFields.pointLabel, path);
+    validatePlainObject3(point, path);
+    validateSupportedFields2(point, supportedFields3.pointLabel, path);
     validateNonEmptyString(point.field, `${path}.field`);
     if (point.display !== void 0 && typeof point.display !== "boolean" && typeof point.display !== "function" && (typeof point.display !== "string" || point.display.trim().length === 0)) {
       throw new Error(
@@ -28590,10 +29620,10 @@ var gsmViz = (() => {
   }
   function validateAnnotations(annotations5, spec) {
     if (annotations5 === void 0) return;
-    validatePlainObject(annotations5, "spec.annotations");
-    validateSupportedFields(
+    validatePlainObject3(annotations5, "spec.annotations");
+    validateSupportedFields2(
       annotations5,
-      supportedFields.annotations,
+      supportedFields3.annotations,
       "spec.annotations"
     );
     validateReferenceLines(annotations5.referenceLines, spec);
@@ -28615,8 +29645,8 @@ var gsmViz = (() => {
       return;
     }
     const path = `spec.scales.${axis}`;
-    validatePlainObject(scale, path);
-    validateSupportedFields(scale, supportedFields.scale, path);
+    validatePlainObject3(scale, path);
+    validateSupportedFields2(scale, supportedFields3.scale, path);
     if (scale.type !== void 0 && !["linear", "log"].includes(scale.type)) {
       throw new Error(`${path}.type must be 'linear' or 'log'`);
     }
@@ -28685,10 +29715,10 @@ var gsmViz = (() => {
       return;
     }
     const path = "spec.scales.color";
-    validatePlainObject(scale, path);
-    validateSupportedFields(scale, supportedFields.colorScale, path);
+    validatePlainObject3(scale, path);
+    validateSupportedFields2(scale, supportedFields3.colorScale, path);
     if (scale.colors !== void 0) {
-      validatePlainObject(scale.colors, `${path}.colors`);
+      validatePlainObject3(scale.colors, `${path}.colors`);
       Object.entries(scale.colors).forEach(([level, color3]) => {
         if (typeof color3 !== "string" || color3.trim().length === 0) {
           throw new Error(
@@ -28745,10 +29775,10 @@ var gsmViz = (() => {
   function validateContinuousAestheticScale(scale, aesthetic) {
     if (scale === void 0) return;
     const path = `spec.scales.${aesthetic}`;
-    validatePlainObject(scale, path);
-    validateSupportedFields(
+    validatePlainObject3(scale, path);
+    validateSupportedFields2(
       scale,
-      supportedFields.continuousAestheticScale,
+      supportedFields3.continuousAestheticScale,
       path
     );
     if (scale.range !== void 0 || scale.domain === void 0) {
@@ -28760,13 +29790,13 @@ var gsmViz = (() => {
     if (callbacks === void 0) {
       return;
     }
-    validatePlainObject(callbacks, "spec.callbacks");
-    validateSupportedFields(
+    validatePlainObject3(callbacks, "spec.callbacks");
+    validateSupportedFields2(
       callbacks,
-      supportedFields.callbacks,
+      supportedFields3.callbacks,
       "spec.callbacks"
     );
-    supportedFields.callbacks.forEach((field) => {
+    supportedFields3.callbacks.forEach((field) => {
       const callback2 = callbacks[field];
       if (callback2 !== void 0 && callback2 !== null && typeof callback2 !== "function") {
         throw new Error(
@@ -28779,10 +29809,10 @@ var gsmViz = (() => {
     if (selection2 === void 0) {
       return;
     }
-    validatePlainObject(selection2, "spec.selection");
-    validateSupportedFields(
+    validatePlainObject3(selection2, "spec.selection");
+    validateSupportedFields2(
       selection2,
-      supportedFields.selection,
+      supportedFields3.selection,
       "spec.selection"
     );
     ["enabled", "multiple"].forEach((field) => {
@@ -28800,9 +29830,9 @@ var gsmViz = (() => {
     if (theme === void 0) {
       return;
     }
-    validatePlainObject(theme, "spec.theme");
-    validateSupportedFields(theme, supportedFields.theme, "spec.theme");
-    supportedFields.theme.forEach((field) => {
+    validatePlainObject3(theme, "spec.theme");
+    validateSupportedFields2(theme, supportedFields3.theme, "spec.theme");
+    supportedFields3.theme.forEach((field) => {
       if (theme[field] !== void 0 && typeof theme[field] !== "boolean") {
         throw new Error(`spec.theme.${field} must be a boolean`);
       }
@@ -28812,8 +29842,8 @@ var gsmViz = (() => {
     if (zoom2 === void 0) {
       return;
     }
-    validatePlainObject(zoom2, "spec.zoom");
-    validateSupportedFields(zoom2, supportedFields.zoom, "spec.zoom");
+    validatePlainObject3(zoom2, "spec.zoom");
+    validateSupportedFields2(zoom2, supportedFields3.zoom, "spec.zoom");
     ["enabled", "pan", "wheel", "pinch"].forEach((field) => {
       if (zoom2[field] !== void 0 && typeof zoom2[field] !== "boolean") {
         throw new Error(`spec.zoom.${field} must be a boolean`);
@@ -28823,7 +29853,7 @@ var gsmViz = (() => {
       throw new Error("spec.zoom.mode must be 'x', 'y', or 'xy'");
     }
   }
-  function validateSpec3(data, spec) {
+  function validateSpec5(data, spec) {
     if (data === void 0 || data === null) {
       throw new Error("data is required");
     }
@@ -28833,15 +29863,15 @@ var gsmViz = (() => {
     if (spec === void 0 || spec === null) {
       throw new Error("spec is required");
     }
-    validatePlainObject(spec, "spec");
-    validateSupportedFields(spec, supportedFields.spec, "spec");
+    validatePlainObject3(spec, "spec");
+    validateSupportedFields2(spec, supportedFields3.spec, "spec");
     if (spec.mapping === void 0 || spec.mapping === null) {
       throw new Error("spec.mapping is required");
     }
-    validatePlainObject(spec.mapping, "spec.mapping");
-    validateSupportedFields(
+    validatePlainObject3(spec.mapping, "spec.mapping");
+    validateSupportedFields2(
       spec.mapping,
-      supportedFields.mapping,
+      supportedFields3.mapping,
       "spec.mapping"
     );
     validateRequiredMapping(spec.mapping, "x");
@@ -28864,10 +29894,10 @@ var gsmViz = (() => {
       }
     });
     if (spec.scales !== void 0) {
-      validatePlainObject(spec.scales, "spec.scales");
-      validateSupportedFields(
+      validatePlainObject3(spec.scales, "spec.scales");
+      validateSupportedFields2(
         spec.scales,
-        supportedFields.scales,
+        supportedFields3.scales,
         "spec.scales"
       );
       validateScale(spec.scales.x, "x");
@@ -28878,22 +29908,22 @@ var gsmViz = (() => {
       validateShapeScale(spec.scales.shape);
     }
     if (spec.labels !== void 0) {
-      validatePlainObject(spec.labels, "spec.labels");
-      validateSupportedFields(
+      validatePlainObject3(spec.labels, "spec.labels");
+      validateSupportedFields2(
         spec.labels,
-        supportedFields.labels,
+        supportedFields3.labels,
         "spec.labels"
       );
-      supportedFields.labels.forEach((field) => {
+      supportedFields3.labels.forEach((field) => {
         validateOptionalString(spec.labels[field], `spec.labels.${field}`);
       });
     }
     validateAnnotations(spec.annotations, { ...spec, data });
     if (spec.tooltip !== void 0) {
-      validatePlainObject(spec.tooltip, "spec.tooltip");
-      validateSupportedFields(
+      validatePlainObject3(spec.tooltip, "spec.tooltip");
+      validateSupportedFields2(
         spec.tooltip,
-        supportedFields.tooltip,
+        supportedFields3.tooltip,
         "spec.tooltip"
       );
       validateOptionalString(spec.tooltip.format, "spec.tooltip.format");
@@ -28906,13 +29936,13 @@ var gsmViz = (() => {
         );
       }
       if (spec.tooltip.callbacks !== void 0) {
-        validatePlainObject(
+        validatePlainObject3(
           spec.tooltip.callbacks,
           "spec.tooltip.callbacks"
         );
-        validateSupportedFields(
+        validateSupportedFields2(
           spec.tooltip.callbacks,
-          supportedFields.tooltipCallbacks,
+          supportedFields3.tooltipCallbacks,
           "spec.tooltip.callbacks"
         );
         Object.entries(spec.tooltip.callbacks).forEach(
@@ -28957,7 +29987,7 @@ var gsmViz = (() => {
     "#ccebc5",
     "#ffed6f"
   ];
-  var defaults5 = {
+  var defaults7 = {
     scales: {
       x: {
         type: "linear",
@@ -29033,12 +30063,12 @@ var gsmViz = (() => {
       animation: false
     }
   };
-  var defaults_default3 = defaults5;
+  var defaults_default5 = defaults7;
 
   // src/points/mergeSpec.js
-  function mergeDefaults(defaultValues, userValues = {}) {
-    return Object.keys(defaultValues).reduce((merged, field) => {
-      const value = userValues[field] === void 0 ? defaultValues[field] : userValues[field];
+  function mergeDefaults(defaultValues2, userValues = {}) {
+    return Object.keys(defaultValues2).reduce((merged, field) => {
+      const value = userValues[field] === void 0 ? defaultValues2[field] : userValues[field];
       merged[field] = Array.isArray(value) ? [...value] : value !== null && typeof value === "object" ? { ...value } : value;
       return merged;
     }, {});
@@ -29046,14 +30076,14 @@ var gsmViz = (() => {
   function mergeTooltip(tooltip5 = {}) {
     return {
       ...tooltip5,
-      ...mergeDefaults(defaults_default3.tooltip, tooltip5),
+      ...mergeDefaults(defaults_default5.tooltip, tooltip5),
       ...tooltip5.callbacks ? { callbacks: { ...tooltip5.callbacks } } : {}
     };
   }
   function mergeAnnotations(annotations5 = {}) {
-    const referenceLines3 = annotations5.referenceLines === void 0 ? defaults_default3.annotations.referenceLines : annotations5.referenceLines;
-    const lines = annotations5.lines === void 0 ? defaults_default3.annotations.lines : annotations5.lines;
-    const pointLabel = annotations5.labels?.point === void 0 ? defaults_default3.annotations.labels.point : annotations5.labels.point;
+    const referenceLines3 = annotations5.referenceLines === void 0 ? defaults_default5.annotations.referenceLines : annotations5.referenceLines;
+    const lines = annotations5.lines === void 0 ? defaults_default5.annotations.lines : annotations5.lines;
+    const pointLabel = annotations5.labels?.point === void 0 ? defaults_default5.annotations.labels.point : annotations5.labels.point;
     return {
       referenceLines: referenceLines3.map((line) => ({
         ...line,
@@ -29076,28 +30106,28 @@ var gsmViz = (() => {
       }
     };
   }
-  function mergeSpec3(data, spec) {
+  function mergeSpec5(data, spec) {
     return {
       data,
       mapping: { ...spec.mapping },
       scales: {
-        x: mergeDefaults(defaults_default3.scales.x, spec.scales?.x),
-        y: mergeDefaults(defaults_default3.scales.y, spec.scales?.y),
-        color: mergeDefaults(defaults_default3.scales.color, spec.scales?.color),
-        size: mergeDefaults(defaults_default3.scales.size, spec.scales?.size),
+        x: mergeDefaults(defaults_default5.scales.x, spec.scales?.x),
+        y: mergeDefaults(defaults_default5.scales.y, spec.scales?.y),
+        color: mergeDefaults(defaults_default5.scales.color, spec.scales?.color),
+        size: mergeDefaults(defaults_default5.scales.size, spec.scales?.size),
         opacity: mergeDefaults(
-          defaults_default3.scales.opacity,
+          defaults_default5.scales.opacity,
           spec.scales?.opacity
         ),
-        shape: mergeDefaults(defaults_default3.scales.shape, spec.scales?.shape)
+        shape: mergeDefaults(defaults_default5.scales.shape, spec.scales?.shape)
       },
-      labels: mergeDefaults(defaults_default3.labels, spec.labels),
+      labels: mergeDefaults(defaults_default5.labels, spec.labels),
       annotations: mergeAnnotations(spec.annotations),
       tooltip: mergeTooltip(spec.tooltip),
-      callbacks: mergeDefaults(defaults_default3.callbacks, spec.callbacks),
-      selection: mergeDefaults(defaults_default3.selection, spec.selection),
-      zoom: mergeDefaults(defaults_default3.zoom, spec.zoom),
-      theme: mergeDefaults(defaults_default3.theme, spec.theme)
+      callbacks: mergeDefaults(defaults_default5.callbacks, spec.callbacks),
+      selection: mergeDefaults(defaults_default5.selection, spec.selection),
+      zoom: mergeDefaults(defaults_default5.zoom, spec.zoom),
+      theme: mergeDefaults(defaults_default5.theme, spec.theme)
     };
   }
 
@@ -29417,7 +30447,7 @@ var gsmViz = (() => {
       return dataset;
     });
   }
-  function structureData4(spec) {
+  function structureData5(spec) {
     const { data, mapping } = spec;
     const keys = /* @__PURE__ */ new Set();
     const records = data.map((row, index3) => {
@@ -29932,9 +30962,9 @@ var gsmViz = (() => {
 
   // src/points/buildState.js
   function buildState(data, spec, validated = false) {
-    if (!validated) validateSpec3(data, spec);
-    const merged = mergeSpec3(data, spec);
-    const chartData = structureData4(merged);
+    if (!validated) validateSpec5(data, spec);
+    const merged = mergeSpec5(data, spec);
+    const chartData = structureData5(merged);
     chartData.datasets.push(...structureLines(merged));
     return {
       merged,
@@ -30687,7 +31717,7 @@ var gsmViz = (() => {
   }
 
   // src/points/updateSpec.js
-  function isPlainObject2(value) {
+  function isPlainObject4(value) {
     if (value === null || typeof value !== "object") return false;
     const prototype = Object.getPrototypeOf(value);
     return prototype === Object.prototype || prototype === null;
@@ -30695,14 +31725,14 @@ var gsmViz = (() => {
   function mergePartial(existing, partial) {
     return Object.keys(partial).reduce(
       (merged, key) => {
-        merged[key] = isPlainObject2(existing[key]) && isPlainObject2(partial[key]) ? mergePartial(existing[key], partial[key]) : partial[key];
+        merged[key] = isPlainObject4(existing[key]) && isPlainObject4(partial[key]) ? mergePartial(existing[key], partial[key]) : partial[key];
         return merged;
       },
       { ...existing }
     );
   }
   function getUpdateSpec(chart, spec) {
-    if (!isPlainObject2(spec)) {
+    if (!isPlainObject4(spec)) {
       throw new Error("points updateSpec spec must be a plain object");
     }
     const stored = getStoredInputs(chart);
@@ -30716,7 +31746,7 @@ var gsmViz = (() => {
   // src/points.js
   auto_default.register(annotation, plugin);
   function points(element = "body", data = [], spec = {}) {
-    validateSpec3(data, spec);
+    validateSpec5(data, spec);
     let el = element;
     if (typeof el === "string") {
       el = document.querySelector(el);
@@ -30810,34 +31840,34 @@ var gsmViz = (() => {
 
   // src/scatterPlot/configure.js
   function configure5(_config_, _results_) {
-    const defaults7 = {};
-    defaults7.resultTooltipKeys = [
+    const defaults9 = {};
+    defaults9.resultTooltipKeys = [
       "Score",
       "Metric",
       "Numerator",
       "Denominator"
     ];
-    defaults7.GroupLevel = "Site";
-    defaults7.groupLabelKey = "InvestigatorLastName";
-    defaults7.groupParticipantCountKey = "ParticipantCount";
-    defaults7.groupTooltipKeys = null;
-    defaults7.x = "Denominator";
-    defaults7[defaults7.x] = defaults7.x;
-    defaults7.xType = "logarithmic";
-    defaults7.y = "Numerator";
-    defaults7[defaults7.y] = defaults7.y;
-    defaults7.yType = "linear";
-    defaults7.color = "Flag";
-    defaults7.hoverCallback = (datum2) => {
+    defaults9.GroupLevel = "Site";
+    defaults9.groupLabelKey = "InvestigatorLastName";
+    defaults9.groupParticipantCountKey = "ParticipantCount";
+    defaults9.groupTooltipKeys = null;
+    defaults9.x = "Denominator";
+    defaults9[defaults9.x] = defaults9.x;
+    defaults9.xType = "logarithmic";
+    defaults9.y = "Numerator";
+    defaults9[defaults9.y] = defaults9.y;
+    defaults9.yType = "linear";
+    defaults9.color = "Flag";
+    defaults9.hoverCallback = (datum2) => {
     };
-    defaults7.clickCallback = (datum2) => {
+    defaults9.clickCallback = (datum2) => {
       console.log(datum2);
     };
-    defaults7.displayTitle = false;
-    defaults7.displayLegend = true;
-    defaults7.displayTrendLine = false;
-    defaults7.maintainAspectRatio = false;
-    const config = configure2(defaults7, _config_, {
+    defaults9.displayTitle = false;
+    defaults9.displayLegend = true;
+    defaults9.displayTrendLine = false;
+    defaults9.maintainAspectRatio = false;
+    const config = configure2(defaults9, _config_, {
       selectedGroupIDs: checkSelectedGroupIDs.bind(
         null,
         _config_?.selectedGroupIDs,
@@ -31093,7 +32123,7 @@ var gsmViz = (() => {
   }
 
   // src/scatterPlot/structureData.js
-  function structureData5(_results_, config, _bounds_, _groupMetadata_ = null) {
+  function structureData6(_results_, config, _bounds_, _groupMetadata_ = null) {
     const groupMetadata = structureGroupMetadata(_groupMetadata_, config);
     const data = mutate2(_results_, config, groupMetadata);
     let datasets = [
@@ -31259,7 +32289,7 @@ var gsmViz = (() => {
   // src/scatterPlot/updateData.js
   function updateData4(chart, _results_, _config_, _bounds_, _groupMetadata_) {
     const config = updateConfig2(chart, _config_, false, false);
-    const datasets = structureData5(
+    const datasets = structureData6(
       _results_,
       config,
       _bounds_,
@@ -31276,7 +32306,7 @@ var gsmViz = (() => {
     checkInputs3(_results_, _config_, _bounds_, _groupMetadata_);
     const config = configure5(_config_, _results_);
     const canvas = addCanvas(_element_, config);
-    const datasets = structureData5(
+    const datasets = structureData6(
       _results_,
       config,
       _bounds_,
@@ -31339,21 +32369,21 @@ var gsmViz = (() => {
 
   // src/sparkline/configure.js
   function configure6(_config_, _data_, _thresholds_) {
-    const defaults7 = {};
-    defaults7.x = "SnapshotDate";
-    defaults7.xType = "category";
-    defaults7.y = "Score";
-    defaults7.yType = "linear";
-    defaults7.color = "Flag";
-    defaults7.hoverCallback = (datum2) => {
+    const defaults9 = {};
+    defaults9.x = "SnapshotDate";
+    defaults9.xType = "category";
+    defaults9.y = "Score";
+    defaults9.yType = "linear";
+    defaults9.color = "Flag";
+    defaults9.hoverCallback = (datum2) => {
     };
-    defaults7.clickCallback = (datum2) => {
+    defaults9.clickCallback = (datum2) => {
       console.log(datum2);
     };
-    defaults7.maintainAspectRatio = false;
-    defaults7.nSnapshots = 5;
-    defaults7.displayThresholds = false;
-    const config = configure2(defaults7, _config_, {
+    defaults9.maintainAspectRatio = false;
+    defaults9.nSnapshots = 5;
+    defaults9.displayThresholds = false;
+    const config = configure2(defaults9, _config_, {
       thresholds: checkThresholds.bind(null, _config_, _thresholds_)
     });
     config.annotation = ["Metric", "Score"].includes(config.y) ? "Numerator" : config.y;
@@ -31411,7 +32441,7 @@ var gsmViz = (() => {
   }
 
   // src/sparkline/structureData.js
-  function structureData6(_data_, config) {
+  function structureData7(_data_, config) {
     const data = mutate3(_data_, config);
     const labels = data.map((d) => d.SnapshotDate);
     const pointBackgroundColor = data.map((d, i) => {
@@ -31570,7 +32600,7 @@ var gsmViz = (() => {
   // src/sparkline/updateData.js
   function updateData5(chart, _data_, _config_) {
     chart.data.config = updateConfig3(chart, _config_);
-    chart.data.datasets = structureData6(_data_, chart.data.config);
+    chart.data.datasets = structureData7(_data_, chart.data.config);
     chart.options.plugins = getPlugins5(
       chart.data.config,
       chart.data.datasets[0].data
@@ -31587,7 +32617,7 @@ var gsmViz = (() => {
     checkInputs4(_results_, _config_, _thresholds_);
     const config = configure6(_config_, _results_, _thresholds_);
     const canvas = addCanvas(_element_, config);
-    const datasets = structureData6(_results_, config);
+    const datasets = structureData7(_results_, config);
     const options = {
       animation: false,
       layout: {
@@ -31661,39 +32691,39 @@ var gsmViz = (() => {
 
   // src/timeSeries/configure.js
   function configure7(_config_, _results_, _thresholds_, _intervals_) {
-    const defaults7 = {};
-    defaults7.resultTooltipKeys = [
+    const defaults9 = {};
+    defaults9.resultTooltipKeys = [
       "Score",
       "Metric",
       "Numerator",
       "Denominator"
     ];
-    defaults7.GroupLevel = "Site";
-    defaults7.groupLabelKey = "InvestigatorLastName";
-    defaults7.groupParticipantCountKey = "ParticipantCount";
-    defaults7.groupTooltipKeys = null;
-    defaults7.dataType = "continuous";
-    defaults7.discreteUnit = null;
-    defaults7.distributionDisplay = "boxplot";
-    defaults7.x = "SnapshotDate";
-    defaults7.xType = "category";
-    defaults7.y = "Score";
-    defaults7.yType = "linear";
-    defaults7.color = "Flag";
-    defaults7.hoverCallback = (datum2) => {
+    defaults9.GroupLevel = "Site";
+    defaults9.groupLabelKey = "InvestigatorLastName";
+    defaults9.groupParticipantCountKey = "ParticipantCount";
+    defaults9.groupTooltipKeys = null;
+    defaults9.dataType = "continuous";
+    defaults9.discreteUnit = null;
+    defaults9.distributionDisplay = "boxplot";
+    defaults9.x = "SnapshotDate";
+    defaults9.xType = "category";
+    defaults9.y = "Score";
+    defaults9.yType = "linear";
+    defaults9.color = "Flag";
+    defaults9.hoverCallback = (datum2) => {
     };
-    defaults7.clickCallback = (datum2) => {
+    defaults9.clickCallback = (datum2) => {
       console.log(datum2);
     };
-    defaults7.aggregateLabel = "Study";
-    defaults7.annotateThreshold = _thresholds_ !== null;
-    defaults7.displayTitle = false;
-    defaults7.maintainAspectRatio = false;
+    defaults9.aggregateLabel = "Study";
+    defaults9.annotateThreshold = _thresholds_ !== null;
+    defaults9.displayTitle = false;
+    defaults9.maintainAspectRatio = false;
     if (_config_ !== null)
       _config_.variableThresholds = Array.isArray(_thresholds_) ? _thresholds_.some(
         (Threshold) => Threshold.SnapshotDate !== _thresholds_[0].SnapshotDate
       ) : false;
-    const config = configure2(defaults7, _config_, {
+    const config = configure2(defaults9, _config_, {
       selectedGroupIDs: checkSelectedGroupIDs.bind(
         null,
         _config_?.selectedGroupIDs,
@@ -31706,7 +32736,7 @@ var gsmViz = (() => {
       config.selectedGroupIDs
     );
     config.dataType = /flag|risk/.test(config.y) ? "discrete" : "continuous";
-    if (defaults7.dataType === "discrete")
+    if (defaults9.dataType === "discrete")
       config.discreteUnit = Object.keys(_results_[0]).includes("GroupID") ? "Metric" : "Site";
     config.xLabel = coalesce(_config_?.xLabel, "Snapshot Date");
     const discreteUnits = config.dataType === "discrete" ? `${config.discreteUnit.replace(/y$/, "ie")}s` : "";
@@ -32114,7 +33144,7 @@ var gsmViz = (() => {
   }
 
   // src/timeSeries/structureData.js
-  function structureData7(_results_, config, _thresholds_ = null, _intervals_ = null, _groupMetadata_ = null) {
+  function structureData8(_results_, config, _thresholds_ = null, _intervals_ = null, _groupMetadata_ = null) {
     const groupMetadata = structureGroupMetadata(_groupMetadata_, config);
     const { results, labels, thresholds: thresholds2, intervals } = mutate4(
       _results_,
@@ -32433,7 +33463,7 @@ var gsmViz = (() => {
   // src/timeSeries/updateData.js
   function updateData6(chart, _results_, _config_, _thresholds_ = null, _intervals_ = null, _groupMetadata_ = null) {
     const config = configure7(_config_, _results_, _thresholds_);
-    const datasets = structureData7(
+    const datasets = structureData8(
       _results_,
       config,
       _thresholds_,
@@ -32466,7 +33496,7 @@ var gsmViz = (() => {
       this.data.config.selectedGroupIDs
     );
     this.canvas.riskSignalSelected.data = this.data.config.selectedGroupDatum;
-    this.data.datasets = structureData7(
+    this.data.datasets = structureData8(
       this.data._results_,
       this.data.config,
       this.data._thresholds_,
@@ -32487,7 +33517,7 @@ var gsmViz = (() => {
     );
     const config = configure7(_config_, _results_, _thresholds_, _intervals_);
     const canvas = addCanvas(_element_, config);
-    const datasets = structureData7(
+    const datasets = structureData8(
       _results_,
       config,
       _thresholds_,
@@ -32814,7 +33844,7 @@ var gsmViz = (() => {
   function computeGlobalScales2(facetDataMap, spec, preparedLines = prepareFacetLines(spec, [...facetDataMap.keys()])) {
     const domains = { x: [], y: [] };
     facetDataMap.forEach((facetData, facetValue) => {
-      const pointData = structureData4({ ...spec, data: facetData });
+      const pointData = structureData5({ ...spec, data: facetData });
       collectDatasetValues(domains, pointData.datasets);
       const lines = preparedLines.facetAwareByFacet.get(facetValue);
       collectDatasetValues(
@@ -32940,7 +33970,7 @@ var gsmViz = (() => {
   function getGlobalStyles(facets, spec) {
     const rows = getRenderedRows(facets, spec);
     const { colorOrder, shapeOrder } = resolveAestheticOrders(rows, spec);
-    const datasets = structureData4({
+    const datasets = structureData5({
       ...spec,
       data: rows,
       mapping: { ...spec.mapping, key: void 0 },
@@ -33016,7 +34046,7 @@ var gsmViz = (() => {
   }
 
   // src/facetPoints/defaults.js
-  var defaults6 = {
+  var defaults8 = {
     facet: {
       field: void 0,
       order: void 0,
@@ -33036,12 +34066,12 @@ var gsmViz = (() => {
       }
     }
   };
-  var defaults_default4 = defaults6;
+  var defaults_default6 = defaults8;
 
   // src/facetPoints/mergeSpec.js
-  function mergeSpec4(data, spec) {
+  function mergeSpec6(data, spec) {
     const { facet: userFacet, ...pointsSpec } = spec;
-    const points2 = mergeSpec3(data, pointsSpec);
+    const points2 = mergeSpec5(data, pointsSpec);
     return {
       ...points2,
       facet: {
@@ -33050,21 +34080,21 @@ var gsmViz = (() => {
         nCol: userFacet.nCol,
         chartHeight: userFacet.chartHeight,
         label: {
-          ...defaults_default4.facet.label,
+          ...defaults_default6.facet.label,
           ...userFacet.label || {}
         },
         scales: {
           x: {
-            ...defaults_default4.facet.scales.x,
+            ...defaults_default6.facet.scales.x,
             ...userFacet.scales?.x || {}
           },
           y: {
-            ...defaults_default4.facet.scales.y,
+            ...defaults_default6.facet.scales.y,
             ...userFacet.scales?.y || {}
           }
         },
         legend: {
-          ...defaults_default4.facet.legend,
+          ...defaults_default6.facet.legend,
           ...userFacet.legend || {}
         }
       }
@@ -33423,7 +34453,7 @@ var gsmViz = (() => {
     return dataset._baseColor ?? dataset.backgroundColor;
   }
   var CALLBACK_NAMES = ["onClick", "onHover", "onSelect"];
-  function isPlainObject3(value) {
+  function isPlainObject5(value) {
     if (value === null || typeof value !== "object" || Array.isArray(value)) {
       return false;
     }
@@ -33456,12 +34486,12 @@ var gsmViz = (() => {
     return mapping[aesthetic] !== void 0 && spec.mapping?.[aesthetic] === mapping[aesthetic];
   }
   function alignSharedScales(spec, resolved, current, sharedScales, mapping) {
-    if (!isPlainObject3(spec)) return spec;
-    if (spec.scales !== void 0 && !isPlainObject3(spec.scales)) return spec;
+    if (!isPlainObject5(spec)) return spec;
+    if (spec.scales !== void 0 && !isPlainObject5(spec.scales)) return spec;
     const scales2 = { ...spec.scales };
     sharedScales.forEach(({ aesthetic, key, value }) => {
       const scale = scales2[aesthetic];
-      if (scale !== void 0 && !isPlainObject3(scale)) return;
+      if (scale !== void 0 && !isPlainObject5(scale)) return;
       if (scale?.[key] !== void 0) return;
       if (isSameField(resolved, mapping, aesthetic)) {
         if (resolved.scales?.[aesthetic]?.[key] === void 0) {
@@ -33477,7 +34507,7 @@ var gsmViz = (() => {
     if (name === "updateData") {
       return alignSharedScales(spec, spec, void 0, sharedScales, mapping);
     }
-    if (!isPlainObject3(spec)) return spec;
+    if (!isPlainObject5(spec)) return spec;
     const { spec: resolved } = getUpdateSpec(chart, spec);
     return alignSharedScales(
       spec,
@@ -33488,7 +34518,7 @@ var gsmViz = (() => {
     );
   }
   function withSharedLineOrders(chart, spec) {
-    if (!isPlainObject3(spec) || !isPlainObject3(spec.annotations)) return spec;
+    if (!isPlainObject5(spec) || !isPlainObject5(spec.annotations)) return spec;
     const { lines } = spec.annotations;
     if (!Array.isArray(lines)) return spec;
     const current = chart.data._spec_.annotations?.lines ?? [];
@@ -33498,7 +34528,7 @@ var gsmViz = (() => {
         ...spec.annotations,
         lines: lines.map((line, index3) => {
           const shared = current[index3];
-          if (!isPlainObject3(line) || line.order !== void 0 || line.mapping?.group === void 0 || line.mapping.group !== shared?.mapping?.group || !Array.isArray(shared.order)) {
+          if (!isPlainObject5(line) || line.order !== void 0 || line.mapping?.group === void 0 || line.mapping.group !== shared?.mapping?.group || !Array.isArray(shared.order)) {
             return line;
           }
           const sharedKeys = new Set(shared.order.map(getGroupKey));
@@ -33517,7 +34547,7 @@ var gsmViz = (() => {
     };
   }
   function wrapSpecCallbacks(spec, facetValue) {
-    if (!isPlainObject3(spec) || !isPlainObject3(spec.callbacks)) return spec;
+    if (!isPlainObject5(spec) || !isPlainObject5(spec.callbacks)) return spec;
     const callbacks = { ...spec.callbacks };
     CALLBACK_NAMES.forEach((name) => {
       if (typeof callbacks[name] === "function") {
@@ -33562,7 +34592,7 @@ var gsmViz = (() => {
   }
 
   // src/facetPoints/validateSpec.js
-  var supportedFields2 = {
+  var supportedFields4 = {
     facet: [
       "field",
       "order",
@@ -33577,19 +34607,19 @@ var gsmViz = (() => {
     axis: ["free"],
     legend: ["display", "sync"]
   };
-  function isPlainObject4(value) {
+  function isPlainObject6(value) {
     if (value === null || typeof value !== "object" || Array.isArray(value)) {
       return false;
     }
     const prototype = Object.getPrototypeOf(value);
     return prototype === Object.prototype || prototype === null;
   }
-  function validatePlainObject2(value, path) {
-    if (!isPlainObject4(value)) {
+  function validatePlainObject4(value, path) {
+    if (!isPlainObject6(value)) {
       throw new Error(`${path} must be a plain object`);
     }
   }
-  function validateSupportedFields2(value, fields, path) {
+  function validateSupportedFields3(value, fields, path) {
     const unsupported = Object.keys(value).find(
       (field) => !fields.includes(field)
     );
@@ -33628,8 +34658,8 @@ var gsmViz = (() => {
   }
   function validateLabel(label) {
     if (label === void 0) return;
-    validatePlainObject2(label, "spec.facet.label");
-    validateSupportedFields2(label, supportedFields2.label, "spec.facet.label");
+    validatePlainObject4(label, "spec.facet.label");
+    validateSupportedFields3(label, supportedFields4.label, "spec.facet.label");
     if (label.position !== void 0 && !["top", "bottom"].includes(label.position)) {
       throw new Error("spec.facet.label.position must be 'top' or 'bottom'");
     }
@@ -33639,17 +34669,17 @@ var gsmViz = (() => {
   }
   function validateScales(scales2) {
     if (scales2 === void 0) return;
-    validatePlainObject2(scales2, "spec.facet.scales");
-    validateSupportedFields2(
+    validatePlainObject4(scales2, "spec.facet.scales");
+    validateSupportedFields3(
       scales2,
-      supportedFields2.scales,
+      supportedFields4.scales,
       "spec.facet.scales"
     );
     ["x", "y"].forEach((axis) => {
       if (scales2[axis] === void 0) return;
       const path = `spec.facet.scales.${axis}`;
-      validatePlainObject2(scales2[axis], path);
-      validateSupportedFields2(scales2[axis], supportedFields2.axis, path);
+      validatePlainObject4(scales2[axis], path);
+      validateSupportedFields3(scales2[axis], supportedFields4.axis, path);
       if (scales2[axis].free !== void 0 && typeof scales2[axis].free !== "boolean") {
         throw new Error(`${path}.free must be a boolean`);
       }
@@ -33657,13 +34687,13 @@ var gsmViz = (() => {
   }
   function validateLegend(legend5) {
     if (legend5 === void 0) return;
-    validatePlainObject2(legend5, "spec.facet.legend");
-    validateSupportedFields2(
+    validatePlainObject4(legend5, "spec.facet.legend");
+    validateSupportedFields3(
       legend5,
-      supportedFields2.legend,
+      supportedFields4.legend,
       "spec.facet.legend"
     );
-    supportedFields2.legend.forEach((field) => {
+    supportedFields4.legend.forEach((field) => {
       if (legend5[field] !== void 0 && typeof legend5[field] !== "boolean") {
         throw new Error(`spec.facet.legend.${field} must be a boolean`);
       }
@@ -33679,18 +34709,18 @@ var gsmViz = (() => {
       }
     });
   }
-  function validateSpec4(data, spec) {
-    if (!isPlainObject4(spec)) {
-      validateSpec3(data, spec);
+  function validateSpec6(data, spec) {
+    if (!isPlainObject6(spec)) {
+      validateSpec5(data, spec);
       return;
     }
     const { facet, ...pointsSpec } = spec;
-    validateSpec3(data, pointsSpec);
+    validateSpec5(data, pointsSpec);
     if (facet === void 0) {
       throw new Error("spec.facet is required");
     }
-    validatePlainObject2(facet, "spec.facet");
-    validateSupportedFields2(facet, supportedFields2.facet, "spec.facet");
+    validatePlainObject4(facet, "spec.facet");
+    validateSupportedFields3(facet, supportedFields4.facet, "spec.facet");
     if (facet.field === void 0) {
       throw new Error("spec.facet.field is required");
     }
@@ -33714,7 +34744,7 @@ var gsmViz = (() => {
 
   // src/facetPoints.js
   function facetPoints(element = "body", data = [], spec = {}) {
-    validateSpec4(data, spec);
+    validateSpec6(data, spec);
     let parent = element;
     if (typeof parent === "string") {
       parent = document.querySelector(parent);
@@ -33724,7 +34754,7 @@ var gsmViz = (() => {
         );
       }
     }
-    const merged = mergeSpec4(data, spec);
+    const merged = mergeSpec6(data, spec);
     const facets = splitData2(data, merged.facet.field, merged.facet.order);
     const facetValues = [...facets.keys()];
     const preparedLines = prepareFacetLines(merged, facetValues, true);
@@ -33795,6 +34825,8 @@ var gsmViz = (() => {
     facetBars,
     facetPoints,
     groupOverview,
+    metricDistribution,
+    metricOverview,
     points,
     scatterPlot,
     sparkline,
