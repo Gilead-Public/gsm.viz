@@ -114,7 +114,6 @@
                             statusEl.textContent = `${point._datum.country}, ${point._datum.continent}`;
                         },
                     },
-                    selection: { enabled: true, multiple: true, opacity: 0.15 },
                 };
             }
 
