@@ -25464,25 +25464,23 @@ var gsmViz = (() => {
   function clearLabelTextCache(context, mode) {
     delete context[`_${mode}LabelText`];
   }
+  function toTextLines(text) {
+    return [].concat(text).flatMap(
+      (line) => line === void 0 || line === null ? [] : String(line).split("\n")
+    );
+  }
   function measureTextWidth(ctx, text) {
-    return String(text).split("\n").reduce((max3, line) => Math.max(max3, ctx.measureText(line).width), 0);
+    return toTextLines(text).reduce(
+      (max3, line) => Math.max(max3, ctx.measureText(line).width),
+      0
+    );
   }
-  var LINE_HEIGHT_PATTERN = /^(normal|(\d+(?:\.\d+)?)(px|em|%)?)$/;
-  function resolveLineHeight(lineHeight, size) {
-    const matches2 = `${lineHeight}`.match(LINE_HEIGHT_PATTERN);
-    if (!matches2 || matches2[1] === "normal") {
-      return size * 1.2;
-    }
-    const value = Number(matches2[2]);
-    if (matches2[3] === "px") return value;
-    if (matches2[3] === "%") return size * (value / 100);
-    return size * value;
-  }
-  function measureTextHeight(font, text) {
-    const size = (typeof font === "object" ? font?.size : void 0) ?? 12;
-    const rawLineHeight = (typeof font === "object" ? font?.lineHeight : void 0) ?? 1.2;
-    const lineHeight = resolveLineHeight(rawLineHeight, size);
-    const lineCount = String(text).split("\n").length;
+  function measureTextHeight(context, font, text) {
+    const resolved = typeof font === "function" ? font(context) : font;
+    const { lineHeight } = toFont(
+      typeof resolved === "object" && resolved !== null ? resolved : {}
+    );
+    const lineCount = toTextLines(text).length || 1;
     return lineHeight * lineCount;
   }
   function fitsCategoryAxis(context, options, mode, spec) {
@@ -25497,7 +25495,7 @@ var gsmViz = (() => {
     if (text === void 0 || text === null) return true;
     const isHorizontal = context.chart.options?.indexAxis === "y";
     if (isHorizontal) {
-      return measureTextHeight(options.font, text) <= thickness;
+      return measureTextHeight(context, options.font, text) <= thickness;
     }
     const font = resolveFontString(options.font);
     const previousFont = font !== void 0 ? ctx.font : void 0;
@@ -25583,7 +25581,7 @@ var gsmViz = (() => {
 
   // src/bars/reserveTotalLabelSpace.js
   var LABEL_PADDING = 4;
-  function toTextLines(text) {
+  function toTextLines2(text) {
     return [].concat(text).flatMap(
       (line) => line === void 0 || line === null ? [] : String(line).split("\n")
     );
@@ -25705,7 +25703,7 @@ var gsmViz = (() => {
         const font = toFont(
           (typeof options.font === "function" ? options.font(context) : options.font) ?? {}
         );
-        const lines = toTextLines(
+        const lines = toTextLines2(
           resolveLabelText(context, options, "total", spec)
         );
         if (lines.length === 0) return;
@@ -27796,7 +27794,12 @@ var gsmViz = (() => {
           (result) => result.MetricID === config.ComparisonRiskScoreMetricID
         );
         if (comparisonRiskScoreResult) {
-          group2.comparisonRiskScore = parseFloat(comparisonRiskScoreResult.Score);
+          const comparisonScore = parseFloat(
+            comparisonRiskScoreResult.Score
+          );
+          if (Number.isFinite(comparisonScore)) {
+            group2.comparisonRiskScore = comparisonScore;
+          }
         }
       }
     });

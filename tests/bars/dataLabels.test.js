@@ -172,6 +172,56 @@ describe('bars/getPlugins/dataLabels — category-axis overlap heuristic', () =>
             }
         );
 
+        test('horizontal orientation counts a formatter array result as one line per entry', () => {
+            const spec = {
+                annotations: {
+                    labels: {
+                        segment: {
+                            display: true,
+                            formatter: () => ['first', 'second'],
+                            font: { size: 12 },
+                        },
+                    },
+                },
+            };
+            const config = dataLabels(spec);
+            // A 12px font at the default 1.2 line height needs ~14.4px per
+            // line. Two lines (28.8px) must not fit a 20px-thick bar; a bug
+            // that joins the array into one line ("first,second") would
+            // wrongly measure only ~14.4px and report it as fitting.
+            const context = makeContext({
+                indexAxis: 'y',
+                element: { width: 200, height: 20 },
+            });
+
+            expect(config.labels.segment.display(context)).toBe(false);
+        });
+
+        test('horizontal orientation resolves a scriptable font before measuring height', () => {
+            const spec = {
+                annotations: {
+                    labels: {
+                        segment: {
+                            display: true,
+                            formatter: () => 'x',
+                            font: () => ({ size: 8 }),
+                        },
+                    },
+                },
+            };
+            const config = dataLabels(spec);
+            // An unresolved scriptable font falls back to the 12px default
+            // (14.4px line height), which would not fit an 11px-thick bar.
+            // Resolving `font(context)` first yields an 8px line
+            // (9.6px line height), which does fit.
+            const context = makeContext({
+                indexAxis: 'y',
+                element: { width: 200, height: 11 },
+            });
+
+            expect(config.labels.segment.display(context)).toBe(true);
+        });
+
         test('is a no-op (does not hide) when chart.ctx/measureText is unavailable', () => {
             const spec = {
                 annotations: {

@@ -47,10 +47,11 @@ export default function deriveGroupMetrics(_groupMetadata_, _results_, config) {
             (result) => result.GroupID === group.GroupID
         );
         const signalResults = groupResults.filter(
-            (result) => ![
-                config.SiteRiskScoreMetricID,
-                config.ComparisonRiskScoreMetricID,
-            ].includes(result.MetricID)
+            (result) =>
+                ![
+                    config.SiteRiskScoreMetricID,
+                    config.ComparisonRiskScoreMetricID,
+                ].includes(result.MetricID)
         );
 
         // count red flags
@@ -80,10 +81,19 @@ export default function deriveGroupMetrics(_groupMetadata_, _results_, config) {
                 group.siteRiskScore = parseFloat(riskScoreResult.Score);
             }
             const comparisonRiskScoreResult = groupResults.find(
-                (result) => result.MetricID === config.ComparisonRiskScoreMetricID
+                (result) =>
+                    result.MetricID === config.ComparisonRiskScoreMetricID
             );
             if (comparisonRiskScoreResult) {
-                group.comparisonRiskScore = parseFloat(comparisonRiskScoreResult.Score);
+                const comparisonScore = parseFloat(
+                    comparisonRiskScoreResult.Score
+                );
+                // Leave comparisonRiskScore unset (rather than NaN) when the
+                // score can't be parsed (e.g. an "NA" marker), so the cell
+                // renders blank instead of the literal text "NaN".
+                if (Number.isFinite(comparisonScore)) {
+                    group.comparisonRiskScore = comparisonScore;
+                }
             }
         }
     });
