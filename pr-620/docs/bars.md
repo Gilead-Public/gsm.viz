@@ -113,6 +113,7 @@ The spec mirrors ggplot2's `aes()` + `geom_bar()` + `scale_*` + `labs()` + `them
         dynamicCategoryAxis: false,  // legend toggles remove categories that are only present in hidden fill groups
         dynamicValueAxis: false,     // percent modes: value axis fits visible stacks instead of fixed 0–100%
         pxPerCategory: 30,           // pixels allocated per category when dynamicSizing is true
+        minBarLength: 2,             // minimum rendered bar length in px; 0 disables
     },
     zoom: {
         enabled: false,       // true | false — enable/disable zoom & pan
@@ -156,6 +157,7 @@ The spec mirrors ggplot2's `aes()` + `geom_bar()` + `scale_*` + `labs()` + `them
 | `theme.dynamicCategoryAxis`                 | `false`                                                       |
 | `theme.dynamicValueAxis`                    | `false`                                                       |
 | `theme.pxPerCategory`                       | `30`                                                          |
+| `theme.minBarLength`                        | `2`                                                           |
 | `tooltip.format`                            | `undefined`                                                   |
 | `tooltip.formatter`                         | `undefined`                                                   |
 | `callbacks.onClick`                         | `null`                                                        |
@@ -172,6 +174,13 @@ The spec mirrors ggplot2's `aes()` + `geom_bar()` + `scale_*` + `labs()` + `them
 | `zoom.wheel`                                | `true`                                                        |
 | `zoom.pinch`                                | `true`                                                        |
 | `legend.dense`                              | `false`                                                       |
+
+`theme.minBarLength` keeps zero-value bars hoverable. For stacked and
+proportional (`fill`) bars, a zero segment is hidden while its category also
+contains visible nonzero data, avoiding a misleading sliver. If those nonzero
+groups are hidden via the legend, the zero segment and its hit area return;
+the observation remains available to the dynamic category axis. Set
+`theme.minBarLength: 0` to disable minimum-length hit areas.
 
 ### Mapping modes
 
@@ -283,6 +292,8 @@ Use `placement: 'end'` to annotate individual segments outside the bar — usefu
 
 Use `placement: 'inside'` when `total` labels would overlap the legend (e.g., `position: 'fill'` with `orientation: 'vertical'`). The raw stack total is always shown regardless of placement.
 
+With `placement: 'outside'`, the value axis is extended just far enough that the longest bar's total label fits inside the chart instead of being clipped at the edge. Labels hidden by `avoidCategoryOverlap` reserve no space. Percent axes keep their 0–100% ticks. The axis is not extended when `scales.y.max` is set or while the chart is zoomed or panned.
+
 `segment.value` accepts:
 
 | Value       | Behaviour                                                               |
@@ -335,7 +346,8 @@ useful on charts with many categories, where bars become too thin to hold
 their label without overlapping neighbouring bars. The label text is measured
 with the canvas (`chart.ctx.measureText`) against the bar's rendered
 thickness, so no manual tuning is required; this is a best-effort heuristic
-against the currently active canvas font. Set `avoidCategoryOverlap: false`
+using a static `font` option when provided, or the currently active canvas
+font for scriptable font callbacks. Set `avoidCategoryOverlap: false`
 on `segment` or `total` to disable it for that label mode.
 
 ```js
@@ -1025,7 +1037,7 @@ suitable for inclusion in documents and reports.
 ### Updating the chart
 
 ```js
-// Replace data
+// Replace data; fill groups hidden via the legend stay hidden
 chart.helpers.updateData(chart, newData, chart.data._spec_);
 
 // Apply a partial spec update (merges into existing spec)
