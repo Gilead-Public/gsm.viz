@@ -30,6 +30,10 @@
 ### `bars`
 
 - Add `theme.dynamicValueAxis` so the value axis of `fill` and percent bar charts fits the visible categories instead of a fixed 0–100% (#606).
+- Give zero-value bars a 2px minimum length so they stay visible and can be hovered and clicked; stacked categories hide zero segments beside visible nonzero data to avoid slivers, restoring them when legend groups are hidden. Set `theme.minBarLength: 0` to restore zero-length bars (#564).
+- Extend the value axis so outside total labels on the longest bar are no longer clipped at the chart edge (#565).
+- Keep fill groups hidden via the legend hidden after `updateData`, including dynamic category axis filtering (#616).
+- Re-run the total-label layout pass after a resize even when the same labels stay displayed, so a layout-dependent `font` or `formatter` callback is remeasured against the chart's new size instead of clipping (#644).
 
 ### `timeSeries`
 

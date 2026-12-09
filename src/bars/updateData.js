@@ -2,6 +2,7 @@ import mergeSpec from './mergeSpec.js';
 import structureData from './structureData.js';
 import getScales from './getScales.js';
 import getPlugins from './getPlugins.js';
+import { getHiddenGroups, restoreHiddenGroups } from './hiddenGroups.js';
 
 /**
  * Re-run the full data pipeline on an existing chart with new data and spec.
@@ -30,6 +31,8 @@ export default function updateData(chart, data, spec) {
     merged._nRowsExcluded = nRowsExcluded;
     const scalesConfig = getScales(merged);
 
+    const hiddenLabels = getHiddenGroups(chart);
+
     chart.data.datasets = datasets;
     chart.data.labels = labels;
     chart.data._allLabels_ = [...labels];
@@ -42,6 +45,9 @@ export default function updateData(chart, data, spec) {
     };
     chart.options.plugins = getPlugins(merged);
 
+    // Keep legend-hidden fill groups hidden across the data swap (#616).
+    restoreHiddenGroups(chart, hiddenLabels);
+
     chart.update();
 
     // Always clear any previously-applied inline sizing first so that
@@ -51,7 +57,7 @@ export default function updateData(chart, data, spec) {
     el.style.width = '';
 
     if (merged.theme.dynamicSizing) {
-        const numCategories = labels.length;
+        const numCategories = chart.data.labels.length;
         const pxPerCategory = merged.theme.pxPerCategory;
 
         if (merged.orientation === 'horizontal') {

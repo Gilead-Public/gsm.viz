@@ -1,3 +1,5 @@
+import withoutPlaceholders from './withoutPlaceholders.js';
+
 /**
  * Chart.js onHover handler for the bars module.
  *
@@ -10,8 +12,9 @@
  * @param {Array}  activeElements - Chart.js active element descriptors
  * @param {Object} chart - Chart.js chart instance
  */
-export default function onHover(event, activeElements, chart) {
+export default function onHover(event, allActiveElements, chart) {
     const spec = chart.data._spec_;
+    const activeElements = withoutPlaceholders(allActiveElements, chart);
     const target = event?.native?.target;
     const hasClickCallback = !!spec.callbacks?.onClick;
     const hasHoverCallback = !!spec.callbacks?.onHover;
