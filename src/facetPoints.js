@@ -41,7 +41,7 @@ export default function facetPoints(element = 'body', data = [], spec = {}) {
     const merged = mergeSpec(data, spec);
     const facets = splitData(data, merged.facet.field, merged.facet.order);
     const facetValues = [...facets.keys()];
-    const preparedLines = prepareFacetLines(merged, facetValues);
+    const preparedLines = prepareFacetLines(merged, facetValues, true);
     const globalScales = computeGlobalScales(facets, merged, preparedLines);
     const globalStyles = getGlobalStyles(facets, merged);
     const { containers, labels, grid } = renderGrid(
@@ -86,7 +86,8 @@ export default function facetPoints(element = 'body', data = [], spec = {}) {
             globalScales,
             merged.facet.legend,
             facetValues,
-            merged.mapping
+            merged.mapping,
+            merged.facet.field
         );
     } catch (error) {
         charts.forEach((chart) => chart.destroy());

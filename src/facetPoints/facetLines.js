@@ -46,16 +46,23 @@ export function validateFacetLines(lines, facetField) {
 }
 
 function addGroup(order, seen, value) {
-    const normalized = isMissingGroup(value) ? null : value;
-    const key = getGroupKey(normalized);
+    const key = getGroupKey(value);
     if (!seen.has(key)) {
         seen.add(key);
-        order.push(normalized);
+        order.push(isMissingGroup(value) ? null : value);
     }
 }
 
-function getGroupKey(value) {
-    return value === null ? 'missing' : JSON.stringify([typeof value, value]);
+/**
+ * Typed identity of an auxiliary line group, treating missing values as one.
+ *
+ * @param {*} value - Group value.
+ * @returns {string} Comparable group key.
+ */
+export function getGroupKey(value) {
+    return isMissingGroup(value)
+        ? 'missing'
+        : JSON.stringify([typeof value, value]);
 }
 
 /**
@@ -63,9 +70,11 @@ function getGroupKey(value) {
  *
  * @param {Object} spec - Merged facet points spec.
  * @param {Array} facetValues - Ordered rendered facet identities.
+ * @param {boolean} [complete=false] - Whether facetValues lists every rendered
+ *     facet, so unmatched rows can be rejected when facet.order is unset.
  * @returns {Object} Prepared common and facet-aware auxiliary lines.
  */
-export default function prepareFacetLines(spec, facetValues) {
+export default function prepareFacetLines(spec, facetValues, complete = false) {
     const { lines } = spec.annotations;
     const { field } = spec.facet;
 
@@ -76,7 +85,7 @@ export default function prepareFacetLines(spec, facetValues) {
     const facetAwareByFacet = new Map(facetValues.map((value) => [value, []]));
     const common = [];
 
-    lines.forEach((line) => {
+    lines.forEach((line, lineIndex) => {
         const facetAware = isFacetAware(line, field);
         const partitions = facetAware
             ? new Map(facetValues.map((value) => [value, []]))
@@ -86,12 +95,34 @@ export default function prepareFacetLines(spec, facetValues) {
             ? new Set((line.order || []).map((value) => getGroupKey(value)))
             : undefined;
 
-        line.data.forEach((row) => {
-            if (order) addGroup(order, seenGroups, row?.[line.mapping.group]);
+        line.data.forEach((row, rowIndex) => {
             if (facetAware) {
-                const facetValue = normalizeFacetValue(row?.[field]);
-                partitions.get(facetValue)?.push(row);
+                if (
+                    complete &&
+                    (row === null ||
+                        typeof row !== 'object' ||
+                        !Object.prototype.hasOwnProperty.call(row, field))
+                ) {
+                    throw new Error(
+                        `spec.annotations.lines[${lineIndex}].data[${rowIndex}] omits ${field} in a facet-aware layer; set ${field} to null for the missing facet or move common rows to a separate layer`
+                    );
+                }
+                const partition = partitions.get(
+                    normalizeFacetValue(row?.[field])
+                );
+                if (!partition) {
+                    if (complete && spec.facet.order === undefined) {
+                        throw new Error(
+                            `spec.annotations.lines[${lineIndex}].data[${rowIndex}].${field} (${JSON.stringify(
+                                row?.[field]
+                            )}) does not match any rendered facet`
+                        );
+                    }
+                    return;
+                }
+                partition.push(row);
             }
+            if (order) addGroup(order, seenGroups, row?.[line.mapping.group]);
         });
 
         const makeLine = (data) => ({

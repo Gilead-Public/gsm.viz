@@ -17,11 +17,21 @@
 - Add optional x/y zoom and pan controls plus an opaque PNG export helper with deterministic title- or axis-derived filenames to `points` (#579).
 - Add `facetPoints(element, data, spec)` for ordered and explicitly empty point-chart small multiples with independently fixed/free numeric axes, global composite legends, typed legend synchronization, keyed hover/selection, facet-aware callbacks, and safe full-grid rerendering (#580, #581).
 - Add optional `scales.size.domain` and `scales.opacity.domain` to `points` for fixed continuous aesthetic domains, and keep numeric and string color levels such as `1` and `'1'` distinct in explicit color orders (#581).
-- Qualify Status Tracker, Premature Deaths, and `Visualize_Scatter` migration contracts; add facet-specific auxiliary curves, explicit facet context in accessible summaries, combined edge regressions, and a non-thresholded 10,000-point render/update benchmark (#582).
+- Qualify Status Tracker, Premature Deaths, and `Visualize_Scatter` migration contracts; add facet-specific auxiliary curves that reject unmatched facet rows and cross-facet child updates, explicit facet context in accessible summaries, combined edge regressions, and a non-thresholded 10,000-point render/update benchmark (#582).
 
 ### `bars`
 
 - Add `theme.dynamicValueAxis` so the value axis of `fill` and percent bar charts fits the visible categories instead of a fixed 0–100% (#606).
+
+## gsm.viz 2.4.1
+
+### Bug Fixes
+
+- **bars**: Apply segment label `minSize` guards to both the value-axis length and category-axis thickness, preventing labels from overflowing thin bars (#547)
+
+### Infrastructure & Chores
+
+- Consolidate `AGENTS.md` guidance into `.github/copilot-instructions.md` and keep `CLAUDE.md` linked to the shared instructions (#549)
 
 ## gsm.viz 2.4.0 (Release Candidate)
 

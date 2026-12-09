@@ -453,6 +453,257 @@ describe('facetPoints', () => {
         ).toEqual([]);
     });
 
+    test('omits line groups that occur only in facets excluded by facet.order', () => {
+        const lines = (lineData) => ({
+            lines: [
+                {
+                    data: lineData,
+                    mapping: { x: 'x', y: 'y', group: 'threshold' },
+                    showInLegend: true,
+                },
+            ],
+        });
+        const rendered = [
+            { phase: 'Baseline', threshold: 'Lower', x: 1, y: 5 },
+            { phase: 'Week 4', threshold: 'Upper', x: 1, y: 25 },
+        ];
+        const spec = {
+            ...baseSpec,
+            facet: { field: 'phase', order: ['Baseline', 'Week 4'] },
+        };
+        const getLineGroups = (chart) =>
+            chart.data.datasets
+                .filter((dataset) => dataset._annotation)
+                .map((dataset) => [
+                    dataset._annotationGroup,
+                    dataset.borderColor,
+                ]);
+        const expected = getLineGroups(
+            facetPoints(parent, data, {
+                ...spec,
+                annotations: lines(rendered),
+            }).charts[0]
+        );
+        const { charts } = facetPoints(parent, data, {
+            ...spec,
+            annotations: lines([
+                { phase: 'Week 8', threshold: 'Old limit', x: 1, y: 15 },
+                ...rendered,
+            ]),
+        });
+
+        expect(expected.map(([group]) => group)).toEqual(['Lower', 'Upper']);
+        expect(getLineGroups(charts[0])).toEqual(expected);
+        expect(
+            charts[0].legend.legendItems.map(({ text }) => text)
+        ).not.toContain('Old limit');
+    });
+
+    test.each([
+        [
+            'a facet value with a different type',
+            [{ phase: 1, threshold: 'Low', x: 1, y: 5 }],
+            'spec.annotations.lines[0].data[1].phase (1) does not match any rendered facet',
+        ],
+        [
+            'a common row in a facet-aware layer',
+            [{ threshold: 'Mean', x: 1, y: 5 }],
+            'spec.annotations.lines[0].data[1] omits phase in a facet-aware layer',
+        ],
+    ])(
+        'throws on facet-aware line rows with %s',
+        (_label, unmatched, message) => {
+            expect(() =>
+                facetPoints(parent, data, {
+                    ...baseSpec,
+                    annotations: {
+                        lines: [
+                            {
+                                data: [
+                                    {
+                                        phase: 'Baseline',
+                                        threshold: 'Low',
+                                        x: 1,
+                                        y: 5,
+                                    },
+                                    ...unmatched,
+                                ],
+                                mapping: { x: 'x', y: 'y', group: 'threshold' },
+                            },
+                        ],
+                    },
+                })
+            ).toThrow(message);
+            expect(parent.querySelector('.gsm-facet-grid')).toBeNull();
+        }
+    );
+
+    test.each([
+        ['without facet.order', undefined],
+        ['with facet.order', ['Baseline', null]],
+    ])(
+        'rejects facet-aware line rows that omit the facet field %s',
+        (_label, order) => {
+            const missingData = [...data, { id: 'M', x: 3, y: 15 }];
+            const render = (rows) =>
+                facetPoints(parent, missingData, {
+                    ...baseSpec,
+                    facet: { field: 'phase', order },
+                    annotations: {
+                        lines: [{ data: rows, mapping: { x: 'x', y: 'y' } }],
+                    },
+                });
+            const own = { phase: 'Baseline', x: 1, y: 5 };
+
+            expect(() => render([own, { x: 2, y: 6 }])).toThrow(
+                'spec.annotations.lines[0].data[1] omits phase in a facet-aware layer; set phase to null for the missing facet or move common rows to a separate layer'
+            );
+
+            const { charts } = render([own, { phase: null, x: 2, y: 6 }]);
+            const missingLine = charts
+                .at(-1)
+                .data.datasets.find((dataset) => dataset._annotation);
+            expect(missingLine.data).toHaveLength(1);
+        }
+    );
+
+    test('allows facet-aware line rows excluded by facet.order', () => {
+        expect(() =>
+            facetPoints(parent, data, {
+                ...baseSpec,
+                facet: { field: 'phase', order: ['Baseline'] },
+                annotations: {
+                    lines: [
+                        {
+                            data: [
+                                { phase: 'Baseline', x: 1, y: 5 },
+                                { phase: 'Week 4', x: 1, y: 50 },
+                            ],
+                            mapping: { x: 'x', y: 'y' },
+                        },
+                    ],
+                },
+            })
+        ).not.toThrow();
+    });
+
+    test('rejects child line updates with rows for another facet', () => {
+        const { charts } = facetPoints(parent, data, baseSpec);
+        const line = (rows) => ({
+            annotations: {
+                lines: [
+                    {
+                        data: rows,
+                        mapping: { x: 'x', y: 'y', group: 'threshold' },
+                    },
+                ],
+            },
+        });
+        const own = { phase: 'Baseline', threshold: 'Low', x: 1, y: 5 };
+        const foreign = { phase: 'Week 4', threshold: 'Low', x: 1, y: 90 };
+        const message =
+            'facetPoints child updates cannot add annotation rows for another facet (annotations.lines[0].data[1].phase); reinvoke facetPoints to update the grid';
+
+        expect(() =>
+            charts[0].helpers.updateSpec(charts[0], line([own, foreign]))
+        ).toThrow(message);
+        expect(() =>
+            charts[0].helpers.updateData(
+                charts[0],
+                data.filter(({ phase }) => phase === 'Baseline'),
+                { ...charts[0].data._spec_, ...line([own, foreign]) }
+            )
+        ).toThrow(message);
+        expect(
+            charts[0].data.datasets.filter((dataset) => dataset._annotation)
+        ).toHaveLength(0);
+
+        charts[0].helpers.updateSpec(charts[0], line([own]));
+        expect(
+            charts[0].data.datasets.filter((dataset) => dataset._annotation)
+        ).toHaveLength(1);
+    });
+
+    test.each(['updateSpec', 'updateData'])(
+        'keeps grid-wide line group colors when %s replaces a child layer',
+        (helper) => {
+            const layer = (rows) => ({
+                data: rows,
+                mapping: { x: 'x', y: 'y', group: 'threshold' },
+                showInLegend: true,
+            });
+            const low = { threshold: 'Low', x: 1, y: 5 };
+            const high = { threshold: 'High', x: 1, y: 25 };
+            const { charts } = facetPoints(parent, data, {
+                ...baseSpec,
+                annotations: { lines: [layer([low, high])] },
+            });
+            const getColor = (chart, group) =>
+                chart.data.datasets.find(
+                    (dataset) =>
+                        dataset._annotation &&
+                        dataset._annotationGroup === group
+                ).borderColor;
+            const update = { annotations: { lines: [layer([high])] } };
+
+            if (helper === 'updateSpec') {
+                charts[0].helpers.updateSpec(charts[0], update);
+            } else {
+                const { data: _data, ...stored } = charts[0].data._spec_;
+                charts[0].helpers.updateData(
+                    charts[0],
+                    data.filter(({ phase }) => phase === 'Baseline'),
+                    { ...stored, ...update }
+                );
+            }
+
+            expect(getColor(charts[0], 'High')).toBe(
+                getColor(charts[1], 'High')
+            );
+        }
+    );
+
+    test.each(['updateSpec', 'updateData'])(
+        'rejects new line groups outside the shared order when %s replaces a child layer',
+        (helper) => {
+            const layer = (rows) => ({
+                data: rows,
+                mapping: { x: 'x', y: 'y', group: 'threshold' },
+            });
+            const { charts } = facetPoints(parent, data, {
+                ...baseSpec,
+                annotations: {
+                    lines: [layer([{ threshold: 'Low', x: 1, y: 5 }])],
+                },
+            });
+            const update = {
+                annotations: {
+                    lines: [layer([{ threshold: 'High', x: 1, y: 25 }])],
+                },
+            };
+            const run = () => {
+                if (helper === 'updateSpec') {
+                    charts[0].helpers.updateSpec(charts[0], update);
+                } else {
+                    const { data: _data, ...stored } = charts[0].data._spec_;
+                    charts[0].helpers.updateData(
+                        charts[0],
+                        data.filter(({ phase }) => phase === 'Baseline'),
+                        { ...stored, ...update }
+                    );
+                }
+            };
+
+            expect(run).toThrow(
+                'facetPoints child updates cannot add auxiliary line group "High" outside the shared order (annotations.lines[0]); set annotations.lines[0].order or reinvoke facetPoints'
+            );
+            expect(
+                charts[0].data.datasets.find((dataset) => dataset._annotation)
+                    ._annotationGroup
+            ).toBe('Low');
+        }
+    );
+
     test('prepares auxiliary line partitions and shared bounds once per grid', () => {
         let facetReads = 0;
         let groupReads = 0;
@@ -1433,6 +1684,87 @@ describe('facetPoints', () => {
             undefined
         );
         expect(onSelect).toHaveBeenCalledTimes(1);
+    });
+
+    test.each([
+        [
+            'updateData',
+            (chart) =>
+                chart.helpers.updateData(
+                    chart,
+                    data.filter((row) => row.phase === 'Baseline')
+                ),
+        ],
+        [
+            'updateSpec',
+            (chart) =>
+                chart.helpers.updateSpec(chart, {
+                    labels: { title: 'Updated' },
+                }),
+        ],
+    ])(
+        'propagates a selection cleared by a child %s to siblings',
+        (_name, update) => {
+            const { charts } = facetPoints(parent, data, {
+                ...baseSpec,
+                selection: { enabled: true },
+            });
+
+            charts[0].helpers.selectPoint(charts[0], 'A');
+            expect(charts[1].helpers.getSelection(charts[1]).values).toEqual([
+                'A',
+            ]);
+            update(charts[0]);
+
+            expect(charts[0].helpers.getSelection(charts[0]).type).toBeNull();
+            expect(charts[1].helpers.getSelection(charts[1]).type).toBeNull();
+
+            charts[1].helpers.selectGroup(charts[1], 'Control');
+            update(charts[0]);
+
+            expect(charts[1].helpers.getSelection(charts[1]).type).toBeNull();
+        }
+    );
+
+    test.each([
+        [
+            'color order',
+            { color: { order: ['Other', 'Treatment', 'Control'] } },
+        ],
+        [
+            'color palette',
+            { color: { palette: ['#111111', '#222222', '#333333'] } },
+        ],
+        ['shape order', { shape: { order: ['Rect', 'Triangle', 'Circle'] } }],
+    ])('rejects a child update that changes the shared %s', (_name, scales) => {
+        const { charts } = facetPoints(parent, data, baseSpec);
+        const chart = charts[1];
+        const before = {
+            datasets: chart.data.datasets,
+            spec: chart.data._spec_,
+        };
+
+        expect(() => chart.helpers.updateSpec(chart, { scales })).toThrow(
+            'facetPoints child updates cannot change shared color or shape styles'
+        );
+        expect(chart.data.datasets).toBe(before.datasets);
+        expect(chart.data._spec_).toBe(before.spec);
+    });
+
+    test('accepts a child update that restates the shared color order', () => {
+        const { charts } = facetPoints(parent, data, baseSpec);
+        const chart = charts[1];
+        const colors = chart.data.datasets.map(
+            ({ backgroundColor }) => backgroundColor
+        );
+
+        chart.helpers.updateSpec(chart, {
+            scales: { color: { order: ['Control', 'Treatment', 'Other'] } },
+        });
+
+        expect(
+            chart.data.datasets.map(({ backgroundColor }) => backgroundColor)
+        ).toEqual(colors);
     });
 
     test('reinvocation destroys prior charts and leaves one grid', () => {

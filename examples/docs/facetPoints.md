@@ -201,10 +201,17 @@ annotations: {
 ```
 
 Each child then receives only its matching threshold rows. Facet-aware line rows
-for values excluded by `facet.order` do not expand the shared domain. Reference
-lines remain global. All auxiliary rows are still validated before this
-allowlist filtering, so an invalid coordinate, group, log value, or facet
-identity cannot be hidden in an unrendered panel. This distinction supports both
+for values excluded by `facet.order` do not expand the shared domain, and their
+groups take no legend entry or palette slot. Without `facet.order`, every row in
+a facet-aware layer must match a rendered facet: a row whose facet value has no
+panel (for example `'20260930'` against numeric point snapshots) throws instead
+of being dropped. On the full grid, every row in a facet-aware layer must also
+include `facet.field`, with or without `facet.order`; set it to `null` for the
+missing-value panel, and put common curves in a separate layer without the
+field. Reference lines remain global. All auxiliary
+rows are still validated before this allowlist filtering, so an invalid
+coordinate, group, log value, or facet identity cannot be hidden in an
+unrendered panel. This distinction supports both
 one common guide curve and snapshot-specific threshold curves without adding a
 separate annotation-facet option.
 
@@ -255,6 +262,8 @@ Point selection is also linked only when `mapping.key` is present in both
 charts. Without a mapped key, point selections and their clears remain
 facet-local, and keyed point selections and clears leave an unkeyed facet's
 local point selection in place (they only replace a mirrored group selection).
+An unkeyed point selection also drops a group selection that the originating
+facet had mirrored into its siblings.
 A sibling selects the subset of requested keys that it contains and
 clears when it has no match. Sibling selections never open or pin a tooltip;
 only the originating chart shows one. Color-group selection synchronizes by
@@ -300,9 +309,24 @@ domains follow the field they were computed from: a child `updateSpec`, or a
 complete replacement `spec` passed to `updateData`, keeps them for any
 aesthetic still mapped to the original field and drops them when the update
 remaps that aesthetic (x, y, size, or opacity), so the remapped aesthetic uses
-a local automatic domain. A `range`, `order`, or `domain` set explicitly by an
-update always takes precedence and persists through later unrelated
-`updateSpec` calls.
+a local automatic domain. A `range` or `domain` set explicitly by an update
+always takes precedence and persists through later unrelated `updateSpec`
+calls. Because ghost datasets and legend order come from the global templates,
+a child update that would change any point group's color, shape, or legend
+order (for example through `scales.color.order`, `scales.color.palette`, or
+`scales.shape.order`) throws before the chart is modified; restating the shared
+order is allowed. A child cannot widen the shared domain either, so an update
+whose `annotations.lines` rows carry `facet.field` with another facet's value
+throws; rows for the child's own facet, and rows without the field, are
+allowed. A grouped `annotations.lines` layer replaced by a child update keeps
+the grid-wide group order, and therefore its colors, for the layer at the same
+index when its `mapping.group` is unchanged and the update sets no `order`; such
+an update throws if it introduces a group outside that shared order, because the
+new group's fallback color could differ between panels. Set the layer's `order`
+explicitly or reinvoke `facetPoints` to add groups.
+
+When a child update clears that chart's selection, the clear is propagated to
+siblings using the same rules as a programmatic `clearSelection`.
 
 Reinvoke `facetPoints(element, completeData, completeSpec)` whenever an update
 changes facet membership/order, shared x/y domains, color/shape mappings or

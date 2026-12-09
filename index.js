@@ -25637,6 +25637,7 @@ var gsmViz = (() => {
   function resolveFontString(font) {
     if (!font) return void 0;
     if (typeof font === "string") return font;
+    if (typeof font === "function") return void 0;
     const size = font.size ?? 12;
     const family = font.family ?? "'Helvetica Neue', Helvetica, Arial, sans-serif";
     const style = font.style ? `${font.style} ` : "";
@@ -32599,17 +32600,16 @@ var gsmViz = (() => {
     });
   }
   function addGroup(order, seen, value) {
-    const normalized = isMissingGroup(value) ? null : value;
-    const key = getGroupKey(normalized);
+    const key = getGroupKey(value);
     if (!seen.has(key)) {
       seen.add(key);
-      order.push(normalized);
+      order.push(isMissingGroup(value) ? null : value);
     }
   }
   function getGroupKey(value) {
-    return value === null ? "missing" : JSON.stringify([typeof value, value]);
+    return isMissingGroup(value) ? "missing" : JSON.stringify([typeof value, value]);
   }
-  function prepareFacetLines(spec, facetValues) {
+  function prepareFacetLines(spec, facetValues, complete = false) {
     const { lines } = spec.annotations;
     const { field } = spec.facet;
     validateFacetLines(lines, field);
@@ -32617,17 +32617,34 @@ var gsmViz = (() => {
     const byFacet = new Map(facetValues.map((value) => [value, []]));
     const facetAwareByFacet = new Map(facetValues.map((value) => [value, []]));
     const common = [];
-    lines.forEach((line) => {
+    lines.forEach((line, lineIndex) => {
       const facetAware = isFacetAware(line, field);
       const partitions = facetAware ? new Map(facetValues.map((value) => [value, []])) : void 0;
       const order = line.mapping.group ? [...line.order || []] : void 0;
       const seenGroups = order ? new Set((line.order || []).map((value) => getGroupKey(value))) : void 0;
-      line.data.forEach((row) => {
-        if (order) addGroup(order, seenGroups, row?.[line.mapping.group]);
+      line.data.forEach((row, rowIndex) => {
         if (facetAware) {
-          const facetValue = normalizeFacetValue(row?.[field]);
-          partitions.get(facetValue)?.push(row);
+          if (complete && (row === null || typeof row !== "object" || !Object.prototype.hasOwnProperty.call(row, field))) {
+            throw new Error(
+              `spec.annotations.lines[${lineIndex}].data[${rowIndex}] omits ${field} in a facet-aware layer; set ${field} to null for the missing facet or move common rows to a separate layer`
+            );
+          }
+          const partition = partitions.get(
+            normalizeFacetValue(row?.[field])
+          );
+          if (!partition) {
+            if (complete && spec.facet.order === void 0) {
+              throw new Error(
+                `spec.annotations.lines[${lineIndex}].data[${rowIndex}].${field} (${JSON.stringify(
+                  row?.[field]
+                )}) does not match any rendered facet`
+              );
+            }
+            return;
+          }
+          partition.push(row);
         }
+        if (order) addGroup(order, seenGroups, row?.[line.mapping.group]);
       });
       const makeLine = (data) => ({
         ...line,
@@ -33276,6 +33293,31 @@ var gsmViz = (() => {
       rememberSelection(sibling);
     });
   }
+  function dropMirroredGroups(charts, origin) {
+    charts.forEach((sibling) => {
+      if (sibling === origin || !sibling.canvas) return;
+      if (getSelection2(sibling).type === "group") {
+        clearSibling(sibling);
+        rememberSelection(sibling);
+      }
+    });
+  }
+  function propagateSelection(charts, chart, selection2, previous) {
+    const hasKey = Boolean(chart.data._spec_.mapping.key);
+    const skipPointSync = selection2.type === "point" && !hasKey || selection2.type === null && previous.type === "point" && !previous.hasKey;
+    if (!skipPointSync) {
+      synchronizeSelection(charts, chart, selection2, previous);
+    } else if (previous.type === "group") {
+      dropMirroredGroups(charts, chart);
+    }
+  }
+  function propagateDroppedSelection(charts, chart) {
+    const previous = chart._facetPointsSelectionMemory;
+    if (!previous || previous.type === null) return;
+    if (getSelection2(chart).type !== null) return;
+    rememberSelection(chart);
+    propagateSelection(charts, chart, { type: null, values: [] }, previous);
+  }
   function syncSelection2(charts) {
     charts.forEach((chart) => {
       const current = chart.data._spec_.callbacks.onSelect;
@@ -33283,12 +33325,8 @@ var gsmViz = (() => {
       rememberSelection(chart);
       const wrapper = (selection2, event) => {
         const previous = chart._facetPointsSelectionMemory;
-        const hasKey = Boolean(chart.data._spec_.mapping.key);
-        const skipPointSync = selection2.type === "point" && !hasKey || selection2.type === null && previous.type === "point" && !previous.hasKey;
         rememberSelection(chart);
-        if (!skipPointSync) {
-          synchronizeSelection(charts, chart, selection2, previous);
-        }
+        propagateSelection(charts, chart, selection2, previous);
         callback2?.(selection2, event);
       };
       chart._facetPointsSelectionOriginal = callback2;
@@ -33316,7 +33354,20 @@ var gsmViz = (() => {
     syncSelection2(activeCharts);
     syncLegendClicks2(activeCharts, { sync: legend5.sync });
   }
-  function validateUpdate(chart, name, args, templates, mapping) {
+  function rejectForeignFacetLines(spec, field, facetValue) {
+    spec?.annotations?.lines?.forEach((line, lineIndex) => {
+      if (!Array.isArray(line?.data)) return;
+      const rowIndex = line.data.findIndex(
+        (row) => row !== null && typeof row === "object" && Object.prototype.hasOwnProperty.call(row, field) && normalizeFacetValue(row[field]) !== facetValue
+      );
+      if (rowIndex !== -1) {
+        throw new Error(
+          `facetPoints child updates cannot add annotation rows for another facet (annotations.lines[${lineIndex}].data[${rowIndex}].${field}); reinvoke facetPoints to update the grid`
+        );
+      }
+    });
+  }
+  function validateUpdate(chart, name, args, templates, mapping, facet) {
     let data;
     let spec;
     if (name === "updateData") {
@@ -33326,6 +33377,7 @@ var gsmViz = (() => {
     } else {
       ({ data, spec } = getUpdateSpec(chart, args[0]));
     }
+    rejectForeignFacetLines(spec, facet.field, facet.value);
     const state = buildState(data, spec);
     if (["color", "shape"].some(
       (aesthetic) => spec.mapping?.[aesthetic] !== mapping[aesthetic]
@@ -33334,15 +33386,41 @@ var gsmViz = (() => {
         "facetPoints child updates cannot change color or shape mappings"
       );
     }
-    const templateIdentities = new Set(
-      templates.map((template) => getDatasetIdentity(template, state.merged))
+    const templatesByIdentity = new Map(
+      templates.map((template) => [
+        getDatasetIdentity(template, state.merged),
+        template
+      ])
     );
-    const unexpected = state.chartData.datasets.filter((dataset) => !dataset._annotation).map((dataset) => getDatasetIdentity(dataset, state.merged)).find((identity4) => !templateIdentities.has(identity4));
+    const pointDatasets = state.chartData.datasets.filter(
+      (dataset) => !dataset._annotation
+    );
+    const identities = pointDatasets.map(
+      (dataset) => getDatasetIdentity(dataset, state.merged)
+    );
+    const unexpected = identities.find(
+      (identity4) => !templatesByIdentity.has(identity4)
+    );
     if (unexpected !== void 0) {
       throw new Error(
         `facetPoints could not resolve point dataset identity ${unexpected}`
       );
     }
+    const templateOrder = [...templatesByIdentity.keys()];
+    const ranks = identities.map((identity4) => templateOrder.indexOf(identity4));
+    const reordered = ranks.some((rank, index3) => rank < ranks[index3 - 1]);
+    const restyled = pointDatasets.some((dataset, index3) => {
+      const template = templatesByIdentity.get(identities[index3]);
+      return getBaseColor(dataset) !== getBaseColor(template) || dataset.pointStyle !== template.pointStyle;
+    });
+    if (reordered || restyled) {
+      throw new Error(
+        "facetPoints child updates cannot change shared color or shape styles or order; reinvoke facetPoints to restyle the grid"
+      );
+    }
+  }
+  function getBaseColor(dataset) {
+    return dataset._baseColor ?? dataset.backgroundColor;
   }
   var CALLBACK_NAMES = ["onClick", "onHover", "onSelect"];
   function isPlainObject3(value) {
@@ -33409,6 +33487,35 @@ var gsmViz = (() => {
       mapping
     );
   }
+  function withSharedLineOrders(chart, spec) {
+    if (!isPlainObject3(spec) || !isPlainObject3(spec.annotations)) return spec;
+    const { lines } = spec.annotations;
+    if (!Array.isArray(lines)) return spec;
+    const current = chart.data._spec_.annotations?.lines ?? [];
+    return {
+      ...spec,
+      annotations: {
+        ...spec.annotations,
+        lines: lines.map((line, index3) => {
+          const shared = current[index3];
+          if (!isPlainObject3(line) || line.order !== void 0 || line.mapping?.group === void 0 || line.mapping.group !== shared?.mapping?.group || !Array.isArray(shared.order)) {
+            return line;
+          }
+          const sharedKeys = new Set(shared.order.map(getGroupKey));
+          const groups2 = Array.isArray(line.data) ? line.data.map((row) => row?.[line.mapping.group]) : [];
+          const outside = groups2.findIndex(
+            (value) => !sharedKeys.has(getGroupKey(value))
+          );
+          if (outside !== -1) {
+            throw new Error(
+              `facetPoints child updates cannot add auxiliary line group ${JSON.stringify(groups2[outside]) ?? "undefined"} outside the shared order (annotations.lines[${index3}]); set annotations.lines[${index3}].order or reinvoke facetPoints`
+            );
+          }
+          return { ...line, order: [...shared.order] };
+        })
+      }
+    };
+  }
   function wrapSpecCallbacks(spec, facetValue) {
     if (!isPlainObject3(spec) || !isPlainObject3(spec.callbacks)) return spec;
     const callbacks = { ...spec.callbacks };
@@ -33419,7 +33526,7 @@ var gsmViz = (() => {
     });
     return { ...spec, callbacks };
   }
-  function syncUpdates(charts, globalStyles, globalScales, legend5, facetValues, mapping) {
+  function syncUpdates(charts, globalStyles, globalScales, legend5, facetValues, mapping, field) {
     const { templates } = globalStyles;
     const sharedScales = getSharedScales(globalStyles, globalScales);
     charts.forEach((chart, chartIndex) => {
@@ -33428,6 +33535,7 @@ var gsmViz = (() => {
         const update = chart.helpers[name];
         chart.helpers[name] = function(chartInstance, ...args) {
           const index3 = specIndex[name];
+          args[index3] = withSharedLineOrders(chartInstance, args[index3]);
           args[index3] = withSharedScales(
             chartInstance,
             name,
@@ -33435,13 +33543,17 @@ var gsmViz = (() => {
             sharedScales,
             mapping
           );
-          validateUpdate(chartInstance, name, args, templates, mapping);
+          validateUpdate(chartInstance, name, args, templates, mapping, {
+            field,
+            value: facetValues[chartIndex]
+          });
           const hidden = getHiddenIdentities(chartInstance);
           args[index3] = wrapSpecCallbacks(
             args[index3],
             facetValues[chartIndex]
           );
           const result = update.call(this, chartInstance, ...args);
+          propagateDroppedSelection(charts, chartInstance);
           decorateChart(chartInstance, charts, templates, legend5, hidden);
           return result;
         };
@@ -33615,7 +33727,7 @@ var gsmViz = (() => {
     const merged = mergeSpec4(data, spec);
     const facets = splitData2(data, merged.facet.field, merged.facet.order);
     const facetValues = [...facets.keys()];
-    const preparedLines = prepareFacetLines(merged, facetValues);
+    const preparedLines = prepareFacetLines(merged, facetValues, true);
     const globalScales = computeGlobalScales2(facets, merged, preparedLines);
     const globalStyles = getGlobalStyles(facets, merged);
     const { containers, labels, grid } = renderGrid2(
@@ -33655,7 +33767,8 @@ var gsmViz = (() => {
         globalScales,
         merged.facet.legend,
         facetValues,
-        merged.mapping
+        merged.mapping,
+        merged.facet.field
       );
     } catch (error) {
       charts.forEach((chart) => chart.destroy());
