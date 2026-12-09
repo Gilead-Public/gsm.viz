@@ -91,13 +91,10 @@ Promise.all(dataPromises)
                 Score: (parseFloat(d.Score) * 0.85).toFixed(2),
             }));
 
-        // The "Show adjusted risk score" control toggles the comparison
-        // column on/off by including/excluding its result rows, rather than
-        // by hiding a rendered column, so it also exercises the alignment
-        // behavior documented for `updateTable`.
         const toggleAdjustedScore = document.querySelector(
             '#toggle-adjusted-score'
         );
+        const container = document.getElementById('container');
 
         function getFilteredResults() {
             const groupSubset = getGroups(results);
@@ -108,24 +105,37 @@ Promise.all(dataPromises)
             return rows.filter((d) => groupSubset.includes(d.GroupID));
         }
 
-        const instance = gsmViz.default.groupOverview(
-            document.getElementById('container'),
-            getFilteredResults(),
-            {
-                GroupLevel,
-                groupLabelKey: groupLabelKey[GroupLevel],
-                groupTooltipKeys: groupTooltipKeys[GroupLevel],
-                SiteRiskScoreMetricID,
-                ComparisonRiskScoreMetricID,
-                ComparisonRiskScoreLabel: 'Adjusted Risk Score',
-                //groupClickCallback: function (datum) {
-                //},
-                //metricClickCallback: function (datum) {
-                //},
-            },
-            groupMetadata,
-            metricMetadata
-        );
+        // Whether the comparison column itself is displayed is decided once,
+        // from the result rows an instance was created with (see
+        // `updateTable`'s alignment behavior in docs/groupOverview.md).
+        // Toggling the "Show adjusted risk score" control therefore
+        // re-creates the table from scratch instead of calling
+        // `updateTable`, so the comparison column is fully hidden (not just
+        // its data) when unchecked.
+        let instance;
+        function render() {
+            d3.select(container).selectAll('*').remove();
+            instance = gsmViz.default.groupOverview(
+                container,
+                getFilteredResults(),
+                {
+                    GroupLevel,
+                    groupLabelKey: groupLabelKey[GroupLevel],
+                    groupTooltipKeys: groupTooltipKeys[GroupLevel],
+                    SiteRiskScoreMetricID,
+                    ComparisonRiskScoreMetricID,
+                    ComparisonRiskScoreLabel: 'Adjusted Risk Score',
+                    //groupClickCallback: function (datum) {
+                    //},
+                    //metricClickCallback: function (datum) {
+                    //},
+                },
+                groupMetadata,
+                metricMetadata
+            );
+        }
+
+        render();
 
         addEventListener('riskSignalSelected');
         addEventListener('groupSelected');
@@ -135,6 +145,6 @@ Promise.all(dataPromises)
         };
 
         toggleAdjustedScore.onchange = function () {
-            instance.updateTable(getFilteredResults());
+            render();
         };
     });
