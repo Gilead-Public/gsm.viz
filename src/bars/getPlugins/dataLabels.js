@@ -284,11 +284,44 @@ function resolveLabelText(context, options, mode, spec) {
     return text;
 }
 
-// Guards against a label being wider than the bar itself along the category
-// axis (see #547). Measures the resolved label text with the canvas so no
-// per-chart tuning is required. Opt out via `options.avoidCategoryOverlap =
-// false`. Falls back to "fits" (no-op) whenever the heuristic can't be
-// evaluated, so it never hides a label it isn't confident about.
+// chartjs-plugin-datalabels reuses the same context object across renders of
+// the same label (e.g. when only `context.active` changes on hover), so a
+// text cached by `resolveLabelText` on a previous render would otherwise
+// survive and be reused forever. Clear it at the start of each overlap
+// evaluation (the first thing `display()` does on every render) so the text
+// is recomputed once per render, then still reused by the immediately
+// following `formatter()` call for that same render.
+function clearLabelTextCache(context, mode) {
+    delete context[`_${mode}LabelText`];
+}
+
+// Measures the rendered width of the widest line of `text` using the canvas.
+function measureTextWidth(ctx, text) {
+    return String(text)
+        .split('\n')
+        .reduce((max, line) => Math.max(max, ctx.measureText(line).width), 0);
+}
+
+// Approximates the rendered height of `text` from the resolved font size,
+// a line-height multiplier, and the number of lines, since canvas
+// TextMetrics does not reliably expose line-box height across environments.
+function measureTextHeight(font, text) {
+    const size = (typeof font === 'object' ? font?.size : undefined) ?? 12;
+    const lineHeight =
+        (typeof font === 'object' ? font?.lineHeight : undefined) ?? 1.2;
+    const lineCount = String(text).split('\n').length;
+
+    return size * lineHeight * lineCount;
+}
+
+// Guards against a label overflowing the bar along the category axis (see
+// #547). For vertical bars the category axis is horizontal, so the label's
+// measured width is compared against the bar's width; for horizontal bars
+// the category axis is vertical, so the label's measured height (accounting
+// for line height and multiple lines) is compared against the bar's height.
+// Opt out via `options.avoidCategoryOverlap = false`. Falls back to "fits"
+// (no-op) whenever the heuristic can't be evaluated, so it never hides a
+// label it isn't confident about.
 function fitsCategoryAxis(context, options, mode, spec) {
     if (options.avoidCategoryOverlap === false) return true;
 
@@ -304,13 +337,19 @@ function fitsCategoryAxis(context, options, mode, spec) {
     const text = resolveLabelText(context, options, mode, spec);
     if (text === undefined || text === null) return true;
 
+    const isHorizontal = context.chart.options?.indexAxis === 'y';
+
+    if (isHorizontal) {
+        return measureTextHeight(options.font, text) <= thickness;
+    }
+
     const font = resolveFontString(options.font);
     const previousFont = font !== undefined ? ctx.font : undefined;
     if (font !== undefined) {
         ctx.font = font;
     }
 
-    const { width: textWidth } = ctx.measureText(String(text));
+    const textWidth = measureTextWidth(ctx, text);
 
     if (font !== undefined) {
         ctx.font = previousFont;
@@ -320,6 +359,7 @@ function fitsCategoryAxis(context, options, mode, spec) {
 }
 
 function isLargeEnoughForSegment(context, options, spec) {
+    clearLabelTextCache(context, 'segment');
     return (
         isLargeEnoughForValueAxis(context, options) &&
         fitsCategoryAxis(context, options, 'segment', spec)
@@ -327,6 +367,7 @@ function isLargeEnoughForSegment(context, options, spec) {
 }
 
 function isLargeEnoughForTotal(context, options, spec) {
+    clearLabelTextCache(context, 'total');
     return (
         isLastVisibleDatasetForCategory(context) &&
         fitsCategoryAxis(context, options, 'total', spec)
