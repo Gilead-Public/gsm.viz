@@ -62,7 +62,11 @@ table was first created — `updateTable(results)` re-renders with whatever
 subset of rows is passed in, but a previously-shown Risk Score or comparison
 column stays visible (with its cells left blank for any group missing a
 matching row) rather than disappearing, so toggling data in and out via
-`updateTable` does not shift or misalign the other columns.
+`updateTable` does not shift or misalign the other columns. To fully hide a
+column (not just its data), create a new table instance with results that
+omit the corresponding metric rows (see the "Show adjusted risk score"
+control in the Site example, which re-creates the table rather than calling
+`updateTable` so the comparison column itself is hidden when unchecked).
 
 Result rows for `SiteRiskScoreMetricID` and `ComparisonRiskScoreMetricID` are
 excluded from each group's red/amber/green flag counts and from the signal
