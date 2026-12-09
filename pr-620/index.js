@@ -25467,11 +25467,23 @@ var gsmViz = (() => {
   function measureTextWidth(ctx, text) {
     return String(text).split("\n").reduce((max3, line) => Math.max(max3, ctx.measureText(line).width), 0);
   }
+  var LINE_HEIGHT_PATTERN = /^(normal|(\d+(?:\.\d+)?)(px|em|%)?)$/;
+  function resolveLineHeight(lineHeight, size) {
+    const matches2 = `${lineHeight}`.match(LINE_HEIGHT_PATTERN);
+    if (!matches2 || matches2[1] === "normal") {
+      return size * 1.2;
+    }
+    const value = Number(matches2[2]);
+    if (matches2[3] === "px") return value;
+    if (matches2[3] === "%") return size * (value / 100);
+    return size * value;
+  }
   function measureTextHeight(font, text) {
     const size = (typeof font === "object" ? font?.size : void 0) ?? 12;
-    const lineHeight = (typeof font === "object" ? font?.lineHeight : void 0) ?? 1.2;
+    const rawLineHeight = (typeof font === "object" ? font?.lineHeight : void 0) ?? 1.2;
+    const lineHeight = resolveLineHeight(rawLineHeight, size);
     const lineCount = String(text).split("\n").length;
-    return size * lineHeight * lineCount;
+    return lineHeight * lineCount;
   }
   function fitsCategoryAxis(context, options, mode, spec) {
     if (options.avoidCategoryOverlap === false) return true;
