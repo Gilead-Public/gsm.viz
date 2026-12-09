@@ -1,6 +1,9 @@
 import { ascending } from 'd3';
 import getLabels from './getLabels.js';
 import identifyDuplicatePoints from '../../util/identifyDuplicatePoints.js';
+import toMetricValue from '../toMetricValue.js';
+
+const BOUNDS = ['lowerCI', 'upperCI'];
 
 export default function mutate(
     _results_,
@@ -40,6 +43,11 @@ export default function mutate(
                     (interval) => interval.Param === 'UpCI'
                 )?.Value;
             }
+
+            if (config.GroupLevel === 'Study')
+                BOUNDS.filter((bound) => bound in datum).forEach((bound) => {
+                    datum[bound] = toMetricValue(datum[bound]);
+                });
 
             return datum;
         })

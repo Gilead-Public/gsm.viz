@@ -1731,3 +1731,70 @@ describe('bars/structureData – scales.x.sortDir', () => {
         });
     });
 });
+
+describe('bars/structureData – theme.minBarLength (#564)', () => {
+    const spec = {
+        data: [
+            { cat: 'A', val: 0 },
+            { cat: 'B', val: 5 },
+            { cat: 'A', val: 0, grp: 'Y' },
+        ],
+        mapping: { x: 'cat', y: 'val' },
+        orientation: 'vertical',
+        scales: { x: {}, y: {} },
+    };
+
+    test('applies the minimum bar length to every dataset', () => {
+        const result = structureData({
+            ...spec,
+            mapping: { x: 'cat', y: 'val', fill: 'grp' },
+            theme: { minBarLength: 2 },
+        });
+        expect(result.datasets.length).toBeGreaterThan(1);
+        result.datasets.forEach((ds) => expect(ds.minBarLength).toBe(2));
+    });
+
+    test('passes a zero minimum through so zero-value bars can be suppressed', () => {
+        const result = structureData({ ...spec, theme: { minBarLength: 0 } });
+        expect(result.datasets[0].minBarLength).toBe(0);
+    });
+
+    test.each(['stack', 'fill'])(
+        'preserves explicit zero observations in mixed and all-zero categories (%s)',
+        (position) => {
+            const result = structureData({
+                data: [
+                    { cat: 'A', group: 'SAE', val: 0 },
+                    { cat: 'A', group: 'AE', val: 5 },
+                    { cat: 'B', group: 'SAE', val: 0 },
+                    { cat: 'B', group: 'AE', val: 0 },
+                ],
+                mapping: { x: 'cat', y: 'val', fill: 'group' },
+                orientation: 'vertical',
+                position,
+                scales: { x: {}, y: {}, fill: {} },
+                theme: { minBarLength: 2 },
+            });
+            const points = result.datasets.flatMap((dataset) => dataset.data);
+
+            expect(points).toEqual(
+                expect.arrayContaining([
+                    expect.objectContaining({
+                        x: 'A',
+                        _datum: expect.objectContaining({ val: 5 }),
+                    }),
+                ])
+            );
+            expect(
+                points.filter(
+                    (point) => point.x === 'A' && point._datum.val === 0
+                )
+            ).toHaveLength(1);
+            expect(
+                points.filter(
+                    (point) => point.x === 'B' && point._datum.val === 0
+                )
+            ).toHaveLength(2);
+        }
+    );
+});

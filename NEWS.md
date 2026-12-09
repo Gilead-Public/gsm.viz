@@ -15,10 +15,45 @@
 - Add keyed point and color-group selection with click/multiple modes, programmatic helpers, persistent tooltip identity, undimmed legends, and keyboard/live-status accessibility (#577).
 - Add in-place `updateData` and deep partial `updateSpec` helpers with full-pipeline rebuilds, typed hidden-group restoration, dynamic plugin/keyboard lifecycle handling, and deliberate stale-selection cleanup (#578).
 - Add optional x/y zoom and pan controls plus an opaque PNG export helper with deterministic title- or axis-derived filenames to `points` (#579).
+- Add `facetPoints(element, data, spec)` for ordered and explicitly empty point-chart small multiples with independently fixed/free numeric axes, global composite legends, typed legend synchronization, keyed hover/selection, facet-aware callbacks, and safe full-grid rerendering (#580, #581).
+- Add optional `scales.size.domain` and `scales.opacity.domain` to `points` for fixed continuous aesthetic domains, and keep numeric and string color levels such as `1` and `'1'` distinct in explicit color orders (#581).
+- Qualify Status Tracker, Premature Deaths, and `Visualize_Scatter` migration contracts; add facet-specific auxiliary curves that reject unmatched facet rows and cross-facet child updates, explicit facet context in accessible summaries, combined edge regressions, and a non-thresholded 10,000-point render/update benchmark (#582).
+
+### New: `metricOverview` Module
+
+- Add `metricOverview(element, data, spec)`: one metric's value, numerator and denominator for one group, labelled from its `Reporting_Metrics` row and shown as given in its `Reporting_Results` row, never recalculated. The spec chooses the study, group level, group and snapshot, the list fields, labels, d3-format number formats and the text for unavailable values and the empty state. A `header` layout gives the bar-chart header (metric name, percent, numerator / denominator), and its builder is exported for reuse by other widgets. The header takes keyboard focus and shows the numerator and denominator labels while focused (#618).
+
+### New: `metricDistribution` Module
+
+- Add the `metricDistribution(element, data, spec)` widget, which displays one metric's `Reporting_Distributions` rows at one group as Layout A horizontal bars under the `metricOverview` header (configurable through `spec.header`): sections per source and variable (numerator first by default), bars by descending count with "Not recorded" last, a top-N limit collapsing the rest into "+ k more", one value per bar by default (counts for reason sections, one percentage of a named population for status sections) with business labels, status colours with a neutral fallback, automatic footnotes, and empty and missing states. The widget never sums rows (#619).
 
 ### `bars`
 
 - Add `theme.dynamicValueAxis` so the value axis of `fill` and percent bar charts fits the visible categories instead of a fixed 0–100% (#606).
+- Give zero-value bars a 2px minimum length so they stay visible and can be hovered and clicked; stacked categories hide zero segments beside visible nonzero data to avoid slivers, restoring them when legend groups are hidden. Set `theme.minBarLength: 0` to restore zero-length bars (#564).
+- Extend the value axis so outside total labels on the longest bar are no longer clipped at the chart edge (#565).
+- Keep fill groups hidden via the legend hidden after `updateData`, including dynamic category axis filtering (#616).
+- Re-run the total-label layout pass after a resize even when the same labels stay displayed, so a layout-dependent `font` or `formatter` callback is remeasured against the chart's new size instead of clipping (#644).
+
+### `timeSeries`
+
+- Add `metricFormat`, a d3 format (e.g. `'.1%'`) for the y-axis ticks and the tooltip's metric value and interval bounds in Study metric charts (`GroupLevel: 'Study'`, `y: 'Metric'`). It needs a numeric y-axis and has no effect on other charts; an invalid specifier throws (#645).
+- Add `displayLegend` (default `true`); `false` hides the legend (#645).
+- Document `distributionDisplay: 'none'` as the way to draw no distribution (#645).
+- Add `theme` to style the selected line, points and legend swatch, text, grid, fonts, tooltip and background, including `backgroundColor: 'transparent'`. Unknown keys and wrong types throw (#645).
+- **Behaviour change:** a Study tooltip leaves out the confidence-interval line when both bounds are missing, instead of showing "(NaN, NaN)", and shows `—` for one missing bound. A blank or non-finite bound counts as missing instead of being shown as 0.000 (#645).
+- **Behaviour change:** in a Study metric chart, a missing `Metric` leaves a gap in the selected line instead of being drawn as 0. The selected line in Study charts of `Score` or `Numerator`, and in Site and Country charts, still draws missing values as before (#645).
+- Correct the documented `updateData` signature, which takes the chart as its first argument, and add a light and dark Study proportion example (#645).
+
+## gsm.viz 2.4.1
+
+### Bug Fixes
+
+- **bars**: Apply segment label `minSize` guards to both the value-axis length and category-axis thickness, preventing labels from overflowing thin bars (#547)
+
+### Infrastructure & Chores
+
+- Consolidate `AGENTS.md` guidance into `.github/copilot-instructions.md` and keep `CLAUDE.md` linked to the shared instructions (#549)
 
 ## gsm.viz 2.4.0 (Release Candidate)
 

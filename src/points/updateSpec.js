@@ -20,6 +20,15 @@ function mergePartial(existing, partial) {
     );
 }
 
+export function getUpdateSpec(chart, spec) {
+    if (!isPlainObject(spec)) {
+        throw new Error('points updateSpec spec must be a plain object');
+    }
+
+    const stored = getStoredInputs(chart);
+    return { data: stored.data, spec: mergePartial(stored.spec, spec) };
+}
+
 /**
  * Deep-merge a partial spec and run the complete rendering pipeline in place.
  *
@@ -28,10 +37,6 @@ function mergePartial(existing, partial) {
  * @returns {Object} The updated chart instance.
  */
 export default function updateSpec(chart, spec) {
-    if (!isPlainObject(spec)) {
-        throw new Error('points updateSpec spec must be a plain object');
-    }
-
-    const stored = getStoredInputs(chart);
-    return rebuildChart(chart, stored.data, mergePartial(stored.spec, spec));
+    const update = getUpdateSpec(chart, spec);
+    return rebuildChart(chart, update.data, update.spec);
 }

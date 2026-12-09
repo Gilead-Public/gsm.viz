@@ -351,7 +351,7 @@ var gsmViz = (() => {
           input.overallVelocityX = overallVelocity.x;
           input.overallVelocityY = overallVelocity.y;
           input.overallVelocity = abs2(overallVelocity.x) > abs2(overallVelocity.y) ? overallVelocity.x : overallVelocity.y;
-          input.scale = firstMultiple ? getScale(firstMultiple.pointers, pointers) : 1;
+          input.scale = firstMultiple ? getScale2(firstMultiple.pointers, pointers) : 1;
           input.rotation = firstMultiple ? getRotation(firstMultiple.pointers, pointers) : 0;
           input.maxPointers = !session.prevInput ? input.pointers.length : input.pointers.length > session.prevInput.maxPointers ? input.pointers.length : session.prevInput.maxPointers;
           computeIntervalInputData(session, input);
@@ -470,7 +470,7 @@ var gsmViz = (() => {
         function getRotation(start2, end) {
           return getAngle(end[1], end[0], PROPS_CLIENT_XY) + getAngle(start2[1], start2[0], PROPS_CLIENT_XY);
         }
-        function getScale(start2, end) {
+        function getScale2(start2, end) {
           return getDistance(end[0], end[1], PROPS_CLIENT_XY) / getDistance(start2[0], start2[1], PROPS_CLIENT_XY);
         }
         var MOUSE_INPUT_MAP = {
@@ -2002,8 +2002,8 @@ var gsmViz = (() => {
     const parts = key.split(".");
     const keys = [];
     let tmp = "";
-    for (const part of parts) {
-      tmp += part;
+    for (const part2 of parts) {
+      tmp += part2;
       if (tmp.endsWith("\\")) {
         tmp = tmp.slice(0, -1) + ".";
       } else {
@@ -3360,12 +3360,12 @@ var gsmViz = (() => {
   var LINE_HEIGHT = new RegExp(/^(normal|(\d+(?:\.\d+)?)(px|em|%)?)$/);
   var FONT_STYLE = new RegExp(/^(normal|italic|initial|inherit|unset|(oblique( -?[0-9]?[0-9]deg)?))$/);
   function toLineHeight(value, size) {
-    const matches = ("" + value).match(LINE_HEIGHT);
-    if (!matches || matches[1] === "normal") {
+    const matches2 = ("" + value).match(LINE_HEIGHT);
+    if (!matches2 || matches2[1] === "normal") {
       return size * 1.2;
     }
-    value = +matches[2];
-    switch (matches[3]) {
+    value = +matches2[2];
+    switch (matches2[3]) {
       case "px":
         return value;
       case "%":
@@ -3546,8 +3546,8 @@ var gsmViz = (() => {
       }
     });
   }
-  function _descriptors(proxy, defaults6 = { scriptable: true, indexable: true }) {
-    const { _scriptable = defaults6.scriptable, _indexable = defaults6.indexable, _allKeys = defaults6.allKeys } = proxy;
+  function _descriptors(proxy, defaults9 = { scriptable: true, indexable: true }) {
+    const { _scriptable = defaults9.scriptable, _indexable = defaults9.indexable, _allKeys = defaults9.allKeys } = proxy;
     return {
       allKeys: _allKeys,
       scriptable: _scriptable,
@@ -4036,8 +4036,8 @@ var gsmViz = (() => {
   })();
   function readUsedSize(element, property) {
     const value = getStyle(element, property);
-    const matches = value && value.match(/^(\d+)(\.\d+)?px$/);
-    return matches ? +matches[1] : void 0;
+    const matches2 = value && value.match(/^(\d+)(\.\d+)?px$/);
+    return matches2 ? +matches2[1] : void 0;
   }
   function _pointInLine(p1, p2, t, mode) {
     return {
@@ -8712,9 +8712,9 @@ var gsmViz = (() => {
     }
     return layoutBoxes;
   }
-  function buildStacks(layouts2) {
+  function buildStacks(layouts3) {
     const stacks = {};
-    for (const wrap of layouts2) {
+    for (const wrap of layouts3) {
       const { stack, pos, stackWeight } = wrap;
       if (!stack || !STATIC_POSITIONS.includes(pos)) {
         continue;
@@ -8725,12 +8725,12 @@ var gsmViz = (() => {
     }
     return stacks;
   }
-  function setLayoutDims(layouts2, params) {
-    const stacks = buildStacks(layouts2);
+  function setLayoutDims(layouts3, params) {
+    const stacks = buildStacks(layouts3);
     const { vBoxMaxWidth, hBoxMaxHeight } = params;
     let i, ilen, layout2;
-    for (i = 0, ilen = layouts2.length; i < ilen; ++i) {
-      layout2 = layouts2[i];
+    for (i = 0, ilen = layouts3.length; i < ilen; ++i) {
+      layout2 = layouts3[i];
       const { fullSize } = layout2.box;
       const stack = stacks[layout2.stack];
       const factor = stack && layout2.stackWeight / stack.weight;
@@ -23713,10 +23713,10 @@ var gsmViz = (() => {
   }
 
   // src/util/configure.js
-  function configure2(defaults6, _config_, customSettings = null) {
+  function configure2(defaults9, _config_, customSettings = null) {
     const config = { ..._config_ };
-    for (const key in defaults6) {
-      config[key] = coalesce(config[key], defaults6[key]);
+    for (const key in defaults9) {
+      config[key] = coalesce(config[key], defaults9[key]);
     }
     if (customSettings !== null) {
       for (const key in customSettings) {
@@ -23837,31 +23837,31 @@ var gsmViz = (() => {
 
   // src/barChart/configure.js
   function configure3(_config_, _results_, _thresholds_) {
-    const defaults6 = {};
-    defaults6.resultTooltipKeys = [
+    const defaults9 = {};
+    defaults9.resultTooltipKeys = [
       "Score",
       "Metric",
       "Numerator",
       "Denominator"
     ];
-    defaults6.GroupLevel = "Site";
-    defaults6.groupLabelKey = "InvestigatorLastName";
-    defaults6.groupParticipantCountKey = "ParticipantCount";
-    defaults6.groupTooltipKeys = null;
-    defaults6.x = "GroupID";
-    defaults6.xType = "category";
-    defaults6.y = "Score";
-    defaults6.yType = "linear";
-    defaults6.color = "Flag";
-    defaults6.hoverCallback = (datum2) => {
+    defaults9.GroupLevel = "Site";
+    defaults9.groupLabelKey = "InvestigatorLastName";
+    defaults9.groupParticipantCountKey = "ParticipantCount";
+    defaults9.groupTooltipKeys = null;
+    defaults9.x = "GroupID";
+    defaults9.xType = "category";
+    defaults9.y = "Score";
+    defaults9.yType = "linear";
+    defaults9.color = "Flag";
+    defaults9.hoverCallback = (datum2) => {
     };
-    defaults6.clickCallback = (datum2) => {
+    defaults9.clickCallback = (datum2) => {
       console.log(datum2);
     };
-    defaults6.displayTitle = false;
-    defaults6.dynamicSizing = false;
-    defaults6.maintainAspectRatio = false;
-    const config = configure2(defaults6, _config_ || {}, {
+    defaults9.displayTitle = false;
+    defaults9.dynamicSizing = false;
+    defaults9.maintainAspectRatio = false;
+    const config = configure2(defaults9, _config_ || {}, {
       selectedGroupIDs: checkSelectedGroupIDs.bind(
         null,
         _config_?.selectedGroupIDs,
@@ -24577,6 +24577,12 @@ var gsmViz = (() => {
     if (spec.nCategories !== void 0 && (typeof spec.nCategories !== "number" || !Number.isInteger(spec.nCategories) || spec.nCategories < 1)) {
       throw new Error("spec.nCategories must be a positive integer");
     }
+    const minBarLength = spec.theme?.minBarLength;
+    if (minBarLength !== void 0 && (typeof minBarLength !== "number" || !Number.isFinite(minBarLength) || minBarLength < 0)) {
+      throw new Error(
+        "spec.theme.minBarLength must be a non-negative number"
+      );
+    }
     const xSort = spec.scales?.x?.sort;
     if (xSort !== void 0 && xSort !== "total" && xSort !== "alphanumeric") {
       throw new Error("spec.scales.x.sort must be 'total' or 'alphanumeric'");
@@ -24844,7 +24850,10 @@ var gsmViz = (() => {
       dynamicSizing: false,
       dynamicCategoryAxis: false,
       dynamicValueAxis: false,
-      pxPerCategory: 30
+      pxPerCategory: 30,
+      // Pixel floor for bar length so zero-value bars stay visible and
+      // interactive; matches the legacy barChart module.
+      minBarLength: 2
     },
     zoom: {
       enabled: false,
@@ -25213,6 +25222,12 @@ var gsmViz = (() => {
         datasets[0].borderRadius = 2;
       }
     }
+    const minBarLength = spec.theme?.minBarLength;
+    if (minBarLength !== void 0) {
+      datasets.forEach((ds) => {
+        ds.minBarLength = minBarLength;
+      });
+    }
     if (orientation === "horizontal") {
       swapPointAxes(datasets);
     }
@@ -25223,214 +25238,6 @@ var gsmViz = (() => {
       applyLayerWidths(datasets);
     }
     return { datasets, labels, nExcluded, nRowsExcluded };
-  }
-
-  // src/bars/truncateLabel.js
-  function truncateLabel(label, maxLength) {
-    if (label == null) return "";
-    const str = String(label);
-    if (!Number.isFinite(maxLength) || maxLength < 1 || str.length <= maxLength)
-      return str;
-    return str.slice(0, maxLength - 1) + "\u2026";
-  }
-
-  // src/bars/getScales.js
-  function getScales2(spec) {
-    const { orientation, position, scales: specScales, mapping } = spec;
-    const horizontal = orientation === "horizontal";
-    const stacked = position === "stack" || position === "fill";
-    const percent = spec.stat === "percent" || position === "fill";
-    const xLabel = specScales.x.label !== void 0 ? specScales.x.label : mapping?.x;
-    const yLabel = specScales.y.label !== void 0 ? specScales.y.label : mapping?.y;
-    const percentageTicks = { callback: (v) => `${v}%` };
-    const percentMax = specScales.y.max !== void 0 ? {} : spec.theme?.dynamicValueAxis ? {
-      afterDataLimits: (scale) => {
-        scale.max = Math.min(scale.max, 100);
-      }
-    } : { max: 100 };
-    const specTicks = specScales.x.ticks || {};
-    const categoryTicks = {};
-    if (spec.theme?.dynamicSizing) {
-      categoryTicks.autoSkip = false;
-    }
-    if (specTicks.maxLength) {
-      const maxLen = specTicks.maxLength;
-      categoryTicks.callback = function(value) {
-        const label = this.getLabelForValue(value);
-        return truncateLabel(label, maxLen);
-      };
-    }
-    if (specTicks.rotation !== void 0) {
-      categoryTicks.maxRotation = specTicks.rotation;
-      categoryTicks.minRotation = specTicks.rotation;
-    }
-    const categoryScale = {
-      type: specScales.x.type,
-      grid: { display: !!specScales.x.grid },
-      title: {
-        display: !!xLabel,
-        text: xLabel
-      },
-      ...Object.keys(categoryTicks).length > 0 ? { ticks: categoryTicks } : {},
-      ...stacked ? { stacked: true } : {}
-    };
-    const valueScale = {
-      type: specScales.y.type,
-      title: {
-        display: !!yLabel,
-        text: yLabel
-      },
-      ...specScales.y.min !== void 0 ? { min: specScales.y.min } : { beginAtZero: true },
-      ...specScales.y.max !== void 0 ? { max: specScales.y.max } : {},
-      ...stacked ? { stacked: true } : {},
-      ...percent ? {
-        ...percentMax,
-        ticks: percentageTicks
-      } : {}
-    };
-    return {
-      x: horizontal ? valueScale : categoryScale,
-      y: horizontal ? categoryScale : valueScale,
-      _indexAxis: horizontal ? "y" : "x"
-    };
-  }
-
-  // src/bars/getPlugins/fillLabelCallback.js
-  function fillLabelCallback(context) {
-    const indexAxis = context.chart?.options?.indexAxis || "x";
-    const pct = indexAxis === "y" ? context.parsed.x : context.parsed.y;
-    const prefix = context.dataset.label ? `${context.dataset.label}: ` : "";
-    return `${prefix}${pct.toFixed(1)}%`;
-  }
-
-  // src/bars/getPlugins/formatTooltipLabel.js
-  function getValueKey(context) {
-    return context.chart?.options?.indexAxis === "y" ? "x" : "y";
-  }
-  function getCategoryKey(context) {
-    return context.chart?.options?.indexAxis === "y" ? "y" : "x";
-  }
-  function getPoint2(context) {
-    return context.dataset.data[context.dataIndex];
-  }
-  function getRawValue(point, context) {
-    if (point?._rawY !== void 0) return Number(point._rawY) || 0;
-    const val = point?.[getValueKey(context)];
-    return Number(val) || 0;
-  }
-  function getCategory(point, context) {
-    return point?.[getCategoryKey(context)];
-  }
-  function getDataForTotal(dataset) {
-    return dataset._backup_ ?? dataset.data ?? [];
-  }
-  function getRawTotal(context) {
-    const point = getPoint2(context);
-    const category = getCategory(point, context);
-    return context.chart.data.datasets.reduce((total, dataset) => {
-      const match = getDataForTotal(dataset).find(
-        (p) => getCategory(p, context) === category
-      );
-      return total + getRawValue(match, context);
-    }, 0);
-  }
-  function buildPrefix(context) {
-    return context.dataset.label ? `${context.dataset.label}: ` : "";
-  }
-  function buildFormatCallback(format2) {
-    return function formatLabelCallback(context) {
-      const point = getPoint2(context);
-      const count = getRawValue(point, context);
-      const total = getRawTotal(context);
-      const percent = total === 0 ? 0 : count / total * 100;
-      const prefix = buildPrefix(context);
-      switch (format2) {
-        case "count":
-          return `${prefix}${count}`;
-        case "percent":
-          return `${prefix}${percent.toFixed(1)}%`;
-        case "percent+count":
-          return `${prefix}${percent.toFixed(1)}% (${count})`;
-        case "count+percent":
-        default:
-          return `${prefix}${count} (${percent.toFixed(1)}%)`;
-      }
-    };
-  }
-  function buildFormatterCallback(formatter2) {
-    return function formatterLabelCallback(context) {
-      const point = getPoint2(context);
-      const count = getRawValue(point, context);
-      const total = getRawTotal(context);
-      const percent = total === 0 ? 0 : count / total * 100;
-      const fill2 = point?._fill;
-      const datum2 = point?._datum;
-      return formatter2(count, context, { percent, total, fill: fill2, datum: datum2 });
-    };
-  }
-
-  // src/bars/getPlugins/buildTooltip.js
-  function buildTooltip(tooltip5, position, stat, ticks) {
-    const { format: format2, formatter: formatter2, ...rest } = tooltip5 || {};
-    const base = { enabled: true, ...rest };
-    if (ticks?.maxLength && !base.callbacks?.title) {
-      base.callbacks = {
-        ...base.callbacks,
-        title: (items) => {
-          if (!items.length) return "";
-          return items[0].label;
-        }
-      };
-    }
-    if (base.callbacks?.label) return base;
-    if (typeof formatter2 === "function") {
-      return {
-        ...base,
-        callbacks: {
-          ...base.callbacks,
-          label: buildFormatterCallback(formatter2)
-        }
-      };
-    }
-    if (format2) {
-      return {
-        ...base,
-        callbacks: {
-          ...base.callbacks,
-          label: buildFormatCallback(format2)
-        }
-      };
-    }
-    if (position !== "fill" && stat !== "percent") return base;
-    return {
-      ...base,
-      callbacks: {
-        ...base.callbacks,
-        label: fillLabelCallback
-      }
-    };
-  }
-
-  // src/bars/getPlugins/buildZoom.js
-  function buildZoom(zoom2) {
-    if (!zoom2 || !zoom2.enabled) {
-      return void 0;
-    }
-    return {
-      pan: {
-        enabled: zoom2.pan,
-        mode: zoom2.mode
-      },
-      zoom: {
-        wheel: {
-          enabled: zoom2.wheel
-        },
-        pinch: {
-          enabled: zoom2.pinch
-        },
-        mode: zoom2.mode
-      }
-    };
   }
 
   // src/bars/structureData/getContrastColor.js
@@ -25456,59 +25263,59 @@ var gsmViz = (() => {
   }
 
   // src/bars/getPlugins/dataLabels.js
-  function getValueKey2(context) {
+  function getValueKey(context) {
     return context.chart.options?.indexAxis === "y" ? "x" : "y";
   }
-  function getCategoryKey2(context) {
+  function getCategoryKey(context) {
     return context.chart.options?.indexAxis === "y" ? "y" : "x";
   }
   function toNumber(value) {
     const numeric = Number(value);
     return Number.isFinite(numeric) ? numeric : 0;
   }
-  function getPoint3(context) {
+  function getPoint2(context) {
     return context.dataset.data[context.dataIndex];
   }
   function getRenderedValue(point, context) {
-    return toNumber(point?.[getValueKey2(context)]);
+    return toNumber(point?.[getValueKey(context)]);
   }
-  function getRawValue2(point, context) {
+  function getRawValue(point, context) {
     return point?._rawY !== void 0 ? toNumber(point._rawY) : getRenderedValue(point, context);
   }
-  function getCategory2(point, context) {
-    return point?.[getCategoryKey2(context)];
+  function getCategory(point, context) {
+    return point?.[getCategoryKey(context)];
   }
   function isDatasetVisible(chart, datasetIndex) {
     return typeof chart.isDatasetVisible === "function" ? chart.isDatasetVisible(datasetIndex) : true;
   }
   function findPointForCategory(dataset, category, context) {
     return dataset.data.find(
-      (point) => getCategory2(point, context) === category
+      (point) => getCategory(point, context) === category
     );
   }
-  function getDataForTotal2(dataset) {
+  function getDataForTotal(dataset) {
     return dataset._backup_ ?? dataset.data ?? [];
   }
-  function getRawTotal2(context) {
-    const point = getPoint3(context);
-    const category = getCategory2(point, context);
+  function getRawTotal(context) {
+    const point = getPoint2(context);
+    const category = getCategory(point, context);
     return context.chart.data.datasets.reduce((total, dataset) => {
-      const match = getDataForTotal2(dataset).find(
-        (p) => getCategory2(p, context) === category
+      const match = getDataForTotal(dataset).find(
+        (p) => getCategory(p, context) === category
       );
-      return total + getRawValue2(match, context);
+      return total + getRawValue(match, context);
     }, 0);
   }
   function getVisibleRawTotal(context) {
-    const point = getPoint3(context);
-    const category = getCategory2(point, context);
+    const point = getPoint2(context);
+    const category = getCategory(point, context);
     return context.chart.data.datasets.reduce((total, dataset, i) => {
       if (dataset._backup_) return total;
       if (!isDatasetVisible(context.chart, i)) return total;
       const match = dataset.data.find(
-        (p) => getCategory2(p, context) === category
+        (p) => getCategory(p, context) === category
       );
-      return total + getRawValue2(match, context);
+      return total + getRawValue(match, context);
     }, 0);
   }
   function getSpec(context, spec) {
@@ -25521,8 +25328,8 @@ var gsmViz = (() => {
   function getPercentValue(point, context, spec) {
     const rendered = getRenderedValue(point, context);
     if (isPercentStat(context, spec)) return rendered;
-    const total = getRawTotal2(context);
-    return total === 0 ? 0 : getRawValue2(point, context) / total * 100;
+    const total = getRawTotal(context);
+    return total === 0 ? 0 : getRawValue(point, context) / total * 100;
   }
   function resolveLabelValue(point, context, options, mode, spec) {
     const configuredValue = options.value ?? "auto";
@@ -25543,7 +25350,7 @@ var gsmViz = (() => {
       };
     }
     return {
-      value: getRawValue2(point, context),
+      value: getRawValue(point, context),
       valueType: "raw"
     };
   }
@@ -25565,8 +25372,8 @@ var gsmViz = (() => {
     );
   }
   function buildDetails(point, context, mode, value, valueType) {
-    const rawValue = getRawValue2(point, context);
-    const rawTotal = getRawTotal2(context);
+    const rawValue = getRawValue(point, context);
+    const rawTotal = getRawTotal(context);
     const labelValue = mode === "total" ? value : rawValue;
     const percent = rawTotal === 0 ? 0 : labelValue / rawTotal * 100;
     return {
@@ -25577,7 +25384,7 @@ var gsmViz = (() => {
       fill: point?._fill,
       value: labelValue,
       percent,
-      category: getCategory2(point, context),
+      category: getCategory(point, context),
       datum: point?._datum
     };
   }
@@ -25598,9 +25405,9 @@ var gsmViz = (() => {
     }
     if (options.format) {
       const usesPercentFormat = options.format.includes("%");
-      const formatValue = valueType === "percent" && usesPercentFormat ? value / 100 : value;
+      const formatValue2 = valueType === "percent" && usesPercentFormat ? value / 100 : value;
       const suffix = valueType === "percent" && !usesPercentFormat ? "%" : "";
-      return `${format(options.format)(formatValue)}${suffix}`;
+      return `${format(options.format)(formatValue2)}${suffix}`;
     }
     return defaultFormat(value, valueType);
   }
@@ -25608,11 +25415,11 @@ var gsmViz = (() => {
     if (!isDatasetVisible(context.chart, datasetIndex)) return false;
     const dataset = context.chart.data.datasets[datasetIndex];
     const point = findPointForCategory(dataset, category, context);
-    return Math.abs(getRawValue2(point, context)) > 0;
+    return Math.abs(getRawValue(point, context)) > 0;
   }
   function isLastVisibleDatasetForCategory(context) {
-    const point = getPoint3(context);
-    const category = getCategory2(point, context);
+    const point = getPoint2(context);
+    const category = getCategory(point, context);
     for (let i = context.chart.data.datasets.length - 1; i >= context.datasetIndex; i--) {
       if (hasVisibleValueForCategory(context, i, category)) {
         return i === context.datasetIndex;
@@ -25637,6 +25444,7 @@ var gsmViz = (() => {
   function resolveFontString(font) {
     if (!font) return void 0;
     if (typeof font === "string") return font;
+    if (typeof font === "function") return void 0;
     const size = font.size ?? 12;
     const family = font.family ?? "'Helvetica Neue', Helvetica, Arial, sans-serif";
     const style = font.style ? `${font.style} ` : "";
@@ -25648,7 +25456,7 @@ var gsmViz = (() => {
     if (Object.prototype.hasOwnProperty.call(context, cacheKey)) {
       return context[cacheKey];
     }
-    const point = getPoint3(context);
+    const point = getPoint2(context);
     const text = formatLabel(point, context, options, mode, spec);
     context[cacheKey] = text;
     return text;
@@ -25729,6 +25537,7 @@ var gsmViz = (() => {
     }
     return config;
   }
+  var TOTAL_LABEL_OFFSET = 4;
   function buildTotalLabel(options, spec) {
     const placement = options.placement ?? "outside";
     const align = placement === "inside" ? () => "start" : () => "end";
@@ -25738,7 +25547,7 @@ var gsmViz = (() => {
         formatter: (value, context) => resolveLabelText(context, options, "total", spec),
         anchor: () => "end",
         align,
-        offset: 4
+        offset: TOTAL_LABEL_OFFSET
       },
       options
     );
@@ -25758,6 +25567,373 @@ var gsmViz = (() => {
       config.labels.total = buildTotalLabel(labels.total, spec);
     }
     return config;
+  }
+
+  // src/bars/reserveTotalLabelSpace.js
+  var LABEL_PADDING = 4;
+  function toTextLines(text) {
+    return [].concat(text).flatMap(
+      (line) => line === void 0 || line === null ? [] : String(line).split("\n")
+    );
+  }
+  function measureLabel(ctx, lines, font, horizontal) {
+    if (!horizontal) return lines.length * font.lineHeight;
+    const previousFont = ctx.font;
+    ctx.font = font.string;
+    const width = Math.max(
+      0,
+      ...lines.map((line) => ctx.measureText(line).width)
+    );
+    ctx.font = previousFont;
+    return width;
+  }
+  function getBarSpan(chart, scale, context) {
+    const valueKey = scale.axis;
+    const point = context.dataset.data[context.dataIndex];
+    const value = Number(point?.[valueKey]) || 0;
+    if (!scale.options?.stacked) return { start: 0, end: value };
+    const categoryKey = valueKey === "x" ? "y" : "x";
+    const category = point?.[categoryKey];
+    const start2 = chart.data.datasets.slice(0, context.datasetIndex).reduce((sum, dataset, i) => {
+      if (dataset._backup_ || !chart.isDatasetVisible(i)) return sum;
+      const match = dataset.data.find((p) => p?.[categoryKey] === category);
+      const segment = Number(match?.[valueKey]) || 0;
+      return segment > 0 ? sum + segment : sum;
+    }, 0);
+    return { start: start2, end: start2 + Math.max(value, 0) };
+  }
+  function forEachDisplayedTotal(chart, options, spec, callback2) {
+    chart.data.datasets.forEach((dataset, datasetIndex) => {
+      if (dataset._backup_ || !chart.isDatasetVisible(datasetIndex)) return;
+      dataset.data.forEach((_, dataIndex) => {
+        const context = {
+          active: false,
+          chart,
+          dataIndex,
+          dataset,
+          datasetIndex
+        };
+        if (isLargeEnoughForTotal(context, options, spec)) {
+          callback2(context);
+        }
+      });
+    });
+  }
+  var totalKey = (context) => `${context.datasetIndex}:${context.dataIndex}`;
+  function displayedTotalsKey(chart, options, spec) {
+    const keys = [];
+    forEachDisplayedTotal(
+      chart,
+      options,
+      spec,
+      (context) => keys.push(totalKey(context))
+    );
+    return keys.join(",");
+  }
+  var PENDING = /* @__PURE__ */ Symbol("pending");
+  var measuredTotals = /* @__PURE__ */ new WeakMap();
+  var settlingCharts = /* @__PURE__ */ new WeakSet();
+  function settlingKey(chart, totalsKey) {
+    const area = chart.chartArea;
+    const width = area ? area.width : 0;
+    const height = area ? area.height : 0;
+    return `${width}x${height}|${totalsKey}`;
+  }
+  var totalLabelSpacePlugin = {
+    id: "gsmVizTotalLabelSpace",
+    afterUpdate(chart) {
+      const measured = measuredTotals.get(chart);
+      measuredTotals.delete(chart);
+      if (measured === void 0 || settlingCharts.has(chart)) return;
+      if (measured !== PENDING) {
+        const spec = chart.data._spec_;
+        const options = spec?.annotations?.labels?.total;
+        if (!options) return;
+        const current = settlingKey(
+          chart,
+          displayedTotalsKey(chart, options, spec)
+        );
+        if (current === measured) return;
+      }
+      settlingCharts.add(chart);
+      try {
+        chart.update("none");
+      } finally {
+        settlingCharts.delete(chart);
+      }
+    }
+  };
+  function reserveTotalLabelSpace(spec) {
+    return (scale) => {
+      const chart = scale.chart;
+      const options = spec.annotations?.labels?.total;
+      if (!chart || !options) return;
+      if (chart.isZoomedOrPanned?.()) return;
+      if (!chart.chartArea) {
+        measuredTotals.set(chart, PENDING);
+        return;
+      }
+      const ctx = chart.ctx;
+      if (!ctx || typeof ctx.measureText !== "function") return;
+      const horizontal = scale.isHorizontal();
+      const length = horizontal ? scale.width : scale.height;
+      const { min: min3, max: max3 } = scale;
+      if (!(length > 0) || !(max3 > min3)) return;
+      const logarithmic = scale.type === "logarithmic";
+      if (logarithmic && !(min3 > 0)) return;
+      const toAxis2 = logarithmic ? Math.log10 : (value) => value;
+      const fromAxis = logarithmic ? (value) => 10 ** value : toAxis2;
+      const axisMin = toAxis2(min3);
+      let requiredMax = max3;
+      const measured = [];
+      forEachDisplayedTotal(chart, options, spec, (context) => {
+        measured.push(totalKey(context));
+        const { start: start2, end } = getBarSpan(chart, scale, context);
+        if (!(end > min3)) return;
+        const font = toFont(
+          (typeof options.font === "function" ? options.font(context) : options.font) ?? {}
+        );
+        const lines = toTextLines(
+          resolveLabelText(context, options, "total", spec)
+        );
+        if (lines.length === 0) return;
+        const needed = TOTAL_LABEL_OFFSET + 2 * LABEL_PADDING + measureLabel(ctx, lines, font, horizontal);
+        const minBarLength = context.dataset.minBarLength ?? 0;
+        const anchors = [[end, needed]];
+        if (minBarLength > 0 && start2 > min3) {
+          anchors.push([start2, needed + minBarLength]);
+        }
+        anchors.forEach(([value, px]) => {
+          if (px >= length) return;
+          requiredMax = Math.max(
+            requiredMax,
+            fromAxis(
+              axisMin + (toAxis2(value) - axisMin) * length / (length - px)
+            )
+          );
+        });
+      });
+      measuredTotals.set(chart, settlingKey(chart, measured.join(",")));
+      if (requiredMax > max3) {
+        scale.max = requiredMax;
+      }
+    };
+  }
+
+  // src/bars/truncateLabel.js
+  function truncateLabel(label, maxLength) {
+    if (label == null) return "";
+    const str = String(label);
+    if (!Number.isFinite(maxLength) || maxLength < 1 || str.length <= maxLength)
+      return str;
+    return str.slice(0, maxLength - 1) + "\u2026";
+  }
+
+  // src/bars/getScales.js
+  function getScales2(spec) {
+    const { orientation, position, scales: specScales, mapping } = spec;
+    const horizontal = orientation === "horizontal";
+    const stacked = position === "stack" || position === "fill";
+    const percent = spec.stat === "percent" || position === "fill";
+    const xLabel = specScales.x.label !== void 0 ? specScales.x.label : mapping?.x;
+    const yLabel = specScales.y.label !== void 0 ? specScales.y.label : mapping?.y;
+    const percentageTicks = { callback: (v) => `${v}%` };
+    const percentMax = specScales.y.max !== void 0 ? {} : spec.theme?.dynamicValueAxis ? {
+      afterDataLimits: (scale) => {
+        scale.max = Math.min(scale.max, 100);
+      }
+    } : { max: 100 };
+    const specTicks = specScales.x.ticks || {};
+    const categoryTicks = {};
+    if (spec.theme?.dynamicSizing) {
+      categoryTicks.autoSkip = false;
+    }
+    if (specTicks.maxLength) {
+      const maxLen = specTicks.maxLength;
+      categoryTicks.callback = function(value) {
+        const label = this.getLabelForValue(value);
+        return truncateLabel(label, maxLen);
+      };
+    }
+    if (specTicks.rotation !== void 0) {
+      categoryTicks.maxRotation = specTicks.rotation;
+      categoryTicks.minRotation = specTicks.rotation;
+    }
+    const categoryScale = {
+      type: specScales.x.type,
+      grid: { display: !!specScales.x.grid },
+      title: {
+        display: !!xLabel,
+        text: xLabel
+      },
+      ...Object.keys(categoryTicks).length > 0 ? { ticks: categoryTicks } : {},
+      ...stacked ? { stacked: true } : {}
+    };
+    const totalLabels = spec.annotations?.labels?.total;
+    const reserveLabelSpace = !!totalLabels?.display && (totalLabels.placement ?? "outside") === "outside" && specScales.y.max === void 0;
+    const valueScale = {
+      type: specScales.y.type,
+      title: {
+        display: !!yLabel,
+        text: yLabel
+      },
+      ...specScales.y.min !== void 0 ? { min: specScales.y.min } : { beginAtZero: true },
+      ...specScales.y.max !== void 0 ? { max: specScales.y.max } : {},
+      ...stacked ? { stacked: true } : {},
+      ...percent ? {
+        ...percentMax,
+        ticks: percentageTicks
+      } : {},
+      ...reserveLabelSpace ? { afterBuildTicks: reserveTotalLabelSpace(spec) } : {}
+    };
+    return {
+      x: horizontal ? valueScale : categoryScale,
+      y: horizontal ? categoryScale : valueScale,
+      _indexAxis: horizontal ? "y" : "x"
+    };
+  }
+
+  // src/bars/getPlugins/fillLabelCallback.js
+  function fillLabelCallback(context) {
+    const indexAxis = context.chart?.options?.indexAxis || "x";
+    const pct = indexAxis === "y" ? context.parsed.x : context.parsed.y;
+    const prefix = context.dataset.label ? `${context.dataset.label}: ` : "";
+    return `${prefix}${pct.toFixed(1)}%`;
+  }
+
+  // src/bars/getPlugins/formatTooltipLabel.js
+  function getValueKey2(context) {
+    return context.chart?.options?.indexAxis === "y" ? "x" : "y";
+  }
+  function getCategoryKey2(context) {
+    return context.chart?.options?.indexAxis === "y" ? "y" : "x";
+  }
+  function getPoint3(context) {
+    return context.dataset.data[context.dataIndex];
+  }
+  function getRawValue2(point, context) {
+    if (point?._rawY !== void 0) return Number(point._rawY) || 0;
+    const val = point?.[getValueKey2(context)];
+    return Number(val) || 0;
+  }
+  function getCategory2(point, context) {
+    return point?.[getCategoryKey2(context)];
+  }
+  function getDataForTotal2(dataset) {
+    return dataset._backup_ ?? dataset.data ?? [];
+  }
+  function getRawTotal2(context) {
+    const point = getPoint3(context);
+    const category = getCategory2(point, context);
+    return context.chart.data.datasets.reduce((total, dataset) => {
+      const match = getDataForTotal2(dataset).find(
+        (p) => getCategory2(p, context) === category
+      );
+      return total + getRawValue2(match, context);
+    }, 0);
+  }
+  function buildPrefix(context) {
+    return context.dataset.label ? `${context.dataset.label}: ` : "";
+  }
+  function buildFormatCallback(format2) {
+    return function formatLabelCallback(context) {
+      const point = getPoint3(context);
+      const count = getRawValue2(point, context);
+      const total = getRawTotal2(context);
+      const percent = total === 0 ? 0 : count / total * 100;
+      const prefix = buildPrefix(context);
+      switch (format2) {
+        case "count":
+          return `${prefix}${count}`;
+        case "percent":
+          return `${prefix}${percent.toFixed(1)}%`;
+        case "percent+count":
+          return `${prefix}${percent.toFixed(1)}% (${count})`;
+        case "count+percent":
+        default:
+          return `${prefix}${count} (${percent.toFixed(1)}%)`;
+      }
+    };
+  }
+  function buildFormatterCallback(formatter2) {
+    return function formatterLabelCallback(context) {
+      const point = getPoint3(context);
+      const count = getRawValue2(point, context);
+      const total = getRawTotal2(context);
+      const percent = total === 0 ? 0 : count / total * 100;
+      const fill2 = point?._fill;
+      const datum2 = point?._datum;
+      return formatter2(count, context, { percent, total, fill: fill2, datum: datum2 });
+    };
+  }
+
+  // src/bars/getPlugins/buildTooltip.js
+  function buildTooltip(tooltip5, position, stat, ticks) {
+    const { format: format2, formatter: formatter2, filter: filter2, ...rest } = tooltip5 || {};
+    const base = {
+      enabled: true,
+      ...rest,
+      // Exclude absent or currently suppressed segments.
+      filter: (item, ...args) => !item.raw?._placeholder && !item.element?.skip && (typeof filter2 !== "function" || filter2(item, ...args))
+    };
+    if (ticks?.maxLength && !base.callbacks?.title) {
+      base.callbacks = {
+        ...base.callbacks,
+        title: (items) => {
+          if (!items.length) return "";
+          return items[0].label;
+        }
+      };
+    }
+    if (base.callbacks?.label) return base;
+    if (typeof formatter2 === "function") {
+      return {
+        ...base,
+        callbacks: {
+          ...base.callbacks,
+          label: buildFormatterCallback(formatter2)
+        }
+      };
+    }
+    if (format2) {
+      return {
+        ...base,
+        callbacks: {
+          ...base.callbacks,
+          label: buildFormatCallback(format2)
+        }
+      };
+    }
+    if (position !== "fill" && stat !== "percent") return base;
+    return {
+      ...base,
+      callbacks: {
+        ...base.callbacks,
+        label: fillLabelCallback
+      }
+    };
+  }
+
+  // src/bars/getPlugins/buildZoom.js
+  function buildZoom(zoom2) {
+    if (!zoom2 || !zoom2.enabled) {
+      return void 0;
+    }
+    return {
+      pan: {
+        enabled: zoom2.pan,
+        mode: zoom2.mode
+      },
+      zoom: {
+        wheel: {
+          enabled: zoom2.wheel
+        },
+        pinch: {
+          enabled: zoom2.pinch
+        },
+        mode: zoom2.mode
+      }
+    };
   }
 
   // src/bars/getPlugins/denseLegend.js
@@ -25871,7 +26047,7 @@ var gsmViz = (() => {
     return labels.map(
       (cat) => pointByCategory.get(cat) || {
         [catKey]: cat,
-        [valKey]: 0,
+        [valKey]: null,
         _rawY: 0,
         _placeholder: true
       }
@@ -26309,6 +26485,88 @@ var gsmViz = (() => {
     };
   }
 
+  // src/bars/suppressZeroSegments.js
+  function suppressZeroSegments() {
+    let suppressed = [];
+    let nonzeroCategories;
+    let categoryKey;
+    let valueKey;
+    return {
+      id: "suppressZeroSegments",
+      beforeUpdate() {
+        suppressed.forEach(({ parsed, valueKey: valueKey2, element }) => {
+          parsed[valueKey2] = 0;
+          element.skip = false;
+        });
+        suppressed = [];
+      },
+      beforeDatasetsUpdate(chart) {
+        const spec = chart.data._spec_;
+        nonzeroCategories = null;
+        if (!(spec.theme?.minBarLength > 0) || !["stack", "fill"].includes(spec.position)) {
+          return;
+        }
+        const horizontal = spec.orientation === "horizontal";
+        categoryKey = horizontal ? "y" : "x";
+        valueKey = horizontal ? "x" : "y";
+        const visible = chart.data.datasets.filter(
+          (_, index3) => chart.isDatasetVisible(index3)
+        );
+        nonzeroCategories = /* @__PURE__ */ new Set();
+        visible.forEach((dataset) => {
+          dataset.data.forEach((point) => {
+            if (point && !point._placeholder && (point._rawY ?? point[valueKey]) !== 0) {
+              nonzeroCategories.add(point[categoryKey]);
+            }
+          });
+        });
+      },
+      afterDatasetUpdate(chart, { index: datasetIndex, meta }) {
+        if (!nonzeroCategories || !chart.isDatasetVisible(datasetIndex)) {
+          return;
+        }
+        chart.data.datasets[datasetIndex].data.forEach((point, index3) => {
+          if (!point || point._placeholder || (point._rawY ?? point[valueKey]) !== 0 || !nonzeroCategories.has(point[categoryKey])) {
+            return;
+          }
+          const parsed = meta.controller.getParsed(index3);
+          const element = meta.data[index3];
+          if (parsed && element) {
+            parsed[valueKey] = null;
+            element.skip = true;
+            suppressed.push({ parsed, valueKey, element });
+          }
+        });
+      }
+    };
+  }
+
+  // src/bars/hiddenGroups.js
+  function getHiddenGroups(chart) {
+    return new Set(
+      chart.data.datasets.filter((_, i) => !chart.isDatasetVisible(i)).map((ds) => ds.label)
+    );
+  }
+  function restoreHiddenGroups(chart, hiddenLabels) {
+    const { datasets } = chart.data;
+    const spec = chart.data._spec_;
+    datasets.forEach((ds, i) => {
+      if (hiddenLabels.has(ds.label)) {
+        chart.setDatasetVisibility(i, false);
+      }
+    });
+    if (spec.theme?.dynamicCategoryAxis && hiddenLabels.size > 0) {
+      const catKey = spec.orientation === "horizontal" ? "y" : "x";
+      const valKey = catKey === "x" ? "y" : "x";
+      initializeDynamicCategoryData(datasets);
+      const visibleCats = getVisibleCategories(chart, catKey);
+      chart.data.labels = getAllLabels(chart, visibleCats).filter(
+        (cat) => visibleCats.has(cat)
+      );
+      refreshDynamicCategoryData(chart, chart.data.labels, catKey, valKey);
+    }
+  }
+
   // src/bars/updateData.js
   function updateData2(chart, data, spec) {
     delete chart.data._selectionState_;
@@ -26321,6 +26579,7 @@ var gsmViz = (() => {
     merged._nExcluded = nExcluded;
     merged._nRowsExcluded = nRowsExcluded;
     const scalesConfig = getScales2(merged);
+    const hiddenLabels = getHiddenGroups(chart);
     chart.data.datasets = datasets;
     chart.data.labels = labels;
     chart.data._allLabels_ = [...labels];
@@ -26331,12 +26590,13 @@ var gsmViz = (() => {
       y: scalesConfig.y
     };
     chart.options.plugins = getPlugins2(merged);
+    restoreHiddenGroups(chart, hiddenLabels);
     chart.update();
     const el = chart.canvas.parentNode;
     el.style.height = "";
     el.style.width = "";
     if (merged.theme.dynamicSizing) {
-      const numCategories = labels.length;
+      const numCategories = chart.data.labels.length;
       const pxPerCategory = merged.theme.pxPerCategory;
       if (merged.orientation === "horizontal") {
         const area = chart.chartArea;
@@ -26384,9 +26644,7 @@ var gsmViz = (() => {
     merged._nExcluded = nExcluded;
     merged._nRowsExcluded = nRowsExcluded;
     const scalesConfig = getScales2(merged);
-    const hiddenLabels = new Set(
-      chart.data.datasets.filter((_, i) => !chart.isDatasetVisible(i)).map((ds) => ds.label)
-    );
+    const hiddenLabels = getHiddenGroups(chart);
     chart.data.datasets = datasets;
     chart.data.labels = labels;
     chart.data._allLabels_ = [...labels];
@@ -26397,21 +26655,7 @@ var gsmViz = (() => {
       y: scalesConfig.y
     };
     chart.options.plugins = getPlugins2(merged);
-    datasets.forEach((ds, i) => {
-      if (hiddenLabels.has(ds.label)) {
-        chart.setDatasetVisibility(i, false);
-      }
-    });
-    if (merged.theme?.dynamicCategoryAxis && hiddenLabels.size > 0) {
-      const catKey = merged.orientation === "horizontal" ? "y" : "x";
-      const valKey = catKey === "x" ? "y" : "x";
-      initializeDynamicCategoryData(datasets);
-      const visibleCats = getVisibleCategories(chart, catKey);
-      chart.data.labels = getAllLabels(chart, visibleCats).filter(
-        (cat) => visibleCats.has(cat)
-      );
-      refreshDynamicCategoryData(chart, chart.data.labels, catKey, valKey);
-    }
+    restoreHiddenGroups(chart, hiddenLabels);
     chart.update();
     const el = chart.canvas.parentNode;
     el.style.height = "";
@@ -26642,9 +26886,17 @@ var gsmViz = (() => {
     return { ...state.selection, values: [...state.selection.values] };
   }
 
+  // src/bars/withoutPlaceholders.js
+  function withoutPlaceholders(activeElements, chart) {
+    return activeElements.filter(
+      ({ datasetIndex, index: index3 }) => !chart.data.datasets[datasetIndex]?.data?.[index3]?._placeholder
+    );
+  }
+
   // src/bars/onClick.js
-  function onClick2(event, activeElements, chart) {
+  function onClick2(event, allActiveElements, chart) {
     const spec = chart.data._spec_;
+    const activeElements = withoutPlaceholders(allActiveElements, chart);
     if (!activeElements.length) {
       if (spec.selection?.enabled) {
         const current = getSelection(chart);
@@ -26684,8 +26936,9 @@ var gsmViz = (() => {
   }
 
   // src/bars/onHover.js
-  function onHover2(event, activeElements, chart) {
+  function onHover2(event, allActiveElements, chart) {
     const spec = chart.data._spec_;
+    const activeElements = withoutPlaceholders(allActiveElements, chart);
     const target = event?.native?.target;
     const hasClickCallback = !!spec.callbacks?.onClick;
     const hasHoverCallback = !!spec.callbacks?.onHover;
@@ -26754,11 +27007,13 @@ var gsmViz = (() => {
       },
       options,
       plugins: [
+        suppressZeroSegments(),
         plugin2,
         displayWhiteBackground(),
         nCategoriesToggle(),
         positionToggle(),
-        selectionLegendPlugin()
+        selectionLegendPlugin(),
+        totalLabelSpacePlugin
       ]
     });
     canvas.chart = chart;
@@ -27453,28 +27708,28 @@ var gsmViz = (() => {
 
   // src/groupOverview/configure.js
   function configure4(_config_) {
-    const defaults6 = {};
-    defaults6.resultTooltipKeys = [
+    const defaults9 = {};
+    defaults9.resultTooltipKeys = [
       "Score",
       "Metric",
       "Numerator",
       "Denominator"
     ];
-    defaults6.GroupLevel = "Site";
-    defaults6.groupLabelKey = null;
-    defaults6.groupParticipantCountKey = "ParticipantCount";
-    defaults6.groupTooltipKeys = null;
-    defaults6.SiteRiskScoreMetricID = "Analysis_srs0001";
-    defaults6.ComparisonRiskScoreMetricID = null;
-    defaults6.ComparisonRiskScoreLabel = "Adjusted Risk Score";
-    defaults6.SiteRiskScoreURL = "https://gilead-public.github.io/gsm.kri/articles/SiteRiskScore.html";
-    defaults6.groupClickCallback = (datum2) => {
+    defaults9.GroupLevel = "Site";
+    defaults9.groupLabelKey = null;
+    defaults9.groupParticipantCountKey = "ParticipantCount";
+    defaults9.groupTooltipKeys = null;
+    defaults9.SiteRiskScoreMetricID = "Analysis_srs0001";
+    defaults9.ComparisonRiskScoreMetricID = null;
+    defaults9.ComparisonRiskScoreLabel = "Adjusted Risk Score";
+    defaults9.SiteRiskScoreURL = "https://gilead-public.github.io/gsm.kri/articles/SiteRiskScore.html";
+    defaults9.groupClickCallback = (datum2) => {
       console.log(datum2);
     };
-    defaults6.metricClickCallback = (datum2) => {
+    defaults9.metricClickCallback = (datum2) => {
       console.log(datum2);
     };
-    const config = configure2(defaults6, _config_);
+    const config = configure2(defaults9, _config_);
     return config;
   }
 
@@ -28057,18 +28312,18 @@ var gsmViz = (() => {
       lines.forEach((line) => {
         const lineElement = tooltip5.append("div");
         const urlRegex = /(https?:\/\/[^\s]+)/g;
-        const matches = line.match(urlRegex);
-        if (matches) {
+        const matches2 = line.match(urlRegex);
+        if (matches2) {
           const parts = line.split(urlRegex);
-          parts.forEach((part) => {
-            if (urlRegex.test(part)) {
-              lineElement.append("a").attr("href", part).attr("target", "_blank").attr("rel", "noopener noreferrer").style("color", "#0066cc").style("text-decoration", "underline").text(part).on("mouseover", function() {
+          parts.forEach((part2) => {
+            if (urlRegex.test(part2)) {
+              lineElement.append("a").attr("href", part2).attr("target", "_blank").attr("rel", "noopener noreferrer").style("color", "#0066cc").style("text-decoration", "underline").text(part2).on("mouseover", function() {
                 select_default2(this).style("color", "#004499");
               }).on("mouseout", function() {
                 select_default2(this).style("color", "#0066cc");
               });
-            } else if (part) {
-              lineElement.append("span").text(part);
+            } else if (part2) {
+              lineElement.append("span").text(part2);
             }
           });
         } else {
@@ -28177,6 +28432,1036 @@ var gsmViz = (() => {
     return table;
   }
 
+  // src/metricDistribution/isPlainObject.js
+  function isPlainObject(value) {
+    if (value === null || typeof value !== "object" || Array.isArray(value)) {
+      return false;
+    }
+    const prototype = Object.getPrototypeOf(value);
+    return prototype === Object.prototype || prototype === null;
+  }
+
+  // src/metricDistribution/normalizeResult.js
+  var RESULT_VALUES = ["Numerator", "Denominator", "Metric"];
+  var UNAVAILABLE = ["", "NA"];
+  function parseResultValue(value) {
+    if (value === null || value === void 0) return null;
+    if (typeof value === "number") return value;
+    if (typeof value !== "string") return NaN;
+    const text = value.trim();
+    return UNAVAILABLE.includes(text) ? null : Number(text);
+  }
+  function normalizeResult(result) {
+    if (result === void 0 || result === null) return result;
+    const values = RESULT_VALUES.map((field) => [
+      field,
+      parseResultValue(result[field])
+    ]);
+    return { ...result, ...Object.fromEntries(values) };
+  }
+
+  // src/metricDistribution/validateData.js
+  function isSet(value) {
+    return value !== void 0 && value !== null;
+  }
+  function isCount(value) {
+    return typeof value === "number" && Number.isFinite(value) && value >= 0;
+  }
+  function isOptionalNumber(value) {
+    return value === null || value === void 0 || typeof value === "number" && Number.isFinite(value);
+  }
+  function validateRow(row, path) {
+    if (!isPlainObject(row)) {
+      throw new Error(`${path} must be a plain object`);
+    }
+    ["Source", "Variable"].forEach((field) => {
+      if (typeof row[field] !== "string" || row[field] === "") {
+        throw new Error(`${path}.${field} must be a non-empty string`);
+      }
+    });
+    if (row.Category !== void 0 && row.Category !== null && typeof row.Category !== "string") {
+      throw new Error(`${path}.Category must be a string or null`);
+    }
+    ["Count", "Total"].forEach((field) => {
+      if (!isCount(row[field])) {
+        throw new Error(
+          `${path}.${field} must be a non-negative finite number`
+        );
+      }
+    });
+    if (!isOptionalNumber(row.Percent) || typeof row.Percent === "number" && (row.Percent < 0 || row.Percent > 1)) {
+      throw new Error(
+        `${path}.Percent must be a number between 0 and 1, or null`
+      );
+    }
+  }
+  function categoryName(category) {
+    return category === null || category === void 0 ? "blank" : JSON.stringify(category);
+  }
+  function validateRows(rows) {
+    if (!Array.isArray(rows)) {
+      throw new Error("data.distributions must be an array");
+    }
+    const totals = /* @__PURE__ */ new Map();
+    const categories = /* @__PURE__ */ new Set();
+    const levels = /* @__PURE__ */ new Set();
+    const groupIds = /* @__PURE__ */ new Set();
+    const metrics = /* @__PURE__ */ new Set();
+    const studies = /* @__PURE__ */ new Set();
+    const snapshots = /* @__PURE__ */ new Set();
+    rows.forEach((row, i) => {
+      validateRow(row, `data.distributions[${i}]`);
+      const section = `${row.Source} / ${row.Variable}`;
+      const category = `${section} / ${categoryName(row.Category)}`;
+      if (categories.has(category)) {
+        throw new Error(
+          `data.distributions has more than one row for ${category}; sum rows to one group before display`
+        );
+      }
+      categories.add(category);
+      if (totals.has(section) && totals.get(section) !== row.Total) {
+        throw new Error(
+          `data.distributions has more than one Total for ${section}`
+        );
+      }
+      totals.set(section, row.Total);
+      if (isSet(row.GroupLevel)) levels.add(String(row.GroupLevel));
+      if (isSet(row.GroupID)) groupIds.add(String(row.GroupID));
+      if (row.MetricID !== void 0) metrics.add(row.MetricID);
+      if (isSet(row.StudyID)) studies.add(String(row.StudyID));
+      if (isSet(row.SnapshotDate)) snapshots.add(String(row.SnapshotDate));
+    });
+    if (levels.size > 1 || groupIds.size > 1) {
+      throw new Error("data.distributions must contain rows for one group");
+    }
+    if (metrics.size > 1) {
+      throw new Error("data.distributions must contain rows for one metric");
+    }
+    if (studies.size > 1) {
+      throw new Error("data.distributions must contain rows for one study");
+    }
+    if (snapshots.size > 1) {
+      throw new Error(
+        "data.distributions must contain rows for one snapshot"
+      );
+    }
+    return {
+      groupLevel: [...levels][0],
+      groupId: [...groupIds][0],
+      metricId: [...metrics][0],
+      studyId: [...studies][0],
+      snapshotDate: [...snapshots][0]
+    };
+  }
+  function validateResultScope(result, field, name, expected) {
+    if (isSet(expected) && isSet(result[field]) && String(result[field]) !== String(expected)) {
+      throw new Error(
+        `data.result is for ${name} ${result[field]} but the rows are for ${expected}`
+      );
+    }
+  }
+  function validateResult(result, metricId, rowScope) {
+    if (!isPlainObject(result)) {
+      throw new Error("data.result must be a plain object");
+    }
+    RESULT_VALUES.forEach((field) => {
+      const value = parseResultValue(result[field]);
+      if (value !== null && !Number.isFinite(value)) {
+        throw new Error(
+          `data.result.${field} must be a finite number, a numeric string, or unavailable (null, '' or 'NA')`
+        );
+      }
+    });
+    if (metricId !== void 0 && result.MetricID !== void 0 && result.MetricID !== metricId) {
+      throw new Error(
+        `data.result is for ${result.MetricID} but data.metric is ${metricId}`
+      );
+    }
+    validateResultScope(
+      result,
+      "GroupLevel",
+      "group level",
+      rowScope.groupLevel
+    );
+    validateResultScope(result, "GroupID", "group", rowScope.groupId);
+    validateResultScope(result, "MetricID", "metric", rowScope.metricId);
+    validateResultScope(result, "StudyID", "study", rowScope.studyId);
+    validateResultScope(
+      result,
+      "SnapshotDate",
+      "snapshot",
+      rowScope.snapshotDate
+    );
+  }
+  function validateData(data) {
+    if (!isPlainObject(data)) {
+      throw new Error("data must be a plain object");
+    }
+    const { distributions, metric, result } = data;
+    if (!isPlainObject(metric)) {
+      throw new Error("data.metric must be a plain object");
+    }
+    if (typeof metric.Metric !== "string" || metric.Metric === "") {
+      throw new Error("data.metric.Metric must be a non-empty string");
+    }
+    let rowScope = {};
+    if (distributions !== void 0 && distributions !== null) {
+      rowScope = validateRows(distributions);
+    }
+    if (rowScope.metricId !== void 0 && metric.MetricID !== void 0 && rowScope.metricId !== metric.MetricID) {
+      throw new Error(
+        `data.distributions rows are for ${rowScope.metricId} but data.metric is ${metric.MetricID}`
+      );
+    }
+    if (result !== void 0 && result !== null) {
+      validateResult(result, metric.MetricID, rowScope);
+    }
+  }
+
+  // src/metricDistribution/defaults.js
+  var VALUES = ["count", "percent", "percentOfDenominator"];
+  var NOT_RECORDED = "Not recorded";
+  var defaults5 = {
+    topN: Infinity,
+    theme: {
+      // The first and the grey colour of the library's categorical palette
+      // (see src/bars/defaults.js).
+      barColor: "#4e79a7",
+      neutralColor: "#bab0ac"
+    }
+  };
+  var defaults_default3 = defaults5;
+  var MESSAGES = {
+    missing: "Breakdowns are not available for this metric.",
+    empty: "There are no records to break down.",
+    emptySection: "There are no records in this breakdown."
+  };
+  var TEXT_COLORS = {
+    primary: "#222222",
+    muted: "#5f6368"
+  };
+
+  // src/metricDistribution/validateSpec.js
+  var supportedFields = {
+    spec: ["sections", "values", "labels", "topN", "colors", "theme", "header"],
+    header: ["labels", "format", "unavailable"],
+    section: [
+      "source",
+      "variable",
+      "title",
+      "status",
+      "topN",
+      "values",
+      "labels"
+    ],
+    theme: ["barColor", "neutralColor"]
+  };
+  function validatePlainObject(value, path, fields) {
+    if (!isPlainObject(value)) {
+      throw new Error(`${path} must be a plain object`);
+    }
+    if (fields) {
+      const unsupported = Object.keys(value).find(
+        (key) => !fields.includes(key)
+      );
+      if (unsupported !== void 0) {
+        throw new Error(`${path}.${unsupported} is not supported`);
+      }
+    }
+  }
+  function validateStrings(object, path) {
+    Object.entries(object).forEach(([key, value]) => {
+      if (typeof value !== "string") {
+        throw new Error(`${path}.${key} must be a string`);
+      }
+    });
+  }
+  function validateTopN(topN, path) {
+    if (topN !== void 0 && !(Number.isInteger(topN) && topN > 0)) {
+      throw new Error(`${path} must be a positive integer`);
+    }
+  }
+  function validateValues(values, path) {
+    if (values === void 0) return;
+    if (!Array.isArray(values) || values.length === 0 || !values.every((value) => VALUES.includes(value))) {
+      throw new Error(
+        `${path} must be a non-empty array of 'count', 'percent', or 'percentOfDenominator'`
+      );
+    }
+    if (new Set(values).size !== values.length) {
+      throw new Error(`${path} must contain unique values`);
+    }
+  }
+  function validateLabels(labels, path) {
+    if (labels === void 0) return;
+    validatePlainObject(labels, path, VALUES);
+    validateStrings(labels, path);
+  }
+  function validateSection(section, path) {
+    validatePlainObject(section, path, supportedFields.section);
+    ["source", "variable"].forEach((field) => {
+      if (typeof section[field] !== "string" || section[field] === "") {
+        throw new Error(`${path}.${field} must be a non-empty string`);
+      }
+    });
+    if (section.title !== void 0 && typeof section.title !== "string") {
+      throw new Error(`${path}.title must be a string`);
+    }
+    if (section.status !== void 0 && typeof section.status !== "boolean") {
+      throw new Error(`${path}.status must be a boolean`);
+    }
+    validateTopN(section.topN, `${path}.topN`);
+    validateValues(section.values, `${path}.values`);
+    validateLabels(section.labels, `${path}.labels`);
+  }
+  function validateSections(sections) {
+    if (sections === void 0) return;
+    if (!Array.isArray(sections)) {
+      throw new Error("spec.sections must be an array");
+    }
+    const seen = /* @__PURE__ */ new Set();
+    sections.forEach((section, i) => {
+      validateSection(section, `spec.sections[${i}]`);
+      const key = `${section.source} / ${section.variable}`;
+      if (seen.has(key)) {
+        throw new Error(`spec.sections lists ${key} more than once`);
+      }
+      seen.add(key);
+    });
+  }
+  function validateSpec3(spec) {
+    if (spec === void 0) return;
+    validatePlainObject(spec, "spec", supportedFields.spec);
+    validateSections(spec.sections);
+    validateValues(spec.values, "spec.values");
+    validateLabels(spec.labels, "spec.labels");
+    validateTopN(spec.topN, "spec.topN");
+    if (spec.colors !== void 0) {
+      validatePlainObject(spec.colors, "spec.colors");
+      validateStrings(spec.colors, "spec.colors");
+    }
+    if (spec.header !== void 0) {
+      validatePlainObject(spec.header, "spec.header", supportedFields.header);
+    }
+    if (spec.theme !== void 0) {
+      validatePlainObject(spec.theme, "spec.theme", supportedFields.theme);
+      validateStrings(spec.theme, "spec.theme");
+    }
+  }
+
+  // src/metricDistribution/mergeSpec.js
+  function mergeSpec3(spec = {}) {
+    return {
+      sections: spec.sections,
+      values: spec.values,
+      labels: { ...spec.labels },
+      topN: spec.topN ?? defaults_default3.topN,
+      colors: { ...spec.colors },
+      theme: { ...defaults_default3.theme, ...spec.theme }
+    };
+  }
+
+  // src/metricDistribution/format.js
+  var UNAVAILABLE2 = "\u2014";
+  function isAvailable(value) {
+    return typeof value === "number" && Number.isFinite(value);
+  }
+  function formatCount(value) {
+    return isAvailable(value) ? value.toLocaleString("en-US") : UNAVAILABLE2;
+  }
+  function formatPercent(proportion) {
+    return isAvailable(proportion) ? `${(proportion * 100).toFixed(1)}%` : UNAVAILABLE2;
+  }
+
+  // src/metricDistribution/isNamed.js
+  function isNamed(label) {
+    return typeof label === "string" && label.trim() !== "" && label !== "NA";
+  }
+
+  // src/metricDistribution/orderCategories.js
+  function isBlank(row) {
+    return row.Category === null || row.Category === void 0;
+  }
+  function orderCategories(rows, topN = Infinity) {
+    const sorted = rows.filter((row) => !isBlank(row)).sort((a, b) => b.Count - a.Count);
+    const blank = rows.find(isBlank);
+    return {
+      shown: sorted.slice(0, topN),
+      collapsed: sorted.slice(topN),
+      notRecorded: blank && blank.Count > 0 ? blank : null
+    };
+  }
+
+  // src/metricDistribution/structureSection.js
+  var FOOTNOTES = {
+    multipleCategories: (total) => `Some records fall in more than one category, so the counts add up to more than ${formatCount(
+      total
+    )}.`,
+    notRecorded: () => `${NOT_RECORDED}: the source value was blank.`
+  };
+  function populationLabel(population) {
+    return isNamed(population) ? `% of ${population}` : "%";
+  }
+  function defaultLabel(value, source, metric) {
+    if (value === "count") return "n";
+    if (value === "percent" && source === "Numerator") {
+      return populationLabel(metric.Numerator);
+    }
+    if (value === "percent" && source !== "Denominator") return "%";
+    return populationLabel(metric.Denominator);
+  }
+  function defaultValues(source) {
+    return source === "Denominator" ? ["percent"] : ["count"];
+  }
+  function sumPercent(rows) {
+    return rows.some((row) => typeof row.Percent !== "number") ? null : rows.reduce((sum, row) => sum + row.Percent, 0);
+  }
+  function categoryColor(category, status, spec) {
+    if (!status) return spec.theme.barColor;
+    return Object.prototype.hasOwnProperty.call(spec.colors, category) ? spec.colors[category] : spec.theme.neutralColor;
+  }
+  function structureSection(rows, section, spec, { metric, result }) {
+    const { source, variable } = section;
+    const values = section.values ?? spec.values ?? defaultValues(source);
+    const columns = values.map((value) => ({
+      value,
+      label: section.labels?.[value] ?? spec.labels[value] ?? defaultLabel(value, source, metric)
+    }));
+    const total = rows.length ? rows[0].Total : null;
+    const denominator = result?.Denominator > 0 ? result.Denominator : null;
+    const ofTotal = (count) => `${formatCount(count)} of ${formatCount(total)}`;
+    const bar2 = (kind, label, count, percent, color3, description) => ({
+      kind,
+      label,
+      count,
+      percent,
+      percentOfDenominator: denominator === null ? null : count / denominator,
+      color: color3,
+      description: description ?? ofTotal(count)
+    });
+    const { shown, collapsed, notRecorded } = orderCategories(
+      rows,
+      section.topN ?? spec.topN
+    );
+    const bars2 = shown.map(
+      (row) => bar2(
+        "category",
+        row.Category,
+        row.Count,
+        row.Percent ?? null,
+        categoryColor(row.Category, section.status === true, spec)
+      )
+    );
+    if (collapsed.length) {
+      const label = `+ ${collapsed.length} more`;
+      const count = collapsed.reduce((sum, row) => sum + row.Count, 0);
+      const detail = collapsed.map((row) => `${row.Category}: ${formatCount(row.Count)}`).join(", ");
+      bars2.push(
+        bar2(
+          "more",
+          label,
+          count,
+          sumPercent(collapsed),
+          spec.theme.neutralColor,
+          `${ofTotal(count)} (${detail})`
+        )
+      );
+    }
+    if (notRecorded) {
+      bars2.push(
+        bar2(
+          "notRecorded",
+          NOT_RECORDED,
+          notRecorded.Count,
+          notRecorded.Percent ?? null,
+          spec.theme.neutralColor
+        )
+      );
+    }
+    const maxCount = Math.max(0, ...bars2.map((b) => b.count));
+    bars2.forEach((b) => {
+      b.width = maxCount > 0 ? b.count / maxCount : 0;
+    });
+    const footnotes = [];
+    if (rows.reduce((sum, row) => sum + row.Count, 0) > total) {
+      footnotes.push(FOOTNOTES.multipleCategories(total));
+    }
+    if (notRecorded) footnotes.push(FOOTNOTES.notRecorded());
+    return {
+      source,
+      variable,
+      title: section.title ?? variable,
+      total,
+      empty: rows.length === 0,
+      columns,
+      bars: bars2,
+      footnotes
+    };
+  }
+
+  // src/metricDistribution/structureData.js
+  var SOURCE_ORDER = ["Numerator", "Denominator"];
+  function sourceRank(source) {
+    const rank = SOURCE_ORDER.indexOf(source);
+    return rank === -1 ? SOURCE_ORDER.length : rank;
+  }
+  function sectionKey(source, variable) {
+    return JSON.stringify([source, variable]);
+  }
+  function groupRows(rows) {
+    const groups2 = /* @__PURE__ */ new Map();
+    rows.forEach((row) => {
+      const key = sectionKey(row.Source, row.Variable);
+      if (!groups2.has(key)) {
+        groups2.set(key, {
+          section: { source: row.Source, variable: row.Variable },
+          rows: []
+        });
+      }
+      groups2.get(key).rows.push(row);
+    });
+    return groups2;
+  }
+  function defaultSections(groups2) {
+    return [...groups2.values()].map(({ section }, index3) => ({ section, index: index3 })).sort(
+      (a, b) => sourceRank(a.section.source) - sourceRank(b.section.source) || a.index - b.index
+    ).map(({ section }) => section);
+  }
+  function structureData4(data, spec) {
+    if (data.distributions === void 0 || data.distributions === null) {
+      return { state: "missing", sections: [] };
+    }
+    const groups2 = groupRows(data.distributions);
+    const sections = (spec.sections ?? defaultSections(groups2)).map(
+      (section) => structureSection(
+        groups2.get(sectionKey(section.source, section.variable))?.rows ?? [],
+        section,
+        spec,
+        data
+      )
+    );
+    if (sections.every((section) => section.empty)) {
+      return { state: "empty", sections: [] };
+    }
+    return { state: "ok", sections };
+  }
+
+  // src/metricOverview/columns.js
+  var resultsColumns = results_default.items.required;
+  var columnTitle = (column) => results_default.items.properties[column].title;
+
+  // src/metricOverview/validateSpec.js
+  var supportedFields2 = {
+    spec: [
+      "studyId",
+      "groupLevel",
+      "groupId",
+      "snapshotDate",
+      "layout",
+      "fields",
+      "labels",
+      "format",
+      "unavailable"
+    ],
+    unavailable: ["value", "empty"]
+  };
+  var layouts2 = ["list", "header"];
+  function isPlainObject2(value) {
+    if (value === null || typeof value !== "object" || Array.isArray(value)) {
+      return false;
+    }
+    const prototype = Object.getPrototypeOf(value);
+    return prototype === Object.prototype || prototype === null;
+  }
+  function isNonEmptyString(value) {
+    return typeof value === "string" && value.trim().length > 0;
+  }
+  function validatePlainObject2(value, path) {
+    if (!isPlainObject2(value)) {
+      throw new Error(`${path} must be a plain object`);
+    }
+  }
+  function validateSupportedFields(value, fields, path) {
+    const unsupported = Object.keys(value).find(
+      (field) => !fields.includes(field)
+    );
+    if (unsupported !== void 0) {
+      throw new Error(`${path}.${unsupported} is not supported`);
+    }
+  }
+  function validateColumn(column, path) {
+    if (!resultsColumns.includes(column)) {
+      throw new Error(`${path} must be a Reporting_Results column`);
+    }
+  }
+  function validateSelector(value, path) {
+    if (value === void 0) return;
+    if (!isNonEmptyString(value) && !(typeof value === "number" && Number.isFinite(value))) {
+      throw new Error(`${path} must be a non-empty string or a number`);
+    }
+  }
+  function validateData2(data) {
+    if (!isPlainObject2(data)) {
+      throw new Error("data must be a plain object with results and metric");
+    }
+    if (!Array.isArray(data.results)) {
+      throw new Error("data.results must be an array");
+    }
+    data.results.forEach((row, index3) => {
+      if (!isPlainObject2(row)) {
+        throw new Error(`data.results[${index3}] must be a plain object`);
+      }
+    });
+    if (!isPlainObject2(data.metric)) {
+      throw new Error("data.metric must be a plain object");
+    }
+    const metricIds = new Set(
+      [data.metric, ...data.results].map((row) => row.MetricID).filter((id2) => id2 !== void 0 && id2 !== null && id2 !== "").map(String)
+    );
+    if (metricIds.size > 1) {
+      throw new Error(
+        `data.results and data.metric must describe one metric; found ${[
+          ...metricIds
+        ].join(", ")}`
+      );
+    }
+  }
+  function validateFields(fields) {
+    if (fields === void 0) return;
+    if (!Array.isArray(fields) || fields.length === 0) {
+      throw new Error("spec.fields must be a non-empty array");
+    }
+    fields.forEach(
+      (field, index3) => validateColumn(field, `spec.fields[${index3}]`)
+    );
+    if (new Set(fields).size !== fields.length) {
+      throw new Error("spec.fields must not repeat a field");
+    }
+  }
+  function validateLabels2(labels) {
+    if (labels === void 0) return;
+    validatePlainObject2(labels, "spec.labels");
+    Object.entries(labels).forEach(([column, label]) => {
+      validateColumn(column, `spec.labels.${column}`);
+      if (!isNonEmptyString(label)) {
+        throw new Error(`spec.labels.${column} must be a non-empty string`);
+      }
+    });
+  }
+  function validateFormat(format2) {
+    if (format2 === void 0) return;
+    validatePlainObject2(format2, "spec.format");
+    Object.entries(format2).forEach(([column, specifier]) => {
+      validateColumn(column, `spec.format.${column}`);
+      try {
+        if (typeof specifier !== "string") throw new Error();
+        formatSpecifier(specifier);
+      } catch {
+        throw new Error(
+          `spec.format.${column} must be a d3-format specifier`
+        );
+      }
+    });
+  }
+  function validateUnavailable(unavailable) {
+    if (unavailable === void 0) return;
+    validatePlainObject2(unavailable, "spec.unavailable");
+    validateSupportedFields(
+      unavailable,
+      supportedFields2.unavailable,
+      "spec.unavailable"
+    );
+    Object.entries(unavailable).forEach(([state, text]) => {
+      if (!isNonEmptyString(text)) {
+        throw new Error(
+          `spec.unavailable.${state} must be a non-empty string`
+        );
+      }
+    });
+  }
+  function validateSpec4(data, spec) {
+    validateData2(data);
+    validatePlainObject2(spec, "spec");
+    validateSupportedFields(spec, supportedFields2.spec, "spec");
+    validateSelector(spec.studyId, "spec.studyId");
+    validateSelector(spec.groupLevel, "spec.groupLevel");
+    validateSelector(spec.groupId, "spec.groupId");
+    validateSelector(spec.snapshotDate, "spec.snapshotDate");
+    if (spec.layout !== void 0 && !layouts2.includes(spec.layout)) {
+      throw new Error("spec.layout must be 'list' or 'header'");
+    }
+    validateFields(spec.fields);
+    validateLabels2(spec.labels);
+    validateFormat(spec.format);
+    validateUnavailable(spec.unavailable);
+  }
+
+  // src/metricOverview/defaults.js
+  var defaults6 = {
+    layout: "list",
+    fields: ["Metric", "Numerator", "Denominator"],
+    // d3-format specifiers, all grouping thousands. The metric reads as a
+    // percent, as in the bar-chart header; scores keep the two decimals of the
+    // existing result tooltips.
+    format: {
+      Metric: ",.1%",
+      Numerator: ",",
+      Denominator: ",",
+      Score: ",.2f",
+      Flag: ","
+    },
+    // The dash matches the placeholder of the existing result tooltips.
+    unavailable: {
+      value: "\u2014",
+      empty: "No data"
+    }
+  };
+  var defaults_default4 = defaults6;
+
+  // src/metricOverview/mergeSpec.js
+  function mergeSpec4(spec) {
+    return {
+      studyId: spec.studyId,
+      groupLevel: spec.groupLevel,
+      groupId: spec.groupId,
+      snapshotDate: spec.snapshotDate,
+      layout: spec.layout ?? defaults_default4.layout,
+      fields: [...spec.fields ?? defaults_default4.fields],
+      labels: { ...spec.labels },
+      format: { ...defaults_default4.format, ...spec.format },
+      unavailable: { ...defaults_default4.unavailable, ...spec.unavailable }
+    };
+  }
+
+  // src/metricOverview/selectRow.js
+  var matches = (value, selector) => selector === void 0 || String(value) === String(selector);
+  function selectRow(results, { studyId, groupLevel, groupId, snapshotDate }) {
+    const matching = results.filter(
+      (row) => matches(row.StudyID, studyId) && matches(row.GroupLevel, groupLevel) && matches(row.GroupID, groupId) && matches(row.SnapshotDate, snapshotDate)
+    );
+    if (matching.length > 1) {
+      throw new Error(
+        `${matching.length} results rows match; set spec.studyId, spec.groupLevel, spec.groupId and/or spec.snapshotDate to choose one`
+      );
+    }
+    return matching[0] ?? null;
+  }
+
+  // src/metricOverview/describeField.js
+  var metricLabelColumns = ["Metric", "Numerator", "Denominator", "Score"];
+  var isBlank2 = (value) => typeof value === "string" && value.trim() === "";
+  function resolveLabel(field, metric, spec) {
+    if (spec.labels[field] !== void 0) return spec.labels[field];
+    const label = metric[field];
+    const named2 = metricLabelColumns.includes(field) && typeof label === "string" && !isBlank2(label) && label !== "NA";
+    return named2 ? label : columnTitle(field);
+  }
+  function toNumber2(value) {
+    if (typeof value === "number") return value;
+    if (typeof value === "string" && !isBlank2(value)) return Number(value);
+    return NaN;
+  }
+  function formatValue(value, specifier) {
+    if (specifier !== void 0) {
+      const number = toNumber2(value);
+      return Number.isFinite(number) ? format(specifier)(number) : null;
+    }
+    if (typeof value === "number") {
+      return Number.isFinite(value) ? String(value) : null;
+    }
+    return typeof value === "string" && !isBlank2(value) ? value : null;
+  }
+  function describeField(field, row, metric, spec) {
+    const text = formatValue(row[field], spec.format[field]);
+    return {
+      field,
+      label: resolveLabel(field, metric, spec),
+      text: text ?? spec.unavailable.value,
+      available: text !== null
+    };
+  }
+
+  // src/metricOverview/makeElement.js
+  function makeElement(tag, className, text) {
+    const el = document.createElement(tag);
+    el.className = className;
+    if (text !== void 0) el.textContent = text;
+    return el;
+  }
+
+  // src/metricOverview/header.js
+  var block = "gsm-metric-header";
+  var VISUALLY_HIDDEN = {
+    position: "absolute",
+    width: "1px",
+    height: "1px",
+    margin: "-1px",
+    padding: "0",
+    border: "0",
+    overflow: "hidden",
+    clip: "rect(0, 0, 0, 0)",
+    whiteSpace: "nowrap"
+  };
+  function structureHeader(row, metric, spec) {
+    const value = describeField("Metric", row ?? {}, metric, spec);
+    const name = value.label;
+    if (row === null) {
+      const emptyText = spec.unavailable.empty;
+      return {
+        state: "empty",
+        name,
+        emptyText,
+        label: `${name}: ${emptyText}`
+      };
+    }
+    const numerator = describeField("Numerator", row, metric, spec);
+    const denominator = describeField("Denominator", row, metric, spec);
+    return {
+      state: "ok",
+      name,
+      value,
+      numerator,
+      denominator,
+      label: [value, numerator, denominator].map((part2) => `${part2.label}: ${part2.text}`).join("; ")
+    };
+  }
+  function part(element, described, title4) {
+    const el = makeElement("span", `${block}__${element}`, described.text);
+    if (title4 !== void 0) el.title = title4;
+    if (!described.available) el.dataset.state = "unavailable";
+    return el;
+  }
+  function revealOnFocus(el, labels) {
+    const hide = () => Object.assign(labels.style, VISUALLY_HIDDEN);
+    hide();
+    el.tabIndex = 0;
+    el.addEventListener("focus", () => labels.removeAttribute("style"));
+    el.addEventListener("blur", hide);
+  }
+  function renderHeader(header) {
+    const el = makeElement("div", block);
+    el.dataset.state = header.state;
+    el.setAttribute("role", "img");
+    el.setAttribute("aria-label", header.label);
+    el.append(makeElement("span", `${block}__name`, header.name), " ");
+    if (header.state === "empty") {
+      el.append(makeElement("span", `${block}__empty`, header.emptyText));
+      return el;
+    }
+    const fraction = makeElement("span", `${block}__fraction`);
+    fraction.append(
+      part("numerator", header.numerator, header.numerator.label),
+      " / ",
+      part("denominator", header.denominator, header.denominator.label)
+    );
+    const labels = makeElement(
+      "span",
+      `${block}__labels`,
+      `${header.numerator.label} / ${header.denominator.label}`
+    );
+    revealOnFocus(el, labels);
+    el.append(part("value", header.value), " ", fraction, " ", labels);
+    return el;
+  }
+
+  // src/metricOverview/list.js
+  var block2 = "gsm-metric-overview";
+  function structureList(row, metric, spec) {
+    const name = describeField("Metric", {}, metric, spec).label;
+    if (row === null) {
+      return {
+        state: "empty",
+        name,
+        emptyText: spec.unavailable.empty,
+        fields: []
+      };
+    }
+    return {
+      state: "ok",
+      name,
+      fields: spec.fields.map(
+        (field) => describeField(field, row, metric, spec)
+      )
+    };
+  }
+  function renderList(list) {
+    if (list.state === "empty") {
+      return makeElement("p", `${block2}__empty`, list.emptyText);
+    }
+    const dl = makeElement("dl", `${block2}__fields`);
+    list.fields.forEach(({ field, label, text, available }) => {
+      const item = makeElement("div", `${block2}__field`);
+      item.dataset.field = field;
+      if (!available) item.dataset.state = "unavailable";
+      item.append(
+        makeElement("dt", `${block2}__label`, label),
+        makeElement("dd", `${block2}__value`, text)
+      );
+      dl.append(item);
+    });
+    return dl;
+  }
+
+  // src/metricOverview.js
+  var block3 = "gsm-metric-overview";
+  function metricOverview(element = "body", data, spec = {}) {
+    validateSpec4(data, spec);
+    let el = element;
+    if (typeof el === "string") {
+      el = document.querySelector(el);
+      if (!el) {
+        throw new Error(
+          `metricOverview: could not find element matching "${element}"`
+        );
+      }
+    }
+    const merged = mergeSpec4(spec);
+    const row = selectRow(data.results, merged);
+    const root2 = makeElement("div", block3);
+    root2.dataset.layout = merged.layout;
+    if (merged.layout === "header") {
+      const header = structureHeader(row, data.metric, merged);
+      root2.dataset.state = header.state;
+      root2.append(renderHeader(header));
+    } else {
+      const list = structureList(row, data.metric, merged);
+      root2.dataset.state = list.state;
+      root2.setAttribute("role", "group");
+      root2.setAttribute("aria-label", list.name);
+      root2.append(renderList(list));
+    }
+    const previous = [...el.children].find(
+      (child) => child.classList.contains(block3)
+    );
+    if (previous) previous.replaceWith(root2);
+    else el.append(root2);
+    return root2;
+  }
+
+  // src/metricDistribution/makeHeader.js
+  var FALLBACK_LABELS = { Numerator: "n", Denominator: "N" };
+  function fallbackLabels(metric) {
+    return Object.fromEntries(
+      Object.entries(FALLBACK_LABELS).filter(
+        ([field]) => !isNamed(metric[field])
+      )
+    );
+  }
+  function makeHeader({ metric, result }, header = {}) {
+    if (header.labels !== void 0 && !isPlainObject(header.labels)) {
+      throw new Error("spec.header.labels must be a plain object");
+    }
+    try {
+      return metricOverview(
+        document.createElement("div"),
+        {
+          results: result === void 0 || result === null ? [] : [result],
+          metric
+        },
+        {
+          ...header,
+          layout: "header",
+          labels: { ...fallbackLabels(metric), ...header.labels }
+        }
+      );
+    } catch (error) {
+      throw new Error(error.message.replace(/^spec\./, "spec.header."));
+    }
+  }
+
+  // src/metricDistribution/makeSection.js
+  var FORMATTERS = {
+    count: formatCount,
+    percent: formatPercent,
+    percentOfDenominator: formatPercent
+  };
+  var BAR_HEIGHT = "8px";
+  var VISUALLY_HIDDEN2 = {
+    position: "absolute",
+    width: "1px",
+    height: "1px",
+    margin: "-1px",
+    padding: "0",
+    border: "0",
+    overflow: "hidden",
+    clip: "rect(0, 0, 0, 0)",
+    "white-space": "nowrap"
+  };
+  function appendMessage(parent, text) {
+    return parent.append("p").classed("metric-distribution--message", true).style("margin", "0").style("color", TEXT_COLORS.muted).text(text);
+  }
+  function appendHeaderRow(table, columns) {
+    const row = table.append("thead").append("tr");
+    row.append("th").attr("scope", "col");
+    columns.forEach(({ label }) => {
+      row.append("th").attr("scope", "col").style("padding-left", "12px").style("text-align", "right").style("font-weight", "normal").style("font-size", "0.85em").style("color", TEXT_COLORS.muted).text(label);
+    });
+  }
+  function appendBarRow(tbody, bar2, columns) {
+    const row = tbody.append("tr").attr("data-kind", bar2.kind).attr("title", `${bar2.label}: ${bar2.description}`);
+    const labelCell = row.append("th").attr("scope", "row").style("width", "100%").style("padding", "3px 0").style("text-align", "left").style("font-weight", "normal").style("font-style", bar2.kind === "category" ? null : "italic").attr("tabindex", 0);
+    labelCell.append("span").classed("metric-distribution--label", true).text(bar2.label);
+    const description = labelCell.append("span").classed("metric-distribution--description", true).text(`: ${bar2.description}`);
+    const hide = (hidden) => Object.entries(VISUALLY_HIDDEN2).forEach(
+      ([property, value]) => description.style(property, hidden ? value : null)
+    );
+    hide(true);
+    labelCell.on("focus", () => hide(false)).on("blur", () => hide(true));
+    labelCell.append("div").classed("metric-distribution--track", true).attr("aria-hidden", "true").style("margin-top", "2px").style("background", "#f0f0f0").style("border-radius", "0 4px 4px 0").append("div").classed("metric-distribution--bar", true).style("width", `${Number((bar2.width * 100).toFixed(2))}%`).style("height", BAR_HEIGHT).style("border-radius", "0 4px 4px 0").style("background-color", bar2.color);
+    columns.forEach(({ value }) => {
+      row.append("td").attr("data-value", value).style("padding", "3px 0 3px 12px").style("vertical-align", "top").style("text-align", "right").style("white-space", "nowrap").style("font-variant-numeric", "tabular-nums").text(FORMATTERS[value](bar2[value]));
+    });
+  }
+  function makeSection(root2, section) {
+    const container = select_default2(root2).append("div").classed("metric-distribution--section", true).attr("data-source", section.source).attr("data-variable", section.variable);
+    container.append("div").classed("metric-distribution--title", true).style("font-weight", "600").style("margin-bottom", "4px").text(section.title);
+    if (section.empty) {
+      appendMessage(container, MESSAGES.emptySection);
+      return container;
+    }
+    const table = container.append("table").attr(
+      "aria-label",
+      section.title.trim() === "" ? section.variable : section.title
+    ).style("width", "100%").style("border-collapse", "collapse").style("color", TEXT_COLORS.primary);
+    appendHeaderRow(table, section.columns);
+    const tbody = table.append("tbody");
+    section.bars.forEach((bar2) => appendBarRow(tbody, bar2, section.columns));
+    section.footnotes.forEach((footnote) => {
+      container.append("p").classed("metric-distribution--footnote", true).style("margin", "4px 0 0").style("font-size", "0.85em").style("color", TEXT_COLORS.muted).text(footnote);
+    });
+    return container;
+  }
+
+  // src/metricDistribution.js
+  var ROOT_CLASS = "metric-distribution";
+  function resolveElement(element) {
+    if (typeof element !== "string") return element;
+    const el = document.querySelector(element);
+    if (!el) {
+      throw new Error(
+        `metricDistribution: could not find element matching "${element}"`
+      );
+    }
+    return el;
+  }
+  function metricDistribution(element = "body", data = {}, spec = {}) {
+    validateData(data);
+    validateSpec3(spec);
+    const el = resolveElement(element);
+    const display = { ...data, result: normalizeResult(data.result) };
+    const header = makeHeader(display, spec.header);
+    const model = structureData4(display, mergeSpec3(spec));
+    [...el.children].filter((child) => child.classList.contains(ROOT_CLASS)).forEach((child) => child.remove());
+    const root2 = select_default2(el).append("div").classed(ROOT_CLASS, true).attr("role", "group").attr("aria-label", `${data.metric.Metric} breakdowns`).attr("data-state", model.state).style("display", "flex").style("flex-direction", "column").style("gap", "12px").style("color", TEXT_COLORS.primary).node();
+    root2.append(header);
+    if (model.state === "ok") {
+      model.sections.forEach((section) => makeSection(root2, section));
+    } else {
+      appendMessage(select_default2(root2), MESSAGES[model.state]);
+    }
+    return root2;
+  }
+
   // src/points/tooltipFormat.js
   var STRUCTURED_FIELDS = /* @__PURE__ */ new Set(["x", "y", "color", "key", "_color", "_key"]);
   var COLOR_FIELDS = /* @__PURE__ */ new Set(["color", "_color"]);
@@ -28259,7 +29544,7 @@ var gsmViz = (() => {
   );
 
   // src/points/validateSpec.js
-  var supportedFields = {
+  var supportedFields3 = {
     spec: [
       "mapping",
       "scales",
@@ -28275,7 +29560,7 @@ var gsmViz = (() => {
     scales: ["x", "y", "color", "size", "opacity", "shape"],
     scale: ["type", "label", "range", "beginAtZero", "breaks", "labels"],
     colorScale: ["colors", "palette", "order", "label"],
-    continuousAestheticScale: ["range"],
+    continuousAestheticScale: ["range", "domain"],
     shapeScale: ["values", "order", "label"],
     labels: ["title", "caption", "description"],
     annotations: ["referenceLines", "lines", "labels"],
@@ -28380,7 +29665,7 @@ var gsmViz = (() => {
     zoom: ["enabled", "mode", "pan", "wheel", "pinch"],
     theme: ["maintainAspectRatio", "animation"]
   };
-  function isPlainObject(value) {
+  function isPlainObject3(value) {
     if (value === null || typeof value !== "object" || Array.isArray(value)) {
       return false;
     }
@@ -28408,10 +29693,10 @@ var gsmViz = (() => {
   function validateShapeScale(scale) {
     if (scale === void 0) return;
     const path = "spec.scales.shape";
-    validatePlainObject(scale, path);
-    validateSupportedFields(scale, supportedFields.shapeScale, path);
+    validatePlainObject3(scale, path);
+    validateSupportedFields2(scale, supportedFields3.shapeScale, path);
     if (scale.values !== void 0) {
-      validatePlainObject(scale.values, `${path}.values`);
+      validatePlainObject3(scale.values, `${path}.values`);
       Object.entries(scale.values).forEach(([level, pointStyle]) => {
         if (!POINT_STYLES.includes(pointStyle)) {
           throw new Error(
@@ -28427,12 +29712,12 @@ var gsmViz = (() => {
       throw new Error(`${path}.label must be a string or null`);
     }
   }
-  function validatePlainObject(value, path) {
-    if (!isPlainObject(value)) {
+  function validatePlainObject3(value, path) {
+    if (!isPlainObject3(value)) {
       throw new Error(`${path} must be a plain object`);
     }
   }
-  function validateSupportedFields(value, fields, path) {
+  function validateSupportedFields2(value, fields, path) {
     const unsupported = Object.keys(value).find(
       (field) => !fields.includes(field)
     );
@@ -28476,8 +29761,8 @@ var gsmViz = (() => {
     }
     referenceLines3.forEach((line, index3) => {
       const path = `spec.annotations.referenceLines[${index3}]`;
-      validatePlainObject(line, path);
-      validateSupportedFields(line, supportedFields.referenceLine, path);
+      validatePlainObject3(line, path);
+      validateSupportedFields2(line, supportedFields3.referenceLine, path);
       if (!["x", "y"].includes(line.axis)) {
         throw new Error(`${path}.axis must be 'x' or 'y'`);
       }
@@ -28506,15 +29791,15 @@ var gsmViz = (() => {
   }
   function validateAnnotationLine(line, index3) {
     const path = `spec.annotations.lines[${index3}]`;
-    validatePlainObject(line, path);
-    validateSupportedFields(line, supportedFields.annotationLine, path);
+    validatePlainObject3(line, path);
+    validateSupportedFields2(line, supportedFields3.annotationLine, path);
     if (!Array.isArray(line.data)) {
       throw new Error(`${path}.data must be an array`);
     }
-    validatePlainObject(line.mapping, `${path}.mapping`);
-    validateSupportedFields(
+    validatePlainObject3(line.mapping, `${path}.mapping`);
+    validateSupportedFields2(
       line.mapping,
-      supportedFields.annotationLineMapping,
+      supportedFields3.annotationLineMapping,
       `${path}.mapping`
     );
     ["x", "y"].forEach(
@@ -28534,7 +29819,7 @@ var gsmViz = (() => {
     }
     validateColor(line.color, `${path}.color`);
     if (line.colors !== void 0) {
-      validatePlainObject(line.colors, `${path}.colors`);
+      validatePlainObject3(line.colors, `${path}.colors`);
       Object.entries(line.colors).forEach(
         ([level, color3]) => validateRequiredColor(color3, `${path}.colors.${level}`)
       );
@@ -28575,8 +29860,8 @@ var gsmViz = (() => {
   }
   function validatePointLabelFont(font, path) {
     if (font === void 0) return;
-    validatePlainObject(font, path);
-    validateSupportedFields(font, supportedFields.pointLabelFont, path);
+    validatePlainObject3(font, path);
+    validateSupportedFields2(font, supportedFields3.pointLabelFont, path);
     ["family", "style"].forEach((field) => {
       if (font[field] !== void 0) {
         validateNonEmptyString(font[field], `${path}.${field}`);
@@ -28599,17 +29884,17 @@ var gsmViz = (() => {
   function validatePointLabels(labels, data) {
     if (labels === void 0) return;
     const labelsPath = "spec.annotations.labels";
-    validatePlainObject(labels, labelsPath);
-    validateSupportedFields(
+    validatePlainObject3(labels, labelsPath);
+    validateSupportedFields2(
       labels,
-      supportedFields.annotationLabels,
+      supportedFields3.annotationLabels,
       labelsPath
     );
     const point = labels.point;
     if (point === void 0 || point === null || point === false) return;
     const path = `${labelsPath}.point`;
-    validatePlainObject(point, path);
-    validateSupportedFields(point, supportedFields.pointLabel, path);
+    validatePlainObject3(point, path);
+    validateSupportedFields2(point, supportedFields3.pointLabel, path);
     validateNonEmptyString(point.field, `${path}.field`);
     if (point.display !== void 0 && typeof point.display !== "boolean" && typeof point.display !== "function" && (typeof point.display !== "string" || point.display.trim().length === 0)) {
       throw new Error(
@@ -28650,10 +29935,10 @@ var gsmViz = (() => {
   }
   function validateAnnotations(annotations5, spec) {
     if (annotations5 === void 0) return;
-    validatePlainObject(annotations5, "spec.annotations");
-    validateSupportedFields(
+    validatePlainObject3(annotations5, "spec.annotations");
+    validateSupportedFields2(
       annotations5,
-      supportedFields.annotations,
+      supportedFields3.annotations,
       "spec.annotations"
     );
     validateReferenceLines(annotations5.referenceLines, spec);
@@ -28675,8 +29960,8 @@ var gsmViz = (() => {
       return;
     }
     const path = `spec.scales.${axis}`;
-    validatePlainObject(scale, path);
-    validateSupportedFields(scale, supportedFields.scale, path);
+    validatePlainObject3(scale, path);
+    validateSupportedFields2(scale, supportedFields3.scale, path);
     if (scale.type !== void 0 && !["linear", "log"].includes(scale.type)) {
       throw new Error(`${path}.type must be 'linear' or 'log'`);
     }
@@ -28745,10 +30030,10 @@ var gsmViz = (() => {
       return;
     }
     const path = "spec.scales.color";
-    validatePlainObject(scale, path);
-    validateSupportedFields(scale, supportedFields.colorScale, path);
+    validatePlainObject3(scale, path);
+    validateSupportedFields2(scale, supportedFields3.colorScale, path);
     if (scale.colors !== void 0) {
-      validatePlainObject(scale.colors, `${path}.colors`);
+      validatePlainObject3(scale.colors, `${path}.colors`);
       Object.entries(scale.colors).forEach(([level, color3]) => {
         if (typeof color3 !== "string" || color3.trim().length === 0) {
           throw new Error(
@@ -28770,21 +30055,25 @@ var gsmViz = (() => {
       });
     }
     if (scale.order !== void 0) {
-      validateDiscreteOrder(scale.order, `${path}.order`, String);
+      validateDiscreteOrder(scale.order, `${path}.order`);
     }
     if (scale.label !== void 0 && scale.label !== null && typeof scale.label !== "string") {
       throw new Error(`${path}.label must be a string or null`);
     }
   }
-  function validateContinuousAestheticScale(scale, aesthetic) {
-    if (scale === void 0) return;
-    const path = `spec.scales.${aesthetic}`;
-    validatePlainObject(scale, path);
-    validateSupportedFields(
-      scale,
-      supportedFields.continuousAestheticScale,
-      path
-    );
+  function validateDomain(scale, aesthetic, path) {
+    if (scale.domain === void 0) return;
+    if (!Array.isArray(scale.domain) || scale.domain.length !== 2 || !Number.isFinite(scale.domain[0]) || !Number.isFinite(scale.domain[1])) {
+      throw new Error(`${path}.domain must contain two finite numbers`);
+    }
+    if (aesthetic === "size" && scale.domain.some((value) => value < 0)) {
+      throw new Error(`${path}.domain values must not be negative`);
+    }
+    if (scale.domain[0] > scale.domain[1]) {
+      throw new Error(`${path}.domain values must not be decreasing`);
+    }
+  }
+  function validateRange(scale, aesthetic, path) {
     if (!Array.isArray(scale.range) || scale.range.length !== 2 || !scale.range.every(Number.isFinite)) {
       throw new Error(`${path}.range must contain two finite numbers`);
     }
@@ -28798,17 +30087,31 @@ var gsmViz = (() => {
       throw new Error(`${path}.range values must be strictly increasing`);
     }
   }
+  function validateContinuousAestheticScale(scale, aesthetic) {
+    if (scale === void 0) return;
+    const path = `spec.scales.${aesthetic}`;
+    validatePlainObject3(scale, path);
+    validateSupportedFields2(
+      scale,
+      supportedFields3.continuousAestheticScale,
+      path
+    );
+    if (scale.range !== void 0 || scale.domain === void 0) {
+      validateRange(scale, aesthetic, path);
+    }
+    validateDomain(scale, aesthetic, path);
+  }
   function validateCallbacks(callbacks) {
     if (callbacks === void 0) {
       return;
     }
-    validatePlainObject(callbacks, "spec.callbacks");
-    validateSupportedFields(
+    validatePlainObject3(callbacks, "spec.callbacks");
+    validateSupportedFields2(
       callbacks,
-      supportedFields.callbacks,
+      supportedFields3.callbacks,
       "spec.callbacks"
     );
-    supportedFields.callbacks.forEach((field) => {
+    supportedFields3.callbacks.forEach((field) => {
       const callback2 = callbacks[field];
       if (callback2 !== void 0 && callback2 !== null && typeof callback2 !== "function") {
         throw new Error(
@@ -28821,10 +30124,10 @@ var gsmViz = (() => {
     if (selection2 === void 0) {
       return;
     }
-    validatePlainObject(selection2, "spec.selection");
-    validateSupportedFields(
+    validatePlainObject3(selection2, "spec.selection");
+    validateSupportedFields2(
       selection2,
-      supportedFields.selection,
+      supportedFields3.selection,
       "spec.selection"
     );
     ["enabled", "multiple"].forEach((field) => {
@@ -28842,9 +30145,9 @@ var gsmViz = (() => {
     if (theme === void 0) {
       return;
     }
-    validatePlainObject(theme, "spec.theme");
-    validateSupportedFields(theme, supportedFields.theme, "spec.theme");
-    supportedFields.theme.forEach((field) => {
+    validatePlainObject3(theme, "spec.theme");
+    validateSupportedFields2(theme, supportedFields3.theme, "spec.theme");
+    supportedFields3.theme.forEach((field) => {
       if (theme[field] !== void 0 && typeof theme[field] !== "boolean") {
         throw new Error(`spec.theme.${field} must be a boolean`);
       }
@@ -28854,8 +30157,8 @@ var gsmViz = (() => {
     if (zoom2 === void 0) {
       return;
     }
-    validatePlainObject(zoom2, "spec.zoom");
-    validateSupportedFields(zoom2, supportedFields.zoom, "spec.zoom");
+    validatePlainObject3(zoom2, "spec.zoom");
+    validateSupportedFields2(zoom2, supportedFields3.zoom, "spec.zoom");
     ["enabled", "pan", "wheel", "pinch"].forEach((field) => {
       if (zoom2[field] !== void 0 && typeof zoom2[field] !== "boolean") {
         throw new Error(`spec.zoom.${field} must be a boolean`);
@@ -28865,7 +30168,7 @@ var gsmViz = (() => {
       throw new Error("spec.zoom.mode must be 'x', 'y', or 'xy'");
     }
   }
-  function validateSpec3(data, spec) {
+  function validateSpec5(data, spec) {
     if (data === void 0 || data === null) {
       throw new Error("data is required");
     }
@@ -28875,15 +30178,15 @@ var gsmViz = (() => {
     if (spec === void 0 || spec === null) {
       throw new Error("spec is required");
     }
-    validatePlainObject(spec, "spec");
-    validateSupportedFields(spec, supportedFields.spec, "spec");
+    validatePlainObject3(spec, "spec");
+    validateSupportedFields2(spec, supportedFields3.spec, "spec");
     if (spec.mapping === void 0 || spec.mapping === null) {
       throw new Error("spec.mapping is required");
     }
-    validatePlainObject(spec.mapping, "spec.mapping");
-    validateSupportedFields(
+    validatePlainObject3(spec.mapping, "spec.mapping");
+    validateSupportedFields2(
       spec.mapping,
-      supportedFields.mapping,
+      supportedFields3.mapping,
       "spec.mapping"
     );
     validateRequiredMapping(spec.mapping, "x");
@@ -28906,10 +30209,10 @@ var gsmViz = (() => {
       }
     });
     if (spec.scales !== void 0) {
-      validatePlainObject(spec.scales, "spec.scales");
-      validateSupportedFields(
+      validatePlainObject3(spec.scales, "spec.scales");
+      validateSupportedFields2(
         spec.scales,
-        supportedFields.scales,
+        supportedFields3.scales,
         "spec.scales"
       );
       validateScale(spec.scales.x, "x");
@@ -28920,22 +30223,22 @@ var gsmViz = (() => {
       validateShapeScale(spec.scales.shape);
     }
     if (spec.labels !== void 0) {
-      validatePlainObject(spec.labels, "spec.labels");
-      validateSupportedFields(
+      validatePlainObject3(spec.labels, "spec.labels");
+      validateSupportedFields2(
         spec.labels,
-        supportedFields.labels,
+        supportedFields3.labels,
         "spec.labels"
       );
-      supportedFields.labels.forEach((field) => {
+      supportedFields3.labels.forEach((field) => {
         validateOptionalString(spec.labels[field], `spec.labels.${field}`);
       });
     }
     validateAnnotations(spec.annotations, { ...spec, data });
     if (spec.tooltip !== void 0) {
-      validatePlainObject(spec.tooltip, "spec.tooltip");
-      validateSupportedFields(
+      validatePlainObject3(spec.tooltip, "spec.tooltip");
+      validateSupportedFields2(
         spec.tooltip,
-        supportedFields.tooltip,
+        supportedFields3.tooltip,
         "spec.tooltip"
       );
       validateOptionalString(spec.tooltip.format, "spec.tooltip.format");
@@ -28948,13 +30251,13 @@ var gsmViz = (() => {
         );
       }
       if (spec.tooltip.callbacks !== void 0) {
-        validatePlainObject(
+        validatePlainObject3(
           spec.tooltip.callbacks,
           "spec.tooltip.callbacks"
         );
-        validateSupportedFields(
+        validateSupportedFields2(
           spec.tooltip.callbacks,
-          supportedFields.tooltipCallbacks,
+          supportedFields3.tooltipCallbacks,
           "spec.tooltip.callbacks"
         );
         Object.entries(spec.tooltip.callbacks).forEach(
@@ -28999,7 +30302,7 @@ var gsmViz = (() => {
     "#ccebc5",
     "#ffed6f"
   ];
-  var defaults5 = {
+  var defaults7 = {
     scales: {
       x: {
         type: "linear",
@@ -29024,10 +30327,12 @@ var gsmViz = (() => {
         label: void 0
       },
       size: {
-        range: [3, 12]
+        range: [3, 12],
+        domain: void 0
       },
       opacity: {
-        range: [0.25, 1]
+        range: [0.25, 1],
+        domain: void 0
       },
       shape: {
         values: {},
@@ -29073,12 +30378,12 @@ var gsmViz = (() => {
       animation: false
     }
   };
-  var defaults_default3 = defaults5;
+  var defaults_default5 = defaults7;
 
   // src/points/mergeSpec.js
-  function mergeDefaults(defaultValues, userValues = {}) {
-    return Object.keys(defaultValues).reduce((merged, field) => {
-      const value = userValues[field] === void 0 ? defaultValues[field] : userValues[field];
+  function mergeDefaults(defaultValues2, userValues = {}) {
+    return Object.keys(defaultValues2).reduce((merged, field) => {
+      const value = userValues[field] === void 0 ? defaultValues2[field] : userValues[field];
       merged[field] = Array.isArray(value) ? [...value] : value !== null && typeof value === "object" ? { ...value } : value;
       return merged;
     }, {});
@@ -29086,14 +30391,14 @@ var gsmViz = (() => {
   function mergeTooltip(tooltip5 = {}) {
     return {
       ...tooltip5,
-      ...mergeDefaults(defaults_default3.tooltip, tooltip5),
+      ...mergeDefaults(defaults_default5.tooltip, tooltip5),
       ...tooltip5.callbacks ? { callbacks: { ...tooltip5.callbacks } } : {}
     };
   }
   function mergeAnnotations(annotations5 = {}) {
-    const referenceLines3 = annotations5.referenceLines === void 0 ? defaults_default3.annotations.referenceLines : annotations5.referenceLines;
-    const lines = annotations5.lines === void 0 ? defaults_default3.annotations.lines : annotations5.lines;
-    const pointLabel = annotations5.labels?.point === void 0 ? defaults_default3.annotations.labels.point : annotations5.labels.point;
+    const referenceLines3 = annotations5.referenceLines === void 0 ? defaults_default5.annotations.referenceLines : annotations5.referenceLines;
+    const lines = annotations5.lines === void 0 ? defaults_default5.annotations.lines : annotations5.lines;
+    const pointLabel = annotations5.labels?.point === void 0 ? defaults_default5.annotations.labels.point : annotations5.labels.point;
     return {
       referenceLines: referenceLines3.map((line) => ({
         ...line,
@@ -29116,28 +30421,28 @@ var gsmViz = (() => {
       }
     };
   }
-  function mergeSpec3(data, spec) {
+  function mergeSpec5(data, spec) {
     return {
       data,
       mapping: { ...spec.mapping },
       scales: {
-        x: mergeDefaults(defaults_default3.scales.x, spec.scales?.x),
-        y: mergeDefaults(defaults_default3.scales.y, spec.scales?.y),
-        color: mergeDefaults(defaults_default3.scales.color, spec.scales?.color),
-        size: mergeDefaults(defaults_default3.scales.size, spec.scales?.size),
+        x: mergeDefaults(defaults_default5.scales.x, spec.scales?.x),
+        y: mergeDefaults(defaults_default5.scales.y, spec.scales?.y),
+        color: mergeDefaults(defaults_default5.scales.color, spec.scales?.color),
+        size: mergeDefaults(defaults_default5.scales.size, spec.scales?.size),
         opacity: mergeDefaults(
-          defaults_default3.scales.opacity,
+          defaults_default5.scales.opacity,
           spec.scales?.opacity
         ),
-        shape: mergeDefaults(defaults_default3.scales.shape, spec.scales?.shape)
+        shape: mergeDefaults(defaults_default5.scales.shape, spec.scales?.shape)
       },
-      labels: mergeDefaults(defaults_default3.labels, spec.labels),
+      labels: mergeDefaults(defaults_default5.labels, spec.labels),
       annotations: mergeAnnotations(spec.annotations),
       tooltip: mergeTooltip(spec.tooltip),
-      callbacks: mergeDefaults(defaults_default3.callbacks, spec.callbacks),
-      selection: mergeDefaults(defaults_default3.selection, spec.selection),
-      zoom: mergeDefaults(defaults_default3.zoom, spec.zoom),
-      theme: mergeDefaults(defaults_default3.theme, spec.theme)
+      callbacks: mergeDefaults(defaults_default5.callbacks, spec.callbacks),
+      selection: mergeDefaults(defaults_default5.selection, spec.selection),
+      zoom: mergeDefaults(defaults_default5.zoom, spec.zoom),
+      theme: mergeDefaults(defaults_default5.theme, spec.theme)
     };
   }
 
@@ -29187,7 +30492,8 @@ var gsmViz = (() => {
     parsed.opacity = Number((parsed.opacity * factor).toFixed(6));
     return parsed.formatRgb();
   }
-  function getDomain(points2, field) {
+  function getDomain(points2, field, configured) {
+    if (configured) return configured;
     let minimum = Infinity;
     let maximum = -Infinity;
     points2.forEach((point) => {
@@ -29199,8 +30505,8 @@ var gsmViz = (() => {
   function styleData(datasets, spec) {
     const points2 = datasets.flatMap((dataset) => dataset.data);
     if (points2.length === 0) return datasets;
-    const sizeDomain = spec.mapping.size ? getDomain(points2, "_size") : void 0;
-    const opacityDomain = spec.mapping.opacity ? getDomain(points2, "_opacity") : void 0;
+    const sizeDomain = spec.mapping.size ? getDomain(points2, "_size", spec.scales.size.domain) : void 0;
+    const opacityDomain = spec.mapping.opacity ? getDomain(points2, "_opacity", spec.scales.opacity.domain) : void 0;
     datasets.forEach((dataset) => {
       if (sizeDomain) {
         dataset.pointRadius = dataset.data.map(
@@ -29456,7 +30762,7 @@ var gsmViz = (() => {
       return dataset;
     });
   }
-  function structureData4(spec) {
+  function structureData5(spec) {
     const { data, mapping } = spec;
     const keys = /* @__PURE__ */ new Set();
     const records = data.map((row, index3) => {
@@ -29549,7 +30855,7 @@ var gsmViz = (() => {
     const palette = line.palette || defaultPalette;
     return level ? palette[index3 % palette.length] : line.color ?? DEFAULT_COLOR;
   }
-  function makeDataset(line, data, color3, label) {
+  function makeDataset(line, data, color3, label, layerIndex) {
     return {
       type: "line",
       label,
@@ -29567,6 +30873,7 @@ var gsmViz = (() => {
       pointStyle: "line",
       order: 1,
       _annotation: true,
+      _annotationLayer: layerIndex,
       _showInLegend: line.showInLegend ?? false
     };
   }
@@ -29599,7 +30906,8 @@ var gsmViz = (() => {
           line,
           records.map(({ point }) => point),
           line.color ?? line.palette?.[0] ?? DEFAULT_COLOR,
-          line.label ?? ""
+          line.label ?? "",
+          layerIndex
         )
       ];
     }
@@ -29616,7 +30924,8 @@ var gsmViz = (() => {
         line,
         groups2.get(getLevelKey2(level)) || [],
         getColor2(level, index3, line, spec.scales.color.palette),
-        label
+        label,
+        layerIndex
       );
       dataset._annotationGroup = level.value;
       dataset._annotationGroupMissing = level.missing;
@@ -29968,9 +31277,9 @@ var gsmViz = (() => {
 
   // src/points/buildState.js
   function buildState(data, spec, validated = false) {
-    if (!validated) validateSpec3(data, spec);
-    const merged = mergeSpec3(data, spec);
-    const chartData = structureData4(merged);
+    if (!validated) validateSpec5(data, spec);
+    const merged = mergeSpec5(data, spec);
+    const chartData = structureData5(merged);
     chartData.datasets.push(...structureLines(merged));
     return {
       merged,
@@ -30231,6 +31540,7 @@ var gsmViz = (() => {
     storeOriginalStyles(chart);
     const state = ensureState(chart);
     state.selection = { type: type2, values: [...values] };
+    state.tooltipSuppressed = Boolean(options?._silent);
     applySelectionStyles(chart);
     const activeKey = options?._activeKey;
     const fromKeyboard = event?.type === "keydown" && activeKey !== void 0;
@@ -30244,15 +31554,18 @@ var gsmViz = (() => {
       if (!setActivePoint(chart, activeKey)) clearActivePoint(chart);
     } else if (type2 === "point" && values.length === 1) {
       setKeyboardIndex(chart, values[0]);
-      if (!setActivePoint(chart, values[0])) clearActivePoint(chart);
+      if (state.tooltipSuppressed) clearActivePoint(chart);
+      else if (!setActivePoint(chart, values[0])) clearActivePoint(chart);
     } else {
       clearActivePoint(chart);
       delete state.keyboardIndex;
     }
     chart.update("none");
     const selection2 = getSelection2(chart);
-    announceSelection(chart, selection2);
-    if (!options?._silent) fireOnSelect2(chart, selection2, event);
+    if (!options?._silent) {
+      announceSelection(chart, selection2);
+      fireOnSelect2(chart, selection2, event);
+    }
   }
   function selectPoint(chart, values, event, options) {
     const normalized = normalizeValues(values, "selectPoint");
@@ -30300,8 +31613,10 @@ var gsmViz = (() => {
     }
     chart.update("none");
     const selection2 = getSelection2(chart);
-    announceSelection(chart, selection2);
-    if (!options?._silent) fireOnSelect2(chart, selection2, event);
+    if (!options?._silent) {
+      announceSelection(chart, selection2);
+      fireOnSelect2(chart, selection2, event);
+    }
   }
   function getSelection2(chart) {
     const selection2 = chart.data._selectionState_?.selection;
@@ -30374,6 +31689,7 @@ var gsmViz = (() => {
     if (selection2.type !== "point" || selection2.values.length !== 1) {
       return false;
     }
+    if (chart.data._selectionState_?.tooltipSuppressed) return false;
     const location = findPointLocation(chart, selection2.values[0]);
     if (!location || !chart.isDatasetVisible(location.datasetIndex)) {
       const selectedIsActive = hasLocation(chart.getActiveElements(), location) || hasLocation(chart.tooltip?.getActiveElements() || [], location);
@@ -30424,7 +31740,7 @@ var gsmViz = (() => {
     if (dataset?._annotation) return;
     const point = dataset?.data[index3];
     if (point && spec.callbacks.onClick) spec.callbacks.onClick(point, event);
-    if (chart.data._spec_ !== spec) return;
+    if (!chart.canvas || chart.data._spec_ !== spec) return;
     if (point && spec.selection.enabled) {
       togglePointSelection(chart, point._key, event);
     }
@@ -30625,7 +31941,7 @@ var gsmViz = (() => {
     return { data, spec };
   }
 
-  // src/points/rebuildChart.js
+  // src/points/datasetIdentity.js
   function encodeLevel(value, missing) {
     return missing ? ["missing"] : ["value", typeof value, String(value)];
   }
@@ -30643,6 +31959,8 @@ var gsmViz = (() => {
       ] : null
     ]);
   }
+
+  // src/points/rebuildChart.js
   function getHiddenDatasetIdentities(chart) {
     const identities = /* @__PURE__ */ new Set();
     chart.data.datasets.forEach((dataset, index3) => {
@@ -30714,7 +32032,7 @@ var gsmViz = (() => {
   }
 
   // src/points/updateSpec.js
-  function isPlainObject2(value) {
+  function isPlainObject4(value) {
     if (value === null || typeof value !== "object") return false;
     const prototype = Object.getPrototypeOf(value);
     return prototype === Object.prototype || prototype === null;
@@ -30722,24 +32040,28 @@ var gsmViz = (() => {
   function mergePartial(existing, partial) {
     return Object.keys(partial).reduce(
       (merged, key) => {
-        merged[key] = isPlainObject2(existing[key]) && isPlainObject2(partial[key]) ? mergePartial(existing[key], partial[key]) : partial[key];
+        merged[key] = isPlainObject4(existing[key]) && isPlainObject4(partial[key]) ? mergePartial(existing[key], partial[key]) : partial[key];
         return merged;
       },
       { ...existing }
     );
   }
-  function updateSpec2(chart, spec) {
-    if (!isPlainObject2(spec)) {
+  function getUpdateSpec(chart, spec) {
+    if (!isPlainObject4(spec)) {
       throw new Error("points updateSpec spec must be a plain object");
     }
     const stored = getStoredInputs(chart);
-    return rebuildChart(chart, stored.data, mergePartial(stored.spec, spec));
+    return { data: stored.data, spec: mergePartial(stored.spec, spec) };
+  }
+  function updateSpec2(chart, spec) {
+    const update = getUpdateSpec(chart, spec);
+    return rebuildChart(chart, update.data, update.spec);
   }
 
   // src/points.js
   auto_default.register(annotation, plugin);
   function points(element = "body", data = [], spec = {}) {
-    validateSpec3(data, spec);
+    validateSpec5(data, spec);
     let el = element;
     if (typeof el === "string") {
       el = document.querySelector(el);
@@ -30833,34 +32155,34 @@ var gsmViz = (() => {
 
   // src/scatterPlot/configure.js
   function configure5(_config_, _results_) {
-    const defaults6 = {};
-    defaults6.resultTooltipKeys = [
+    const defaults9 = {};
+    defaults9.resultTooltipKeys = [
       "Score",
       "Metric",
       "Numerator",
       "Denominator"
     ];
-    defaults6.GroupLevel = "Site";
-    defaults6.groupLabelKey = "InvestigatorLastName";
-    defaults6.groupParticipantCountKey = "ParticipantCount";
-    defaults6.groupTooltipKeys = null;
-    defaults6.x = "Denominator";
-    defaults6[defaults6.x] = defaults6.x;
-    defaults6.xType = "logarithmic";
-    defaults6.y = "Numerator";
-    defaults6[defaults6.y] = defaults6.y;
-    defaults6.yType = "linear";
-    defaults6.color = "Flag";
-    defaults6.hoverCallback = (datum2) => {
+    defaults9.GroupLevel = "Site";
+    defaults9.groupLabelKey = "InvestigatorLastName";
+    defaults9.groupParticipantCountKey = "ParticipantCount";
+    defaults9.groupTooltipKeys = null;
+    defaults9.x = "Denominator";
+    defaults9[defaults9.x] = defaults9.x;
+    defaults9.xType = "logarithmic";
+    defaults9.y = "Numerator";
+    defaults9[defaults9.y] = defaults9.y;
+    defaults9.yType = "linear";
+    defaults9.color = "Flag";
+    defaults9.hoverCallback = (datum2) => {
     };
-    defaults6.clickCallback = (datum2) => {
+    defaults9.clickCallback = (datum2) => {
       console.log(datum2);
     };
-    defaults6.displayTitle = false;
-    defaults6.displayLegend = true;
-    defaults6.displayTrendLine = false;
-    defaults6.maintainAspectRatio = false;
-    const config = configure2(defaults6, _config_, {
+    defaults9.displayTitle = false;
+    defaults9.displayLegend = true;
+    defaults9.displayTrendLine = false;
+    defaults9.maintainAspectRatio = false;
+    const config = configure2(defaults9, _config_, {
       selectedGroupIDs: checkSelectedGroupIDs.bind(
         null,
         _config_?.selectedGroupIDs,
@@ -31116,7 +32438,7 @@ var gsmViz = (() => {
   }
 
   // src/scatterPlot/structureData.js
-  function structureData5(_results_, config, _bounds_, _groupMetadata_ = null) {
+  function structureData6(_results_, config, _bounds_, _groupMetadata_ = null) {
     const groupMetadata = structureGroupMetadata(_groupMetadata_, config);
     const data = mutate2(_results_, config, groupMetadata);
     let datasets = [
@@ -31282,7 +32604,7 @@ var gsmViz = (() => {
   // src/scatterPlot/updateData.js
   function updateData4(chart, _results_, _config_, _bounds_, _groupMetadata_) {
     const config = updateConfig2(chart, _config_, false, false);
-    const datasets = structureData5(
+    const datasets = structureData6(
       _results_,
       config,
       _bounds_,
@@ -31299,7 +32621,7 @@ var gsmViz = (() => {
     checkInputs3(_results_, _config_, _bounds_, _groupMetadata_);
     const config = configure5(_config_, _results_);
     const canvas = addCanvas(_element_, config);
-    const datasets = structureData5(
+    const datasets = structureData6(
       _results_,
       config,
       _bounds_,
@@ -31362,21 +32684,21 @@ var gsmViz = (() => {
 
   // src/sparkline/configure.js
   function configure6(_config_, _data_, _thresholds_) {
-    const defaults6 = {};
-    defaults6.x = "SnapshotDate";
-    defaults6.xType = "category";
-    defaults6.y = "Score";
-    defaults6.yType = "linear";
-    defaults6.color = "Flag";
-    defaults6.hoverCallback = (datum2) => {
+    const defaults9 = {};
+    defaults9.x = "SnapshotDate";
+    defaults9.xType = "category";
+    defaults9.y = "Score";
+    defaults9.yType = "linear";
+    defaults9.color = "Flag";
+    defaults9.hoverCallback = (datum2) => {
     };
-    defaults6.clickCallback = (datum2) => {
+    defaults9.clickCallback = (datum2) => {
       console.log(datum2);
     };
-    defaults6.maintainAspectRatio = false;
-    defaults6.nSnapshots = 5;
-    defaults6.displayThresholds = false;
-    const config = configure2(defaults6, _config_, {
+    defaults9.maintainAspectRatio = false;
+    defaults9.nSnapshots = 5;
+    defaults9.displayThresholds = false;
+    const config = configure2(defaults9, _config_, {
       thresholds: checkThresholds.bind(null, _config_, _thresholds_)
     });
     config.annotation = ["Metric", "Score"].includes(config.y) ? "Numerator" : config.y;
@@ -31434,7 +32756,7 @@ var gsmViz = (() => {
   }
 
   // src/sparkline/structureData.js
-  function structureData6(_data_, config) {
+  function structureData7(_data_, config) {
     const data = mutate3(_data_, config);
     const labels = data.map((d) => d.SnapshotDate);
     const pointBackgroundColor = data.map((d, i) => {
@@ -31593,7 +32915,7 @@ var gsmViz = (() => {
   // src/sparkline/updateData.js
   function updateData5(chart, _data_, _config_) {
     chart.data.config = updateConfig3(chart, _config_);
-    chart.data.datasets = structureData6(_data_, chart.data.config);
+    chart.data.datasets = structureData7(_data_, chart.data.config);
     chart.options.plugins = getPlugins5(
       chart.data.config,
       chart.data.datasets[0].data
@@ -31610,7 +32932,7 @@ var gsmViz = (() => {
     checkInputs4(_results_, _config_, _thresholds_);
     const config = configure6(_config_, _results_, _thresholds_);
     const canvas = addCanvas(_element_, config);
-    const datasets = structureData6(_results_, config);
+    const datasets = structureData7(_results_, config);
     const options = {
       animation: false,
       layout: {
@@ -31682,41 +33004,129 @@ var gsmViz = (() => {
     }
   }
 
+  // src/timeSeries/isStudyMetric.js
+  function isStudyMetric(config) {
+    return config.GroupLevel === "Study" && config.y === "Metric";
+  }
+
+  // src/timeSeries/compileMetricFormat.js
+  var NUMERIC_SCALES = ["linear", "logarithmic"];
+  function compileMetricFormat(config) {
+    const { metricFormat } = config;
+    if (metricFormat === null) return null;
+    if (typeof metricFormat !== "string")
+      throw new Error(
+        `timeSeries: metricFormat must be a d3 format string, but received ${typeof metricFormat}.`
+      );
+    let formatter2;
+    try {
+      formatter2 = format(metricFormat);
+    } catch {
+      throw new Error(
+        `timeSeries: metricFormat "${metricFormat}" is not a valid d3 format specifier.`
+      );
+    }
+    if (!isStudyMetric(config)) return null;
+    if (!NUMERIC_SCALES.includes(config.yType))
+      throw new Error(
+        `timeSeries: metricFormat needs a numeric y-axis (yType 'linear' or 'logarithmic'), but yType is "${config.yType}".`
+      );
+    return formatter2;
+  }
+
+  // src/timeSeries/checkTheme.js
+  function isPlainObject5(value) {
+    if (value === null || typeof value !== "object" || Array.isArray(value))
+      return false;
+    const prototype = Object.getPrototypeOf(value);
+    return prototype === Object.prototype || prototype === null;
+  }
+  var isText = (value) => typeof value === "string" && value.trim() !== "";
+  var isSize = (value) => Number.isFinite(value) && value >= 0;
+  var isFontSize = (value) => Number.isFinite(value) && value > 0;
+  var TEXT = ["a non-empty string", isText];
+  var SIZE = ["a number of at least 0", isSize];
+  var FONT_SIZE = ["a number greater than 0", isFontSize];
+  var TOOLTIP_RULES = {
+    backgroundColor: TEXT,
+    borderColor: TEXT,
+    textColor: TEXT
+  };
+  var RULES = {
+    lineColor: TEXT,
+    lineWidth: SIZE,
+    pointColor: TEXT,
+    pointRadius: SIZE,
+    textColor: TEXT,
+    gridColor: TEXT,
+    fontFamily: TEXT,
+    fontSize: FONT_SIZE,
+    titleFontSize: FONT_SIZE,
+    tooltip: ["a plain object", isPlainObject5, TOOLTIP_RULES],
+    backgroundColor: TEXT
+  };
+  function checkKeys(path, object, rules) {
+    return Object.entries(object).reduce((checked, [key, value]) => {
+      if (!Object.prototype.hasOwnProperty.call(rules, key))
+        throw new Error(
+          `timeSeries: ${path}.${key} is not a theme option. Use one of: ${Object.keys(
+            rules
+          ).join(", ")}.`
+        );
+      if (value === null || value === void 0) return checked;
+      const [description, isValid, nestedRules] = rules[key];
+      if (!isValid(value))
+        throw new Error(
+          `timeSeries: ${path}.${key} must be ${description}.`
+        );
+      checked[key] = nestedRules ? checkKeys(`${path}.${key}`, value, nestedRules) : value;
+      return checked;
+    }, {});
+  }
+  function checkTheme(theme) {
+    if (theme === null || theme === void 0) return {};
+    if (!isPlainObject5(theme))
+      throw new Error("timeSeries: theme must be a plain object.");
+    return checkKeys("theme", theme, RULES);
+  }
+
   // src/timeSeries/configure.js
   function configure7(_config_, _results_, _thresholds_, _intervals_) {
-    const defaults6 = {};
-    defaults6.resultTooltipKeys = [
+    const defaults9 = {};
+    defaults9.resultTooltipKeys = [
       "Score",
       "Metric",
       "Numerator",
       "Denominator"
     ];
-    defaults6.GroupLevel = "Site";
-    defaults6.groupLabelKey = "InvestigatorLastName";
-    defaults6.groupParticipantCountKey = "ParticipantCount";
-    defaults6.groupTooltipKeys = null;
-    defaults6.dataType = "continuous";
-    defaults6.discreteUnit = null;
-    defaults6.distributionDisplay = "boxplot";
-    defaults6.x = "SnapshotDate";
-    defaults6.xType = "category";
-    defaults6.y = "Score";
-    defaults6.yType = "linear";
-    defaults6.color = "Flag";
-    defaults6.hoverCallback = (datum2) => {
+    defaults9.GroupLevel = "Site";
+    defaults9.groupLabelKey = "InvestigatorLastName";
+    defaults9.groupParticipantCountKey = "ParticipantCount";
+    defaults9.groupTooltipKeys = null;
+    defaults9.dataType = "continuous";
+    defaults9.discreteUnit = null;
+    defaults9.distributionDisplay = "boxplot";
+    defaults9.metricFormat = null;
+    defaults9.x = "SnapshotDate";
+    defaults9.xType = "category";
+    defaults9.y = "Score";
+    defaults9.yType = "linear";
+    defaults9.color = "Flag";
+    defaults9.hoverCallback = (datum2) => {
     };
-    defaults6.clickCallback = (datum2) => {
+    defaults9.clickCallback = (datum2) => {
       console.log(datum2);
     };
-    defaults6.aggregateLabel = "Study";
-    defaults6.annotateThreshold = _thresholds_ !== null;
-    defaults6.displayTitle = false;
-    defaults6.maintainAspectRatio = false;
+    defaults9.aggregateLabel = "Study";
+    defaults9.annotateThreshold = _thresholds_ !== null;
+    defaults9.displayLegend = true;
+    defaults9.displayTitle = false;
+    defaults9.maintainAspectRatio = false;
     if (_config_ !== null)
       _config_.variableThresholds = Array.isArray(_thresholds_) ? _thresholds_.some(
         (Threshold) => Threshold.SnapshotDate !== _thresholds_[0].SnapshotDate
       ) : false;
-    const config = configure2(defaults6, _config_, {
+    const config = configure2(defaults9, _config_, {
       selectedGroupIDs: checkSelectedGroupIDs.bind(
         null,
         _config_?.selectedGroupIDs,
@@ -31724,12 +33134,18 @@ var gsmViz = (() => {
       ),
       thresholds: checkThresholds.bind(null, _config_, _thresholds_)
     });
+    if (typeof config.displayLegend !== "boolean")
+      throw new Error(
+        `timeSeries: displayLegend must be a boolean, but received ${typeof config.displayLegend}.`
+      );
+    config.metricFormatter = compileMetricFormat(config);
+    config.theme = checkTheme(config.theme);
     config.selectedGroupDatum = updateSelectedGroupDatum(
       _results_,
       config.selectedGroupIDs
     );
     config.dataType = /flag|risk/.test(config.y) ? "discrete" : "continuous";
-    if (defaults6.dataType === "discrete")
+    if (defaults9.dataType === "discrete")
       config.discreteUnit = Object.keys(_results_[0]).includes("GroupID") ? "Metric" : "Site";
     config.xLabel = coalesce(_config_?.xLabel, "Snapshot Date");
     const discreteUnits = config.dataType === "discrete" ? `${config.discreteUnit.replace(/y$/, "ie")}s` : "";
@@ -31753,7 +33169,18 @@ var gsmViz = (() => {
     return labels;
   }
 
+  // src/timeSeries/toMetricValue.js
+  function toMetricValue(value) {
+    if (typeof value === "number") return Number.isFinite(value) ? value : null;
+    if (typeof value === "string" && value.trim() !== "") {
+      const number = Number(value);
+      return Number.isFinite(number) ? number : null;
+    }
+    return null;
+  }
+
   // src/timeSeries/structureData/mutate.js
+  var BOUNDS = ["lowerCI", "upperCI"];
   function mutate4(_results_, config, _thresholds_, _intervals_, groupMetadata = null) {
     const results = _results_.map((d) => {
       const datum2 = { ...d };
@@ -31777,6 +33204,10 @@ var gsmViz = (() => {
           (interval2) => interval2.Param === "UpCI"
         )?.Value;
       }
+      if (config.GroupLevel === "Study")
+        BOUNDS.filter((bound) => bound in datum2).forEach((bound) => {
+          datum2[bound] = toMetricValue(datum2[bound]);
+        });
       return datum2;
     }).sort((a, b) => ascending(a[config.x], b[config.x]));
     const labels = getLabels(results, config);
@@ -31869,38 +33300,40 @@ var gsmViz = (() => {
   // src/timeSeries/structureData/selectedGroupLine.js
   function selectedGroupLine(data, config, labels) {
     if (config.selectedGroupIDs.length === 0) return [null];
+    const keepGaps = isStudyMetric(config);
     const lineData = data.filter((d) => config.selectedGroupIDs.includes(d.GroupID)).map((d, i) => {
       const datum2 = { ...d };
       datum2.x = datum2[config.x];
-      datum2.y = +datum2[config.y];
+      datum2.y = keepGaps ? toMetricValue(datum2[config.y]) : +datum2[config.y];
       return datum2;
     });
-    const color3 = "black";
-    const backgroundColor4 = color2(color3);
-    backgroundColor4.opacity = 0.5;
-    const borderColor4 = color2(color3);
-    borderColor4.opacity = 0.5;
+    const { lineColor, lineWidth, pointColor, pointRadius } = config.theme;
+    const defaultLineColor = color2("black");
+    defaultLineColor.opacity = 0.5;
+    const lineStroke = lineColor ?? defaultLineColor;
     const datasets = config.selectedGroupIDs.map((GroupID) => {
       return {
         data: lineData.filter((d) => d.GroupID === GroupID),
         backgroundColor: function(d) {
           if (d.element === void 0) {
-            return backgroundColor4;
+            return lineStroke;
           }
-          const color4 = colorScheme_default.find(
-            (color5) => falsy_default.includes(d.raw.Flag) ? color5.Flag.includes(d.raw?.Flag) : color5.Flag.includes(+d.raw?.Flag)
+          if (pointColor !== void 0) return pointColor;
+          const color3 = colorScheme_default.find(
+            (color4) => falsy_default.includes(d.raw.Flag) ? color4.Flag.includes(d.raw?.Flag) : color4.Flag.includes(+d.raw?.Flag)
           );
-          color4.rgba.opacity = 0.75;
-          return color4.rgba + "";
+          color3.rgba.opacity = 0.75;
+          return color3.rgba + "";
         },
         borderColor: function(d) {
-          return d.type === "data" ? "black" : borderColor4;
+          return d.type === "data" ? pointColor ?? "black" : lineStroke;
         },
         label: "",
         pointStyle: "circle",
         purpose: "highlight",
-        radius: 3,
-        spanGaps: true,
+        radius: pointRadius ?? 3,
+        spanGaps: !keepGaps,
+        ...lineWidth !== void 0 && { lineBorderWidth: lineWidth },
         type: "line"
       };
     });
@@ -32137,7 +33570,7 @@ var gsmViz = (() => {
   }
 
   // src/timeSeries/structureData.js
-  function structureData7(_results_, config, _thresholds_ = null, _intervals_ = null, _groupMetadata_ = null) {
+  function structureData8(_results_, config, _thresholds_ = null, _intervals_ = null, _groupMetadata_ = null) {
     const groupMetadata = structureGroupMetadata(_groupMetadata_, config);
     const { results, labels, thresholds: thresholds2, intervals } = mutate4(
       _results_,
@@ -32171,6 +33604,7 @@ var gsmViz = (() => {
           ...getThresholdLines(thresholds2, config, labels)
         ];
       } else {
+        const { lineColor, lineWidth } = config.theme;
         datasets = [
           ...selectedGroupLine(results, config, labels),
           {
@@ -32179,9 +33613,12 @@ var gsmViz = (() => {
             pointStyle: "line",
             pointStyleWidth: 24,
             boxWidth: 24,
-            backgroundColor: "rgba(0,0,0,.5)",
-            borderColor: "rgba(0,0,0,.5)",
-            borderWidth: 3
+            backgroundColor: lineColor ?? "rgba(0,0,0,.5)",
+            borderColor: lineColor ?? "rgba(0,0,0,.5)",
+            borderWidth: lineWidth ?? 3,
+            ...lineWidth !== void 0 && {
+              legendLineWidth: lineWidth
+            }
           },
           ...colorScheme_default.map((color3) => ({
             type: "bar",
@@ -32234,6 +33671,17 @@ var gsmViz = (() => {
     return datasets;
   }
 
+  // src/timeSeries/themeStyle.js
+  function defined2(values) {
+    return Object.fromEntries(
+      Object.entries(values).filter(([, value]) => value !== void 0)
+    );
+  }
+  function themeFont(theme, size, base = {}) {
+    const font = { ...base, ...defined2({ family: theme.fontFamily, size }) };
+    return Object.keys(font).length > 0 ? font : void 0;
+  }
+
   // src/timeSeries/getPlugins/annotations.js
   function annotations4(config) {
     let annotations5 = null;
@@ -32259,9 +33707,7 @@ var gsmViz = (() => {
             //    .replace(/^(.*\.\d{3})(\d+)$/, '$1')}`, //colorScheme.filter((y) => y.Flag.includes(+x.Flag))[0].description,
             display: true,
             //Math.sign(+x.Flag) === 1,
-            font: {
-              size: 12
-            }
+            font: themeFont(config.theme, void 0, { size: 12 })
           };
         }
         return annotation2;
@@ -32276,10 +33722,15 @@ var gsmViz = (() => {
     legendOrder.unshift("Confidence Interval");
     legendOrder.unshift(`${config.aggregateLabel} Average`);
     legendOrder.unshift(`${config.GroupLevel} Distribution`);
+    const labelStyle = defined2({
+      color: config.theme.textColor,
+      font: themeFont(config.theme, config.theme.fontSize)
+    });
     if (config.GroupLevel === "Study")
       return {
-        display: true,
+        display: config.displayLegend,
         labels: {
+          ...labelStyle,
           boxHeight: 7,
           filter: (legendItem, chartData) => {
             return legendItem.text !== "";
@@ -32288,7 +33739,7 @@ var gsmViz = (() => {
             return {
               datasetIndex: i,
               fillStyle: dataset.backgroundColor,
-              lineWidth: dataset.label !== "Study Average" ? 1 : 3,
+              lineWidth: dataset.legendLineWidth ?? (dataset.label !== "Study Average" ? 1 : 3),
               lineDash: dataset.borderDash,
               pointStyle: dataset.pointStyle,
               strokeStyle: dataset.borderColor,
@@ -32307,8 +33758,9 @@ var gsmViz = (() => {
       };
     else
       return {
-        display: true,
+        display: config.displayLegend,
         labels: {
+          ...labelStyle,
           boxHeight: 7,
           lineWidth: 10,
           borderWidth: 10,
@@ -32331,20 +33783,33 @@ var gsmViz = (() => {
   function title3(config) {
     return {
       display: config.displayTitle,
-      text: `${config.Metric} by ${config.GroupLevel}`
+      text: `${config.Metric} by ${config.GroupLevel}`,
+      ...defined2({
+        color: config.theme.textColor,
+        font: themeFont(config.theme, config.theme.titleFontSize)
+      })
     };
   }
 
   // src/util/formatResultTooltipContent.js
+  var isMissing = (value) => value === null || value === void 0;
+  function formatInterval({ lowerCI, upperCI }, formatValue2) {
+    if (isMissing(lowerCI) && isMissing(upperCI)) return [];
+    const formatBound = (value) => isMissing(value) ? "\u2014" : formatValue2(value);
+    return [
+      `Confidence Interval: (${formatBound(lowerCI)}, ${formatBound(
+        upperCI
+      )})`
+    ];
+  }
   function formatResultTooltipContent(data, config) {
     const datum2 = data.dataset.data[data.dataIndex];
+    const formatValue2 = config.metricFormatter ?? format(".3f");
     let content;
     if (["bar", "line", "scatter"].includes(data.dataset.type) && config.dataType !== "discrete") {
       content = config.GroupLevel === "Study" ? [
-        `${config.yLabel}: ${falsy_default.includes(datum2.Metric) ? "\u2014" : format(".3f")(datum2.Metric)}`,
-        `Confidence Interval: (${format(".3f")(
-          datum2.lowerCI
-        )}, ${format(".3f")(datum2.upperCI)})`,
+        `${config.yLabel}: ${falsy_default.includes(datum2.Metric) ? "\u2014" : formatValue2(datum2.Metric)}`,
+        ...formatInterval(datum2, formatValue2),
         `${config.Numerator}: ${format(",")(datum2.Numerator)}`,
         `${config.Denominator}: ${format(",")(
           datum2.Denominator
@@ -32374,6 +33839,8 @@ var gsmViz = (() => {
   // src/timeSeries/getPlugins/tooltip.js
   function tooltip4(config) {
     const tooltipAesthetics = getTooltipAesthetics();
+    const { theme } = config;
+    const tooltipTheme = theme.tooltip ?? {};
     return {
       callbacks: {
         label: (d) => {
@@ -32427,7 +33894,19 @@ var gsmViz = (() => {
         const isScatter = data.dataset.type === "scatter";
         return !isAnnotation && isObject2 && !(isSelected2 && isScatter);
       },
-      ...tooltipAesthetics
+      ...tooltipAesthetics,
+      ...defined2({
+        backgroundColor: tooltipTheme.backgroundColor,
+        borderColor: tooltipTheme.borderColor,
+        titleColor: tooltipTheme.textColor,
+        bodyColor: tooltipTheme.textColor
+      }),
+      titleFont: themeFont(
+        theme,
+        theme.titleFontSize,
+        tooltipAesthetics.titleFont
+      ),
+      bodyFont: themeFont(theme, theme.fontSize, tooltipAesthetics.bodyFont)
     };
   }
 
@@ -32439,7 +33918,12 @@ var gsmViz = (() => {
       },
       legend: legend4(config),
       title: title3(config),
-      tooltip: tooltip4(config)
+      tooltip: tooltip4(config),
+      ...config.theme.backgroundColor !== void 0 && {
+        customCanvasBackgroundColor: {
+          color: config.theme.backgroundColor
+        }
+      }
     };
   }
 
@@ -32450,13 +33934,33 @@ var gsmViz = (() => {
     scales2.x.type = config.xType;
     scales2.y.title.text = config.yLabel;
     scales2.y.type = config.yType;
+    if (config.metricFormatter)
+      scales2.y.ticks.callback = config.metricFormatter;
+    const { theme } = config;
+    ["x", "y"].forEach((axis) => {
+      Object.assign(
+        scales2[axis].ticks,
+        defined2({
+          color: theme.textColor,
+          font: themeFont(theme, theme.fontSize)
+        })
+      );
+      Object.assign(
+        scales2[axis].title,
+        defined2({
+          color: theme.textColor,
+          font: themeFont(theme, theme.titleFontSize)
+        })
+      );
+      Object.assign(scales2[axis].grid, defined2({ color: theme.gridColor }));
+    });
     return scales2;
   }
 
   // src/timeSeries/updateData.js
   function updateData6(chart, _results_, _config_, _thresholds_ = null, _intervals_ = null, _groupMetadata_ = null) {
     const config = configure7(_config_, _results_, _thresholds_);
-    const datasets = structureData7(
+    const datasets = structureData8(
       _results_,
       config,
       _thresholds_,
@@ -32489,7 +33993,7 @@ var gsmViz = (() => {
       this.data.config.selectedGroupIDs
     );
     this.canvas.riskSignalSelected.data = this.data.config.selectedGroupDatum;
-    this.data.datasets = structureData7(
+    this.data.datasets = structureData8(
       this.data._results_,
       this.data.config,
       this.data._thresholds_,
@@ -32510,7 +34014,7 @@ var gsmViz = (() => {
     );
     const config = configure7(_config_, _results_, _thresholds_, _intervals_);
     const canvas = addCanvas(_element_, config);
-    const datasets = structureData7(
+    const datasets = structureData8(
       _results_,
       config,
       _thresholds_,
@@ -32551,6 +34055,1256 @@ var gsmViz = (() => {
     return chart;
   }
 
+  // src/facetPoints/splitData.js
+  var MISSING_LABEL2 = "(Missing)";
+  function normalizeFacetValue(value) {
+    return value === void 0 || value === null || value === "" || typeof value === "string" && value.trim().length === 0 || typeof value === "number" && Number.isNaN(value) ? null : value;
+  }
+  function formatFacetValue(value) {
+    if (value === null) return MISSING_LABEL2;
+    return value === MISSING_LABEL2 ? JSON.stringify(value) : String(value);
+  }
+  function splitData2(data, field, order) {
+    const facets = /* @__PURE__ */ new Map();
+    const ordered = order !== void 0;
+    if (ordered) {
+      order.forEach((value) => {
+        facets.set(normalizeFacetValue(value), []);
+      });
+    }
+    data.forEach((row) => {
+      const value = normalizeFacetValue(row?.[field]);
+      if (ordered && !facets.has(value)) return;
+      if (!facets.has(value)) facets.set(value, []);
+      facets.get(value).push(row);
+    });
+    return facets;
+  }
+
+  // src/facetPoints/accessibility.js
+  function applyFacetContext(chart, state) {
+    const currentLabel = chart.canvas.getAttribute("aria-label") || "";
+    const baseLabel = currentLabel === state.label ? state.baseLabel : currentLabel;
+    const formattedFacetValue = typeof state.value === "string" ? JSON.stringify(state.value) : formatFacetValue(state.value);
+    const facetLabel = `Facet ${state.field}: ${formattedFacetValue}.`;
+    const label = baseLabel ? `${facetLabel} ${baseLabel}` : facetLabel;
+    setAccessibleLabel(chart.canvas, label);
+    chart._facetPointsAccessibility = {
+      ...state,
+      baseLabel,
+      label
+    };
+  }
+  function setFacetAccessibleLabel(chart, field, value) {
+    applyFacetContext(chart, { field, value });
+  }
+  function refreshFacetAccessibleLabel(chart) {
+    if (chart._facetPointsAccessibility) {
+      applyFacetContext(chart, chart._facetPointsAccessibility);
+    }
+  }
+
+  // src/facetPoints/facetLines.js
+  function isMissingGroup(value) {
+    return value === null || value === void 0 || value === "" || typeof value === "string" && value.trim().length === 0 || typeof value === "number" && Number.isNaN(value);
+  }
+  function isFacetAware(line, facetField) {
+    return line.data.some(
+      (row) => row !== null && row !== void 0 && Object.prototype.hasOwnProperty.call(row, facetField)
+    );
+  }
+  function validateFacetLines(lines, facetField) {
+    lines.forEach((line, lineIndex) => {
+      if (!isFacetAware(line, facetField)) return;
+      line.data.forEach((row, rowIndex) => {
+        const value = normalizeFacetValue(row?.[facetField]);
+        if (value !== null && typeof value !== "string" && (typeof value !== "number" || !Number.isFinite(value))) {
+          throw new Error(
+            `spec.annotations.lines[${lineIndex}].data[${rowIndex}].${facetField} mapped by spec.facet.field must be a string, finite number, or missing`
+          );
+        }
+      });
+    });
+  }
+  function addGroup(order, seen, value) {
+    const key = getGroupKey(value);
+    if (!seen.has(key)) {
+      seen.add(key);
+      order.push(isMissingGroup(value) ? null : value);
+    }
+  }
+  function getGroupKey(value) {
+    return isMissingGroup(value) ? "missing" : JSON.stringify([typeof value, value]);
+  }
+  function prepareFacetLines(spec, facetValues, complete = false) {
+    const { lines } = spec.annotations;
+    const { field } = spec.facet;
+    validateFacetLines(lines, field);
+    structureLines(spec);
+    const byFacet = new Map(facetValues.map((value) => [value, []]));
+    const facetAwareByFacet = new Map(facetValues.map((value) => [value, []]));
+    const common = [];
+    lines.forEach((line, lineIndex) => {
+      const facetAware = isFacetAware(line, field);
+      const partitions = facetAware ? new Map(facetValues.map((value) => [value, []])) : void 0;
+      const order = line.mapping.group ? [...line.order || []] : void 0;
+      const seenGroups = order ? new Set((line.order || []).map((value) => getGroupKey(value))) : void 0;
+      line.data.forEach((row, rowIndex) => {
+        if (facetAware) {
+          if (complete && (row === null || typeof row !== "object" || !Object.prototype.hasOwnProperty.call(row, field))) {
+            throw new Error(
+              `spec.annotations.lines[${lineIndex}].data[${rowIndex}] omits ${field} in a facet-aware layer; set ${field} to null for the missing facet or move common rows to a separate layer`
+            );
+          }
+          const partition = partitions.get(
+            normalizeFacetValue(row?.[field])
+          );
+          if (!partition) {
+            if (complete && spec.facet.order === void 0) {
+              throw new Error(
+                `spec.annotations.lines[${lineIndex}].data[${rowIndex}].${field} (${JSON.stringify(
+                  row?.[field]
+                )}) does not match any rendered facet`
+              );
+            }
+            return;
+          }
+          partition.push(row);
+        }
+        if (order) addGroup(order, seenGroups, row?.[line.mapping.group]);
+      });
+      const makeLine = (data) => ({
+        ...line,
+        ...order ? { order } : {},
+        data
+      });
+      if (facetAware) {
+        facetValues.forEach((facetValue) => {
+          const prepared = makeLine(partitions.get(facetValue));
+          byFacet.get(facetValue).push(prepared);
+          facetAwareByFacet.get(facetValue).push(prepared);
+        });
+      } else {
+        const prepared = makeLine([...line.data]);
+        common.push(prepared);
+        facetValues.forEach(
+          (facetValue) => byFacet.get(facetValue).push(prepared)
+        );
+      }
+    });
+    return { byFacet, facetAwareByFacet, common };
+  }
+
+  // src/facetPoints/buildSubSpec.js
+  function getScale(scale) {
+    return {
+      ...scale,
+      ...scale.range ? { range: [...scale.range] } : {},
+      ...scale.domain ? { domain: [...scale.domain] } : {},
+      ...scale.breaks ? { breaks: [...scale.breaks] } : {},
+      ...scale.labels ? { labels: [...scale.labels] } : {},
+      ...scale.order ? { order: [...scale.order] } : {},
+      ...scale.palette ? { palette: [...scale.palette] } : {},
+      ...scale.colors ? { colors: { ...scale.colors } } : {},
+      ...scale.values ? { values: { ...scale.values } } : {}
+    };
+  }
+  var wrappedCallbacks = /* @__PURE__ */ new WeakSet();
+  function wrapCallback(callback2, facetValue) {
+    if (!callback2) return null;
+    if (wrappedCallbacks.has(callback2)) return callback2;
+    const wrapped = (value, event) => callback2(value, facetValue, event);
+    wrappedCallbacks.add(wrapped);
+    return wrapped;
+  }
+  function getAnnotations(annotations5, preparedLines, facetValue) {
+    return {
+      ...annotations5,
+      lines: preparedLines.byFacet.get(facetValue)
+    };
+  }
+  function buildSubSpec2(facetValue, mergedSpec, globalScales, globalStyles, preparedLines = prepareFacetLines(mergedSpec, [facetValue])) {
+    const { data, facet, callbacks, ...pointsSpec } = mergedSpec;
+    const scales2 = Object.fromEntries(
+      Object.entries(mergedSpec.scales).map(([name, scale]) => [
+        name,
+        getScale(scale)
+      ])
+    );
+    if (globalScales.xMin !== void 0) {
+      scales2.x.range = [globalScales.xMin, globalScales.xMax];
+    }
+    if (globalScales.yMin !== void 0) {
+      scales2.y.range = [globalScales.yMin, globalScales.yMax];
+    }
+    scales2.color.order = [...globalStyles.colorOrder];
+    scales2.shape.order = [...globalStyles.shapeOrder];
+    if (globalStyles.sizeDomain && !scales2.size.domain) {
+      scales2.size.domain = [...globalStyles.sizeDomain];
+    }
+    if (globalStyles.opacityDomain && !scales2.opacity.domain) {
+      scales2.opacity.domain = [...globalStyles.opacityDomain];
+    }
+    return {
+      ...pointsSpec,
+      annotations: getAnnotations(
+        pointsSpec.annotations,
+        preparedLines,
+        facetValue
+      ),
+      scales: scales2,
+      callbacks: {
+        onClick: wrapCallback(callbacks.onClick, facetValue),
+        onHover: wrapCallback(callbacks.onHover, facetValue),
+        onSelect: wrapCallback(callbacks.onSelect, facetValue)
+      }
+    };
+  }
+
+  // src/facetPoints/computeGlobalScales.js
+  function collectDatasetValues(domains, datasets) {
+    datasets.forEach((dataset) => {
+      dataset.data.forEach(({ x, y }) => {
+        domains.x.push(x);
+        domains.y.push(y);
+      });
+    });
+  }
+  function collectReferenceValues(domains, spec) {
+    spec.annotations.referenceLines.forEach((line, index3) => {
+      if (!Number.isFinite(line.value)) {
+        throw new Error(
+          `spec.annotations.referenceLines[${index3}].value must be a finite number`
+        );
+      }
+      if (spec.scales[line.axis].type === "log" && line.value <= 0) {
+        throw new Error(
+          `spec.annotations.referenceLines[${index3}].value must be greater than zero for a log scale`
+        );
+      }
+      domains[line.axis].push(line.value);
+    });
+  }
+  function expandEqualDomain(value, scale) {
+    if (scale.type === "log") {
+      const factor = Math.sqrt(10);
+      const lower2 = value / factor;
+      const upper = value * factor;
+      const min4 = Number.isFinite(lower2) && lower2 > 0 && lower2 < value ? lower2 : value;
+      const max4 = Number.isFinite(upper) && upper > value ? upper : value;
+      if (min4 < max4) return [min4, max4];
+      throw new Error(`unable to derive a positive domain around ${value}`);
+    }
+    if (scale.beginAtZero && value === 0) {
+      return [0, 1];
+    }
+    const offset = Math.abs(value * 0.05) || 1;
+    const min3 = value - offset;
+    const max3 = value + offset;
+    if (Number.isFinite(min3) && Number.isFinite(max3) && min3 < max3) {
+      return [min3, max3];
+    }
+    const inner = value / 1.05;
+    if (value > 0 && inner < value) return [inner, value];
+    if (value < 0 && inner > value) return [value, inner];
+    throw new Error(`unable to derive a finite domain around ${value}`);
+  }
+  function getDomain2(values, scale) {
+    if (scale.range !== void 0) {
+      return [...scale.range];
+    }
+    const allValues = [...values, ...scale.breaks || []];
+    if (allValues.length === 0) {
+      return void 0;
+    }
+    let min3 = Infinity;
+    let max3 = -Infinity;
+    allValues.forEach((value) => {
+      min3 = Math.min(min3, value);
+      max3 = Math.max(max3, value);
+    });
+    if (scale.type === "linear" && scale.beginAtZero) {
+      min3 = Math.min(0, min3);
+      max3 = Math.max(0, max3);
+    }
+    return min3 === max3 ? expandEqualDomain(min3, scale) : [min3, max3];
+  }
+  function addDomain(result, axis, values, spec) {
+    if (spec.facet.scales[axis].free) return;
+    const scale = spec.scales[axis];
+    const domain = getDomain2([...values, ...scale.breaks], scale);
+    if (domain !== void 0) {
+      result[`${axis}Min`] = domain[0];
+      result[`${axis}Max`] = domain[1];
+    }
+  }
+  function computeGlobalScales2(facetDataMap, spec, preparedLines = prepareFacetLines(spec, [...facetDataMap.keys()])) {
+    const domains = { x: [], y: [] };
+    facetDataMap.forEach((facetData, facetValue) => {
+      const pointData = structureData5({ ...spec, data: facetData });
+      collectDatasetValues(domains, pointData.datasets);
+      const lines = preparedLines.facetAwareByFacet.get(facetValue);
+      collectDatasetValues(
+        domains,
+        structureLines({
+          ...spec,
+          annotations: { ...spec.annotations, lines }
+        })
+      );
+    });
+    if (facetDataMap.size > 0) {
+      collectDatasetValues(
+        domains,
+        structureLines({
+          ...spec,
+          annotations: {
+            ...spec.annotations,
+            lines: preparedLines.common
+          }
+        })
+      );
+    }
+    collectReferenceValues(domains, spec);
+    const result = {};
+    addDomain(result, "x", domains.x, spec);
+    addDomain(result, "y", domains.y, spec);
+    return result;
+  }
+
+  // src/facetPoints/legendIdentity.js
+  function getAnnotationOrdinal(datasets, index3) {
+    return datasets.slice(0, index3 + 1).filter((dataset) => dataset._annotation).length;
+  }
+  function getAnnotationIdentity(dataset, datasets, index3) {
+    if (!Number.isInteger(dataset._annotationLayer)) {
+      return JSON.stringify([
+        "annotation",
+        getAnnotationOrdinal(datasets, index3)
+      ]);
+    }
+    const hasGroup = Object.prototype.hasOwnProperty.call(
+      dataset,
+      "_annotationGroup"
+    );
+    const group2 = !hasGroup ? ["ungrouped"] : dataset._annotationGroupMissing ? ["group", "missing"] : ["group", typeof dataset._annotationGroup, dataset._annotationGroup];
+    return JSON.stringify(["annotation", dataset._annotationLayer, group2]);
+  }
+  function getLegendIdentity(chart, index3) {
+    const dataset = chart.data.datasets[index3];
+    const pointIdentity = getDatasetIdentity(dataset, chart.data._spec_);
+    return pointIdentity === void 0 ? getAnnotationIdentity(dataset, chart.data.datasets, index3) : pointIdentity;
+  }
+
+  // src/facetPoints/globalStyles.js
+  function getRenderedRows(facets, spec) {
+    return spec.data.filter(
+      (row) => facets.has(normalizeFacetValue(row?.[spec.facet.field]))
+    );
+  }
+  function getKey2(value) {
+    return value === null ? "missing" : JSON.stringify([typeof value, value]);
+  }
+  function isMissing2(value) {
+    return value === void 0 || value === null || typeof value === "string" && value.trim().length === 0 || typeof value === "number" && Number.isNaN(value);
+  }
+  function getObservedLevels(rows, field) {
+    return rows.map((row) => row?.[field]).map((value) => isMissing2(value) ? null : value).filter(
+      (value) => value === null || typeof value === "string" || typeof value === "number" && Number.isFinite(value)
+    );
+  }
+  function resolveOrder(order, observed) {
+    const result = [];
+    const seen = /* @__PURE__ */ new Set();
+    const add = (value) => {
+      const key = getKey2(value);
+      if (!seen.has(key)) {
+        seen.add(key);
+        result.push(value);
+      }
+    };
+    order.forEach(add);
+    observed.forEach(add);
+    return result;
+  }
+  function getRange(datasets, field) {
+    let min3 = Infinity;
+    let max3 = -Infinity;
+    datasets.forEach(
+      (dataset) => dataset.data.forEach((point) => {
+        const value = point[field];
+        if (value < min3) min3 = value;
+        if (value > max3) max3 = value;
+      })
+    );
+    return min3 === Infinity ? void 0 : [min3, max3];
+  }
+  function makeTemplate(dataset) {
+    return Object.entries(dataset).reduce((template, [key, value]) => {
+      template[key] = key === "data" ? [] : Array.isArray(value) ? value[0] : value;
+      return template;
+    }, {});
+  }
+  function resolveAestheticOrders(rows, spec) {
+    const { color: color3, shape } = spec.mapping;
+    if (color3 && shape && color3 === shape) {
+      const shared = resolveOrder(
+        [...spec.scales.color.order, ...spec.scales.shape.order],
+        getObservedLevels(rows, color3)
+      );
+      return { colorOrder: shared, shapeOrder: [...shared] };
+    }
+    return {
+      colorOrder: color3 ? resolveOrder(
+        spec.scales.color.order,
+        getObservedLevels(rows, color3)
+      ) : [...spec.scales.color.order],
+      shapeOrder: shape ? resolveOrder(
+        spec.scales.shape.order,
+        getObservedLevels(rows, shape)
+      ) : [...spec.scales.shape.order]
+    };
+  }
+  function getGlobalStyles(facets, spec) {
+    const rows = getRenderedRows(facets, spec);
+    const { colorOrder, shapeOrder } = resolveAestheticOrders(rows, spec);
+    const datasets = structureData5({
+      ...spec,
+      data: rows,
+      mapping: { ...spec.mapping, key: void 0 },
+      scales: {
+        ...spec.scales,
+        color: { ...spec.scales.color, order: colorOrder },
+        shape: { ...spec.scales.shape, order: shapeOrder }
+      }
+    }).datasets;
+    return {
+      templates: datasets.map(makeTemplate),
+      colorOrder,
+      shapeOrder,
+      ...spec.mapping.size ? {
+        sizeDomain: spec.scales.size.domain ?? getRange(datasets, "_size")
+      } : {},
+      ...spec.mapping.opacity ? {
+        opacityDomain: spec.scales.opacity.domain ?? getRange(datasets, "_opacity")
+      } : {}
+    };
+  }
+  function cloneGhost(template) {
+    return Object.entries(template).reduce(
+      (dataset, [key, value]) => {
+        dataset[key] = key === "data" ? [] : Array.isArray(value) ? [...value] : value;
+        return dataset;
+      },
+      { _facetGhost: true }
+    );
+  }
+  function applyGlobalStyles(chart, templates, hiddenIdentities = /* @__PURE__ */ new Set()) {
+    const pointDatasets = chart.data.datasets.filter(
+      (dataset) => !dataset._annotation
+    );
+    const annotationDatasets = chart.data.datasets.filter(
+      (dataset) => dataset._annotation
+    );
+    const byIdentity = /* @__PURE__ */ new Map();
+    pointDatasets.forEach((dataset) => {
+      const identity4 = getDatasetIdentity(dataset, chart.data._spec_);
+      if (byIdentity.has(identity4)) {
+        throw new Error(
+          `facetPoints found duplicate point dataset identity ${identity4}`
+        );
+      }
+      byIdentity.set(identity4, dataset);
+    });
+    const templateIdentities = new Set(
+      templates.map(
+        (template) => getDatasetIdentity(template, chart.data._spec_)
+      )
+    );
+    const unexpected = [...byIdentity.keys()].find(
+      (identity4) => !templateIdentities.has(identity4)
+    );
+    if (unexpected !== void 0) {
+      throw new Error(
+        `facetPoints could not resolve point dataset identity ${unexpected}`
+      );
+    }
+    const orderedPointDatasets = templates.map((template) => {
+      const identity4 = getDatasetIdentity(template, chart.data._spec_);
+      return byIdentity.get(identity4) || cloneGhost(template);
+    });
+    chart.data.datasets = [...orderedPointDatasets, ...annotationDatasets];
+    chart.data.datasets.forEach((_dataset, index3) => {
+      chart.setDatasetVisibility(
+        index3,
+        !hiddenIdentities.has(getLegendIdentity(chart, index3))
+      );
+    });
+    chart.update("none");
+  }
+
+  // src/facetPoints/defaults.js
+  var defaults8 = {
+    facet: {
+      field: void 0,
+      order: void 0,
+      nCol: void 0,
+      chartHeight: void 0,
+      label: {
+        position: "top",
+        font: void 0
+      },
+      scales: {
+        x: { free: false },
+        y: { free: false }
+      },
+      legend: {
+        display: true,
+        sync: true
+      }
+    }
+  };
+  var defaults_default6 = defaults8;
+
+  // src/facetPoints/mergeSpec.js
+  function mergeSpec6(data, spec) {
+    const { facet: userFacet, ...pointsSpec } = spec;
+    const points2 = mergeSpec5(data, pointsSpec);
+    return {
+      ...points2,
+      facet: {
+        field: userFacet.field,
+        order: userFacet.order === void 0 ? void 0 : [...userFacet.order],
+        nCol: userFacet.nCol,
+        chartHeight: userFacet.chartHeight,
+        label: {
+          ...defaults_default6.facet.label,
+          ...userFacet.label || {}
+        },
+        scales: {
+          x: {
+            ...defaults_default6.facet.scales.x,
+            ...userFacet.scales?.x || {}
+          },
+          y: {
+            ...defaults_default6.facet.scales.y,
+            ...userFacet.scales?.y || {}
+          }
+        },
+        legend: {
+          ...defaults_default6.facet.legend,
+          ...userFacet.legend || {}
+        }
+      }
+    };
+  }
+
+  // src/facetPoints/renderGrid.js
+  var gridCount = 0;
+  function removeExistingGrids(parentElement) {
+    [...parentElement.children].filter((element) => element.classList.contains("gsm-facet-grid")).forEach((grid) => {
+      grid.querySelectorAll("canvas").forEach((canvas) => {
+        Chart.getChart(canvas)?.destroy();
+      });
+      grid.remove();
+    });
+  }
+  function renderGrid2(parentElement, facetValues, spec) {
+    removeExistingGrids(parentElement);
+    const nCol = spec.facet.nCol ?? Math.max(1, Math.min(facetValues.length, 3));
+    const grid = document.createElement("div");
+    grid.className = "gsm-facet-grid";
+    gridCount += 1;
+    grid.style.display = "grid";
+    grid.style.gridTemplateColumns = `repeat(${nCol}, 1fr)`;
+    grid.style.gap = "8px";
+    const containers = /* @__PURE__ */ new Map();
+    const labels = /* @__PURE__ */ new Map();
+    facetValues.forEach((facetValue, index3) => {
+      const cell = document.createElement("div");
+      cell.className = "gsm-facet-cell";
+      const label = document.createElement("div");
+      label.className = "gsm-facet-label";
+      label.id = `gsm-facet-label-${gridCount}-${index3}`;
+      label.textContent = formatFacetValue(facetValue);
+      if (spec.facet.label.font) {
+        label.style.font = spec.facet.label.font;
+      }
+      const container = document.createElement("div");
+      container.className = "gsm-facet-canvas";
+      if (spec.facet.chartHeight !== void 0) {
+        container.style.height = `${spec.facet.chartHeight}px`;
+      }
+      if (spec.facet.label.position === "bottom") {
+        cell.append(container, label);
+      } else {
+        cell.append(label, container);
+      }
+      grid.appendChild(cell);
+      containers.set(facetValue, container);
+      labels.set(facetValue, label);
+    });
+    parentElement.appendChild(grid);
+    return { containers, labels, grid };
+  }
+
+  // src/facetPoints/syncHover.js
+  function findPoint2(chart, key) {
+    for (let datasetIndex = 0; datasetIndex < chart.data.datasets.length; datasetIndex += 1) {
+      const dataset = chart.data.datasets[datasetIndex];
+      if (dataset._annotation || !chart.isDatasetVisible(datasetIndex)) {
+        continue;
+      }
+      const index3 = dataset.data.findIndex((point) => point._key === key);
+      const element = chart.getDatasetMeta(datasetIndex).data[index3];
+      if (index3 !== -1 && element) {
+        return { datasetIndex, index: index3 };
+      }
+    }
+    return void 0;
+  }
+  function isDestroyed(chart) {
+    return !chart.canvas;
+  }
+  function isSameActive(current, next) {
+    return current.length === next.length && current.every(
+      (element, index3) => element.datasetIndex === next[index3].datasetIndex && element.index === next[index3].index
+    );
+  }
+  function hasMappedKey(chart) {
+    return Boolean(chart.data._spec_.mapping.key);
+  }
+  function synchronizeHover(charts, origin, key) {
+    if (!hasMappedKey(origin)) return;
+    charts.forEach((sibling) => {
+      if (sibling === origin || isDestroyed(sibling) || !hasMappedKey(sibling)) {
+        return;
+      }
+      const point = key !== void 0 ? findPoint2(sibling, key) : void 0;
+      const active = point ? [point] : [];
+      if (isSameActive(sibling.getActiveElements(), active)) return;
+      sibling.setActiveElements(active);
+      sibling.update("none");
+    });
+  }
+  function syncHover(charts) {
+    charts.forEach((chart) => {
+      const current = chart.options.onHover;
+      const original = current === chart._facetPointsHoverSyncWrapper ? chart._facetPointsHoverOriginal : current;
+      const wrapper = function(event, activeElements, chartInstance) {
+        const spec = chartInstance.data._spec_;
+        original?.call(this, event, activeElements, chartInstance);
+        if (isDestroyed(chartInstance) || chartInstance.data._spec_ !== spec) {
+          return;
+        }
+        const active = activeElements[0];
+        const dataset = active ? chartInstance.data.datasets[active.datasetIndex] : void 0;
+        const point = dataset && !dataset._annotation ? dataset.data[active.index] : void 0;
+        const key = chartInstance.data._spec_.mapping.key ? point?._key : void 0;
+        synchronizeHover(charts, chartInstance, key);
+      };
+      chart._facetPointsHoverExitCleanup?.();
+      const onExit = () => synchronizeHover(charts, chart, void 0);
+      chart.canvas.addEventListener("mouseout", onExit);
+      const destroy = chart.destroy;
+      const cleanup = () => {
+        chart.canvas.removeEventListener("mouseout", onExit);
+        if (chart.destroy === wrappedDestroy) chart.destroy = destroy;
+        delete chart._facetPointsHoverExitCleanup;
+      };
+      const wrappedDestroy = function(...args) {
+        cleanup();
+        return destroy.apply(this, args);
+      };
+      chart.destroy = wrappedDestroy;
+      chart._facetPointsHoverExitCleanup = cleanup;
+      chart._facetPointsHoverOriginal = original;
+      chart._facetPointsHoverSyncWrapper = wrapper;
+      chart.options.onHover = wrapper;
+    });
+  }
+
+  // src/facetPoints/syncLegendClicks.js
+  function syncLegendClicks2(charts, { sync = true } = {}) {
+    charts.forEach((chart) => {
+      const current = chart.options.plugins.legend.onClick;
+      const original = current === chart._facetPointsLegendSyncWrapper ? chart._facetPointsLegendOriginal : current ?? Chart.defaults.plugins.legend.onClick;
+      const wrapper = function(event, legendItem, legend5) {
+        const identity4 = getLegendIdentity(chart, legendItem.datasetIndex);
+        original.call(this, event, legendItem, legend5);
+        if (!sync) return;
+        const visible = chart.isDatasetVisible(legendItem.datasetIndex);
+        charts.forEach((sibling) => {
+          if (sibling === chart || !sibling.canvas) return;
+          const index3 = sibling.data.datasets.findIndex(
+            (_dataset, datasetIndex) => getLegendIdentity(sibling, datasetIndex) === identity4
+          );
+          if (index3 === -1) return;
+          sibling.setDatasetVisibility(index3, visible);
+          sibling.update("none");
+        });
+      };
+      chart._facetPointsLegendOriginal = original;
+      chart._facetPointsLegendSyncWrapper = wrapper;
+      chart.options.plugins.legend.onClick = wrapper;
+    });
+  }
+
+  // src/facetPoints/syncSelection.js
+  function getPointKeys(chart) {
+    return new Set(
+      chart.data.datasets.filter((dataset) => !dataset._annotation).flatMap((dataset) => dataset.data).map((point) => point._key)
+    );
+  }
+  function getGroupValues2(chart) {
+    const declared = chart.data._spec_.scales.color.order || [];
+    const rendered = chart.data.datasets.filter(
+      (dataset) => !dataset._annotation && Object.prototype.hasOwnProperty.call(dataset, "_color")
+    ).map((dataset) => dataset._colorMissing ? null : dataset._color);
+    return /* @__PURE__ */ new Set([...declared, ...rendered]);
+  }
+  function clearSibling(sibling) {
+    clearSelection2(sibling, void 0, { _silent: true });
+  }
+  function rememberSelection(chart) {
+    chart._facetPointsSelectionMemory = {
+      type: getSelection2(chart).type,
+      hasKey: Boolean(chart.data._spec_.mapping.key)
+    };
+  }
+  function mirrorSelection(sibling, origin, selection2) {
+    if (selection2.type === null) {
+      clearSibling(sibling);
+      return;
+    }
+    if (selection2.type === "point") {
+      if (!origin.data._spec_.mapping.key || !sibling.data._spec_.mapping.key) {
+        clearSibling(sibling);
+        return;
+      }
+      const known = getPointKeys(sibling);
+      const values = selection2.values.filter((value) => known.has(value));
+      if (values.length) {
+        selectPoint(sibling, values, void 0, { _silent: true });
+      } else {
+        clearSibling(sibling);
+      }
+      return;
+    }
+    if (selection2.type === "group") {
+      if (!sibling.data._spec_.mapping.color) {
+        clearSibling(sibling);
+        return;
+      }
+      const known = getGroupValues2(sibling);
+      const values = selection2.values.filter((value) => known.has(value));
+      if (values.length) {
+        selectGroup(sibling, values, void 0, { _silent: true });
+      } else {
+        clearSibling(sibling);
+      }
+      return;
+    }
+    throw new Error(
+      `facetPoints cannot synchronize selection type ${selection2.type}`
+    );
+  }
+  function synchronizeSelection(charts, origin, selection2, previous) {
+    const pointSync = selection2.type === "point" || selection2.type === null && previous.type === "point";
+    charts.forEach((sibling) => {
+      if (sibling === origin || !sibling.canvas) return;
+      if (pointSync && !sibling.data._spec_.mapping.key) {
+        if (getSelection2(sibling).type === "group") clearSibling(sibling);
+      } else {
+        mirrorSelection(sibling, origin, selection2);
+      }
+      rememberSelection(sibling);
+    });
+  }
+  function dropMirroredGroups(charts, origin) {
+    charts.forEach((sibling) => {
+      if (sibling === origin || !sibling.canvas) return;
+      if (getSelection2(sibling).type === "group") {
+        clearSibling(sibling);
+        rememberSelection(sibling);
+      }
+    });
+  }
+  function propagateSelection(charts, chart, selection2, previous) {
+    const hasKey = Boolean(chart.data._spec_.mapping.key);
+    const skipPointSync = selection2.type === "point" && !hasKey || selection2.type === null && previous.type === "point" && !previous.hasKey;
+    if (!skipPointSync) {
+      synchronizeSelection(charts, chart, selection2, previous);
+    } else if (previous.type === "group") {
+      dropMirroredGroups(charts, chart);
+    }
+  }
+  function propagateDroppedSelection(charts, chart) {
+    const previous = chart._facetPointsSelectionMemory;
+    if (!previous || previous.type === null) return;
+    if (getSelection2(chart).type !== null) return;
+    rememberSelection(chart);
+    propagateSelection(charts, chart, { type: null, values: [] }, previous);
+  }
+  function syncSelection2(charts) {
+    charts.forEach((chart) => {
+      const current = chart.data._spec_.callbacks.onSelect;
+      const callback2 = current === chart._facetPointsSelectionSyncWrapper ? chart._facetPointsSelectionOriginal : current;
+      rememberSelection(chart);
+      const wrapper = (selection2, event) => {
+        const previous = chart._facetPointsSelectionMemory;
+        rememberSelection(chart);
+        propagateSelection(charts, chart, selection2, previous);
+        callback2?.(selection2, event);
+      };
+      chart._facetPointsSelectionOriginal = callback2;
+      chart._facetPointsSelectionSyncWrapper = wrapper;
+      chart.data._spec_.callbacks.onSelect = wrapper;
+    });
+  }
+
+  // src/facetPoints/syncUpdates.js
+  function getHiddenIdentities(chart) {
+    const hidden = /* @__PURE__ */ new Set();
+    chart.data.datasets.forEach((_dataset, index3) => {
+      if (!chart.isDatasetVisible(index3)) {
+        hidden.add(getLegendIdentity(chart, index3));
+      }
+    });
+    return hidden;
+  }
+  function decorateChart(chart, charts, templates, legend5, hidden) {
+    chart.options.plugins.legend.display = legend5.display && chart.options.plugins.legend.display;
+    applyGlobalStyles(chart, templates, hidden);
+    refreshFacetAccessibleLabel(chart);
+    const activeCharts = charts.filter((sibling) => sibling.canvas);
+    syncHover(activeCharts);
+    syncSelection2(activeCharts);
+    syncLegendClicks2(activeCharts, { sync: legend5.sync });
+  }
+  function rejectForeignFacetLines(spec, field, facetValue) {
+    spec?.annotations?.lines?.forEach((line, lineIndex) => {
+      if (!Array.isArray(line?.data)) return;
+      const rowIndex = line.data.findIndex(
+        (row) => row !== null && typeof row === "object" && Object.prototype.hasOwnProperty.call(row, field) && normalizeFacetValue(row[field]) !== facetValue
+      );
+      if (rowIndex !== -1) {
+        throw new Error(
+          `facetPoints child updates cannot add annotation rows for another facet (annotations.lines[${lineIndex}].data[${rowIndex}].${field}); reinvoke facetPoints to update the grid`
+        );
+      }
+    });
+  }
+  function validateUpdate(chart, name, args, templates, mapping, facet) {
+    let data;
+    let spec;
+    if (name === "updateData") {
+      const { data: _data, ...storedSpec } = chart.data._spec_;
+      data = args[0];
+      spec = args[1] === void 0 ? storedSpec : args[1];
+    } else {
+      ({ data, spec } = getUpdateSpec(chart, args[0]));
+    }
+    rejectForeignFacetLines(spec, facet.field, facet.value);
+    const state = buildState(data, spec);
+    if (["color", "shape"].some(
+      (aesthetic) => spec.mapping?.[aesthetic] !== mapping[aesthetic]
+    )) {
+      throw new Error(
+        "facetPoints child updates cannot change color or shape mappings"
+      );
+    }
+    const templatesByIdentity = new Map(
+      templates.map((template) => [
+        getDatasetIdentity(template, state.merged),
+        template
+      ])
+    );
+    const pointDatasets = state.chartData.datasets.filter(
+      (dataset) => !dataset._annotation
+    );
+    const identities = pointDatasets.map(
+      (dataset) => getDatasetIdentity(dataset, state.merged)
+    );
+    const unexpected = identities.find(
+      (identity4) => !templatesByIdentity.has(identity4)
+    );
+    if (unexpected !== void 0) {
+      throw new Error(
+        `facetPoints could not resolve point dataset identity ${unexpected}`
+      );
+    }
+    const templateOrder = [...templatesByIdentity.keys()];
+    const ranks = identities.map((identity4) => templateOrder.indexOf(identity4));
+    const reordered = ranks.some((rank, index3) => rank < ranks[index3 - 1]);
+    const restyled = pointDatasets.some((dataset, index3) => {
+      const template = templatesByIdentity.get(identities[index3]);
+      return getBaseColor(dataset) !== getBaseColor(template) || dataset.pointStyle !== template.pointStyle;
+    });
+    if (reordered || restyled) {
+      throw new Error(
+        "facetPoints child updates cannot change shared color or shape styles or order; reinvoke facetPoints to restyle the grid"
+      );
+    }
+  }
+  function getBaseColor(dataset) {
+    return dataset._baseColor ?? dataset.backgroundColor;
+  }
+  var CALLBACK_NAMES = ["onClick", "onHover", "onSelect"];
+  function isPlainObject6(value) {
+    if (value === null || typeof value !== "object" || Array.isArray(value)) {
+      return false;
+    }
+    const prototype = Object.getPrototypeOf(value);
+    return prototype === Object.prototype || prototype === null;
+  }
+  function getSharedScales(globalStyles, globalScales) {
+    return [
+      globalScales.xMin !== void 0 && {
+        aesthetic: "x",
+        key: "range",
+        value: [globalScales.xMin, globalScales.xMax]
+      },
+      globalScales.yMin !== void 0 && {
+        aesthetic: "y",
+        key: "range",
+        value: [globalScales.yMin, globalScales.yMax]
+      },
+      { aesthetic: "color", key: "order", value: globalStyles.colorOrder },
+      { aesthetic: "shape", key: "order", value: globalStyles.shapeOrder },
+      { aesthetic: "size", key: "domain", value: globalStyles.sizeDomain },
+      {
+        aesthetic: "opacity",
+        key: "domain",
+        value: globalStyles.opacityDomain
+      }
+    ].filter((shared) => shared && shared.value !== void 0);
+  }
+  function isSameField(spec, mapping, aesthetic) {
+    return mapping[aesthetic] !== void 0 && spec.mapping?.[aesthetic] === mapping[aesthetic];
+  }
+  function alignSharedScales(spec, resolved, current, sharedScales, mapping) {
+    if (!isPlainObject6(spec)) return spec;
+    if (spec.scales !== void 0 && !isPlainObject6(spec.scales)) return spec;
+    const scales2 = { ...spec.scales };
+    sharedScales.forEach(({ aesthetic, key, value }) => {
+      const scale = scales2[aesthetic];
+      if (scale !== void 0 && !isPlainObject6(scale)) return;
+      if (scale?.[key] !== void 0) return;
+      if (isSameField(resolved, mapping, aesthetic)) {
+        if (resolved.scales?.[aesthetic]?.[key] === void 0) {
+          scales2[aesthetic] = { ...scale, [key]: [...value] };
+        }
+      } else if (current !== void 0 && isSameField(current, mapping, aesthetic) && resolved.scales?.[aesthetic]?.[key] !== void 0) {
+        scales2[aesthetic] = { ...scale, [key]: void 0 };
+      }
+    });
+    return { ...spec, scales: scales2 };
+  }
+  function withSharedScales(chart, name, spec, sharedScales, mapping) {
+    if (name === "updateData") {
+      return alignSharedScales(spec, spec, void 0, sharedScales, mapping);
+    }
+    if (!isPlainObject6(spec)) return spec;
+    const { spec: resolved } = getUpdateSpec(chart, spec);
+    return alignSharedScales(
+      spec,
+      resolved,
+      chart.data._spec_,
+      sharedScales,
+      mapping
+    );
+  }
+  function withSharedLineOrders(chart, spec) {
+    if (!isPlainObject6(spec) || !isPlainObject6(spec.annotations)) return spec;
+    const { lines } = spec.annotations;
+    if (!Array.isArray(lines)) return spec;
+    const current = chart.data._spec_.annotations?.lines ?? [];
+    return {
+      ...spec,
+      annotations: {
+        ...spec.annotations,
+        lines: lines.map((line, index3) => {
+          const shared = current[index3];
+          if (!isPlainObject6(line) || line.order !== void 0 || line.mapping?.group === void 0 || line.mapping.group !== shared?.mapping?.group || !Array.isArray(shared.order)) {
+            return line;
+          }
+          const sharedKeys = new Set(shared.order.map(getGroupKey));
+          const groups2 = Array.isArray(line.data) ? line.data.map((row) => row?.[line.mapping.group]) : [];
+          const outside = groups2.findIndex(
+            (value) => !sharedKeys.has(getGroupKey(value))
+          );
+          if (outside !== -1) {
+            throw new Error(
+              `facetPoints child updates cannot add auxiliary line group ${JSON.stringify(groups2[outside]) ?? "undefined"} outside the shared order (annotations.lines[${index3}]); set annotations.lines[${index3}].order or reinvoke facetPoints`
+            );
+          }
+          return { ...line, order: [...shared.order] };
+        })
+      }
+    };
+  }
+  function wrapSpecCallbacks(spec, facetValue) {
+    if (!isPlainObject6(spec) || !isPlainObject6(spec.callbacks)) return spec;
+    const callbacks = { ...spec.callbacks };
+    CALLBACK_NAMES.forEach((name) => {
+      if (typeof callbacks[name] === "function") {
+        callbacks[name] = wrapCallback(callbacks[name], facetValue);
+      }
+    });
+    return { ...spec, callbacks };
+  }
+  function syncUpdates(charts, globalStyles, globalScales, legend5, facetValues, mapping, field) {
+    const { templates } = globalStyles;
+    const sharedScales = getSharedScales(globalStyles, globalScales);
+    charts.forEach((chart, chartIndex) => {
+      const specIndex = { updateData: 1, updateSpec: 0 };
+      ["updateData", "updateSpec"].forEach((name) => {
+        const update = chart.helpers[name];
+        chart.helpers[name] = function(chartInstance, ...args) {
+          const index3 = specIndex[name];
+          args[index3] = withSharedLineOrders(chartInstance, args[index3]);
+          args[index3] = withSharedScales(
+            chartInstance,
+            name,
+            args[index3],
+            sharedScales,
+            mapping
+          );
+          validateUpdate(chartInstance, name, args, templates, mapping, {
+            field,
+            value: facetValues[chartIndex]
+          });
+          const hidden = getHiddenIdentities(chartInstance);
+          args[index3] = wrapSpecCallbacks(
+            args[index3],
+            facetValues[chartIndex]
+          );
+          const result = update.call(this, chartInstance, ...args);
+          propagateDroppedSelection(charts, chartInstance);
+          decorateChart(chartInstance, charts, templates, legend5, hidden);
+          return result;
+        };
+      });
+    });
+  }
+
+  // src/facetPoints/validateSpec.js
+  var supportedFields4 = {
+    facet: [
+      "field",
+      "order",
+      "nCol",
+      "chartHeight",
+      "label",
+      "scales",
+      "legend"
+    ],
+    label: ["position", "font"],
+    scales: ["x", "y"],
+    axis: ["free"],
+    legend: ["display", "sync"]
+  };
+  function isPlainObject7(value) {
+    if (value === null || typeof value !== "object" || Array.isArray(value)) {
+      return false;
+    }
+    const prototype = Object.getPrototypeOf(value);
+    return prototype === Object.prototype || prototype === null;
+  }
+  function validatePlainObject4(value, path) {
+    if (!isPlainObject7(value)) {
+      throw new Error(`${path} must be a plain object`);
+    }
+  }
+  function validateSupportedFields3(value, fields, path) {
+    const unsupported = Object.keys(value).find(
+      (field) => !fields.includes(field)
+    );
+    if (unsupported !== void 0) {
+      throw new Error(`${path}.${unsupported} is not supported`);
+    }
+  }
+  function isMissingValue(value) {
+    return value === void 0 || value === null || value === "" || typeof value === "string" && value.trim().length === 0 || typeof value === "number" && Number.isNaN(value);
+  }
+  function isFacetValue(value) {
+    return isMissingValue(value) || typeof value === "string" || typeof value === "number" && Number.isFinite(value);
+  }
+  function getOrderKey(value) {
+    return value === null ? "missing" : JSON.stringify([typeof value, value]);
+  }
+  function validateOrder(order) {
+    if (order === void 0) return;
+    if (!Array.isArray(order)) {
+      throw new Error("spec.facet.order must be an array");
+    }
+    const seen = /* @__PURE__ */ new Set();
+    order.forEach((value, index3) => {
+      const valid = value === null || typeof value === "string" && value.trim().length > 0 || typeof value === "number" && Number.isFinite(value);
+      if (!valid) {
+        throw new Error(
+          `spec.facet.order[${index3}] must be a non-empty string, finite number, or null`
+        );
+      }
+      const key = getOrderKey(value);
+      if (seen.has(key)) {
+        throw new Error("spec.facet.order must contain unique values");
+      }
+      seen.add(key);
+    });
+  }
+  function validateLabel(label) {
+    if (label === void 0) return;
+    validatePlainObject4(label, "spec.facet.label");
+    validateSupportedFields3(label, supportedFields4.label, "spec.facet.label");
+    if (label.position !== void 0 && !["top", "bottom"].includes(label.position)) {
+      throw new Error("spec.facet.label.position must be 'top' or 'bottom'");
+    }
+    if (label.font !== void 0 && (typeof label.font !== "string" || label.font.trim().length === 0)) {
+      throw new Error("spec.facet.label.font must be a non-empty string");
+    }
+  }
+  function validateScales(scales2) {
+    if (scales2 === void 0) return;
+    validatePlainObject4(scales2, "spec.facet.scales");
+    validateSupportedFields3(
+      scales2,
+      supportedFields4.scales,
+      "spec.facet.scales"
+    );
+    ["x", "y"].forEach((axis) => {
+      if (scales2[axis] === void 0) return;
+      const path = `spec.facet.scales.${axis}`;
+      validatePlainObject4(scales2[axis], path);
+      validateSupportedFields3(scales2[axis], supportedFields4.axis, path);
+      if (scales2[axis].free !== void 0 && typeof scales2[axis].free !== "boolean") {
+        throw new Error(`${path}.free must be a boolean`);
+      }
+    });
+  }
+  function validateLegend(legend5) {
+    if (legend5 === void 0) return;
+    validatePlainObject4(legend5, "spec.facet.legend");
+    validateSupportedFields3(
+      legend5,
+      supportedFields4.legend,
+      "spec.facet.legend"
+    );
+    supportedFields4.legend.forEach((field) => {
+      if (legend5[field] !== void 0 && typeof legend5[field] !== "boolean") {
+        throw new Error(`spec.facet.legend.${field} must be a boolean`);
+      }
+    });
+  }
+  function validateFacetData(data, field) {
+    data.forEach((row, index3) => {
+      const value = row?.[field];
+      if (!isFacetValue(value)) {
+        throw new Error(
+          `data[${index3}].${field} mapped by spec.facet.field must be a string, finite number, or missing`
+        );
+      }
+    });
+  }
+  function validateSpec6(data, spec) {
+    if (!isPlainObject7(spec)) {
+      validateSpec5(data, spec);
+      return;
+    }
+    const { facet, ...pointsSpec } = spec;
+    validateSpec5(data, pointsSpec);
+    if (facet === void 0) {
+      throw new Error("spec.facet is required");
+    }
+    validatePlainObject4(facet, "spec.facet");
+    validateSupportedFields3(facet, supportedFields4.facet, "spec.facet");
+    if (facet.field === void 0) {
+      throw new Error("spec.facet.field is required");
+    }
+    if (typeof facet.field !== "string" || facet.field.trim().length === 0) {
+      throw new Error("spec.facet.field must be a non-empty string");
+    }
+    validateOrder(facet.order);
+    if (facet.nCol !== void 0 && (!Number.isInteger(facet.nCol) || facet.nCol < 1)) {
+      throw new Error("spec.facet.nCol must be a positive integer");
+    }
+    if (facet.chartHeight !== void 0 && (!Number.isFinite(facet.chartHeight) || facet.chartHeight <= 0)) {
+      throw new Error(
+        "spec.facet.chartHeight must be a positive finite number"
+      );
+    }
+    validateLabel(facet.label);
+    validateScales(facet.scales);
+    validateLegend(facet.legend);
+    validateFacetData(data, facet.field);
+  }
+
+  // src/facetPoints.js
+  function facetPoints(element = "body", data = [], spec = {}) {
+    validateSpec6(data, spec);
+    let parent = element;
+    if (typeof parent === "string") {
+      parent = document.querySelector(parent);
+      if (!parent) {
+        throw new Error(
+          `facetPoints: could not find element matching "${element}"`
+        );
+      }
+    }
+    const merged = mergeSpec6(data, spec);
+    const facets = splitData2(data, merged.facet.field, merged.facet.order);
+    const facetValues = [...facets.keys()];
+    const preparedLines = prepareFacetLines(merged, facetValues, true);
+    const globalScales = computeGlobalScales2(facets, merged, preparedLines);
+    const globalStyles = getGlobalStyles(facets, merged);
+    const { containers, labels, grid } = renderGrid2(
+      parent,
+      facetValues,
+      merged
+    );
+    const charts = [];
+    try {
+      facetValues.forEach((facetValue) => {
+        const chart = points(
+          containers.get(facetValue),
+          facets.get(facetValue),
+          buildSubSpec2(
+            facetValue,
+            merged,
+            globalScales,
+            globalStyles,
+            preparedLines
+          )
+        );
+        charts.push(chart);
+        chart.canvas.setAttribute(
+          "aria-describedby",
+          labels.get(facetValue).id
+        );
+        chart.options.plugins.legend.display = merged.facet.legend.display && chart.options.plugins.legend.display;
+        applyGlobalStyles(chart, globalStyles.templates);
+        setFacetAccessibleLabel(chart, merged.facet.field, facetValue);
+      });
+      syncHover(charts);
+      syncSelection2(charts);
+      syncLegendClicks2(charts, { sync: merged.facet.legend.sync });
+      syncUpdates(
+        charts,
+        globalStyles,
+        globalScales,
+        merged.facet.legend,
+        facetValues,
+        merged.mapping,
+        merged.facet.field
+      );
+    } catch (error) {
+      charts.forEach((chart) => chart.destroy());
+      grid.remove();
+      throw error;
+    }
+    return { charts, container: grid };
+  }
+
   // src/main.js
   Chart.register(
     annotation,
@@ -32566,7 +35320,10 @@ var gsmViz = (() => {
     barChart,
     bars,
     facetBars,
+    facetPoints,
     groupOverview,
+    metricDistribution,
+    metricOverview,
     points,
     scatterPlot,
     sparkline,

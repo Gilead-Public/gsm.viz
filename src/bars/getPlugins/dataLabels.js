@@ -205,7 +205,7 @@ function hasVisibleValueForCategory(context, datasetIndex, category) {
     return Math.abs(getRawValue(point, context)) > 0;
 }
 
-function isLastVisibleDatasetForCategory(context) {
+export function isLastVisibleDatasetForCategory(context) {
     const point = getPoint(context);
     const category = getCategory(point, context);
 
@@ -259,6 +259,7 @@ function getCategoryThickness(context, element) {
 function resolveFontString(font) {
     if (!font) return undefined;
     if (typeof font === 'string') return font;
+    if (typeof font === 'function') return undefined;
 
     const size = font.size ?? 12;
     const family =
@@ -272,7 +273,7 @@ function resolveFontString(font) {
 // Resolves and caches the label text for a given render context so that the
 // same text isn't computed twice (once by the category-overlap check, once
 // by the datalabels plugin's own `formatter`) for the same label render.
-function resolveLabelText(context, options, mode, spec) {
+export function resolveLabelText(context, options, mode, spec) {
     const cacheKey = `_${mode}LabelText`;
     if (Object.prototype.hasOwnProperty.call(context, cacheKey)) {
         return context[cacheKey];
@@ -366,7 +367,7 @@ function isLargeEnoughForSegment(context, options, spec) {
     );
 }
 
-function isLargeEnoughForTotal(context, options, spec) {
+export function isLargeEnoughForTotal(context, options, spec) {
     clearLabelTextCache(context, 'total');
     return (
         isLastVisibleDatasetForCategory(context) &&
@@ -417,6 +418,10 @@ function buildSegmentLabel(options, spec) {
     return config;
 }
 
+// Offset from the bar end set on total labels below; reused by
+// reserveTotalLabelSpace to keep outside labels inside the chart.
+export const TOTAL_LABEL_OFFSET = 4;
+
 function buildTotalLabel(options, spec) {
     const placement = options.placement ?? 'outside';
     const align = placement === 'inside' ? () => 'start' : () => 'end';
@@ -428,7 +433,7 @@ function buildTotalLabel(options, spec) {
                 resolveLabelText(context, options, 'total', spec),
             anchor: () => 'end',
             align,
-            offset: 4,
+            offset: TOTAL_LABEL_OFFSET,
         },
         options
     );
