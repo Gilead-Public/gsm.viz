@@ -141,6 +141,37 @@ describe('bars/getPlugins/dataLabels — category-axis overlap heuristic', () =>
             expect(config.labels.segment.display(context)).toBe(true);
         });
 
+        test.each([
+            ['normal', 20, 30],
+            ['16px', 40, 20],
+            ['150%', 20, 30],
+        ])(
+            "horizontal orientation normalizes a string font.lineHeight ('%s') instead of producing NaN",
+            (lineHeight, size, elementHeight) => {
+                const spec = {
+                    annotations: {
+                        labels: {
+                            segment: {
+                                display: true,
+                                formatter: () => 'x',
+                                font: { size, lineHeight },
+                            },
+                        },
+                    },
+                };
+                const config = dataLabels(spec);
+                // With the NaN bug, `NaN <= elementHeight` is always false,
+                // so every one of these labels would be wrongly hidden even
+                // though each is sized here to fit.
+                const context = makeContext({
+                    indexAxis: 'y',
+                    element: { width: 200, height: elementHeight },
+                });
+
+                expect(config.labels.segment.display(context)).toBe(true);
+            }
+        );
+
         test('is a no-op (does not hide) when chart.ctx/measureText is unavailable', () => {
             const spec = {
                 annotations: {

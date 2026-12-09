@@ -375,4 +375,99 @@ describe('groupOverview site risk score integration tests', () => {
         // The updateTable function should exist and be callable
         // (Full testing of updateTable would require more complex setup)
     });
+
+    test('updateTable() keeps score columns and cell alignment when all score rows are filtered out', () => {
+        const mockResults = [
+            {
+                StudyID: 'STUDY01',
+                GroupLevel: 'Site',
+                GroupID: 'Site001',
+                MetricID: 'kri0001',
+                Flag: 1,
+                Score: 0.5,
+                SnapshotDate: '2023-01-01',
+                Numerator: '5',
+                Denominator: '10',
+                Metric: 'Test Metric 1',
+            },
+            {
+                StudyID: 'STUDY01',
+                GroupLevel: 'Site',
+                GroupID: 'Site001',
+                MetricID: 'srs0001',
+                Flag: 1,
+                Score: 75.5,
+                SnapshotDate: '2023-01-01',
+                Numerator: '75.5',
+                Denominator: '100',
+                Metric: 'Site Risk Score',
+            },
+            {
+                StudyID: 'STUDY01',
+                GroupLevel: 'Site',
+                GroupID: 'Site001',
+                MetricID: 'srs0001-adjusted',
+                Flag: 1,
+                Score: 64.2,
+                SnapshotDate: '2023-01-01',
+                Numerator: '64.2',
+                Denominator: '100',
+                Metric: 'Adjusted Risk Score',
+            },
+        ];
+
+        const config = {
+            GroupLevel: 'Site',
+            SiteRiskScoreMetricID: 'srs0001',
+            ComparisonRiskScoreMetricID: 'srs0001-adjusted',
+        };
+
+        const instance = groupOverview(
+            container,
+            mockResults,
+            config,
+            mockGroupMetadata,
+            mockMetricMetadata
+        );
+
+        // Confirm both score columns render on the initial pass.
+        let headers = Array.from(container.querySelectorAll('thead th'));
+        expect(
+            headers.some((header) => header.textContent.includes('Risk Score'))
+        ).toBe(true);
+        expect(
+            headers.some((header) =>
+                header.textContent.includes('Adjusted Risk Score')
+            )
+        ).toBe(true);
+
+        // Re-render with every score row removed, as happens when a caller
+        // filters to a subset of metrics (e.g. toggling a control on/off).
+        const filteredResults = mockResults.filter(
+            (result) => result.MetricID === 'kri0001'
+        );
+        instance.updateTable(filteredResults);
+
+        // The score columns must still exist: updateTable forwards the
+        // original, unfiltered results (bound at construction) as the
+        // score-presence source, independent of the rows being displayed.
+        headers = Array.from(container.querySelectorAll('thead th'));
+        expect(
+            headers.some((header) => header.textContent.includes('Risk Score'))
+        ).toBe(true);
+        expect(
+            headers.some((header) =>
+                header.textContent.includes('Adjusted Risk Score')
+            )
+        ).toBe(true);
+
+        // Every body row must have exactly one cell per header column, or
+        // the retained score headers would misalign with the data cells.
+        const headerCount = headers.length;
+        const bodyRows = Array.from(container.querySelectorAll('tbody tr'));
+        expect(bodyRows.length).toBeGreaterThan(0);
+        bodyRows.forEach((row) => {
+            expect(row.querySelectorAll('td').length).toBe(headerCount);
+        });
+    });
 });

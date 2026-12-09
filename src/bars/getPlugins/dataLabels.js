@@ -303,16 +303,36 @@ function measureTextWidth(ctx, text) {
         .reduce((max, line) => Math.max(max, ctx.measureText(line).width), 0);
 }
 
+// Mirrors Chart.js's own font.lineHeight resolution (`helpers.toLineHeight`)
+// so every value Chart.js accepts — a bare multiplier (1.2), 'normal', an
+// absolute size ('16px'/'16em'), or a percentage ('150%') — resolves to a
+// pixel line height instead of silently producing NaN for the string forms.
+const LINE_HEIGHT_PATTERN = /^(normal|(\d+(?:\.\d+)?)(px|em|%)?)$/;
+
+function resolveLineHeight(lineHeight, size) {
+    const matches = `${lineHeight}`.match(LINE_HEIGHT_PATTERN);
+    if (!matches || matches[1] === 'normal') {
+        return size * 1.2;
+    }
+
+    const value = Number(matches[2]);
+
+    if (matches[3] === 'px') return value;
+    if (matches[3] === '%') return size * (value / 100);
+    return size * value;
+}
+
 // Approximates the rendered height of `text` from the resolved font size,
 // a line-height multiplier, and the number of lines, since canvas
 // TextMetrics does not reliably expose line-box height across environments.
 function measureTextHeight(font, text) {
     const size = (typeof font === 'object' ? font?.size : undefined) ?? 12;
-    const lineHeight =
+    const rawLineHeight =
         (typeof font === 'object' ? font?.lineHeight : undefined) ?? 1.2;
+    const lineHeight = resolveLineHeight(rawLineHeight, size);
     const lineCount = String(text).split('\n').length;
 
-    return size * lineHeight * lineCount;
+    return lineHeight * lineCount;
 }
 
 // Guards against a label overflowing the bar along the category axis (see

@@ -35,7 +35,6 @@ Promise.all(dataPromises)
             regex.test(d.MetricID)
         );
         const groupMetadata = datasets[2];
-        const groupSubset = getGroups(results);
 
         // transpose [ metricMetadata ] to one row per:
         // - MetricID
@@ -91,11 +90,27 @@ Promise.all(dataPromises)
                 MetricID: ComparisonRiskScoreMetricID,
                 Score: (parseFloat(d.Score) * 0.85).toFixed(2),
             }));
-        results.push(...comparisonResults);
+
+        // The "Show adjusted risk score" control toggles the comparison
+        // column on/off by including/excluding its result rows, rather than
+        // by hiding a rendered column, so it also exercises the alignment
+        // behavior documented for `updateTable`.
+        const toggleAdjustedScore = document.querySelector(
+            '#toggle-adjusted-score'
+        );
+
+        function getFilteredResults() {
+            const groupSubset = getGroups(results);
+            const rows = toggleAdjustedScore.checked
+                ? results.concat(comparisonResults)
+                : results;
+
+            return rows.filter((d) => groupSubset.includes(d.GroupID));
+        }
 
         const instance = gsmViz.default.groupOverview(
             document.getElementById('container'),
-            results.filter((d) => groupSubset.includes(d.GroupID)),
+            getFilteredResults(),
             {
                 GroupLevel,
                 groupLabelKey: groupLabelKey[GroupLevel],
@@ -116,11 +131,10 @@ Promise.all(dataPromises)
         addEventListener('groupSelected');
 
         document.querySelector('#group-subset').onchange = function () {
-            const groupSubset = getGroups(results);
-            const updatedResults = results.filter((d) =>
-                groupSubset.includes(d.GroupID)
-            );
+            instance.updateTable(getFilteredResults());
+        };
 
-            instance.updateTable(updatedResults);
+        toggleAdjustedScore.onchange = function () {
+            instance.updateTable(getFilteredResults());
         };
     });
