@@ -341,14 +341,21 @@ Inside segment labels automatically hide when the rendered segment is smaller
 than `segment.minSize` pixels. Set `minSize: 0` to disable this rule.
 
 Both `segment` and `total` labels also hide automatically when the resolved
-label text is wider than the bar's thickness along the **category** axis —
+label text does not fit the bar's thickness along the **category** axis —
 useful on charts with many categories, where bars become too thin to hold
-their label without overlapping neighbouring bars. The label text is measured
-with the canvas (`chart.ctx.measureText`) against the bar's rendered
-thickness, so no manual tuning is required; this is a best-effort heuristic
-using a static `font` option when provided, or the currently active canvas
-font for scriptable font callbacks. Set `avoidCategoryOverlap: false`
-on `segment` or `total` to disable it for that label mode.
+their label without overlapping neighbouring bars. For `orientation:
+'vertical'` this compares the label's rendered **width** (via
+`chart.ctx.measureText`) against the bar's width; for `orientation:
+'horizontal'` it compares the label's rendered **height** (line count ×
+resolved `font.lineHeight`) against the bar's height, since a horizontal
+bar's thickness runs vertically. A formatter that returns an array of
+strings, or a string containing `\n`, is measured as one line per entry.
+Static `font` options are always used as given; scriptable (function)
+`font` options are resolved against the label's context before measuring
+height, but for width measurement the currently active canvas font is used
+instead (scriptable fonts are not resolved there). Set
+`avoidCategoryOverlap: false` on `segment` or `total` to disable it for that
+label mode.
 
 ```js
 // Inside-segment counts
