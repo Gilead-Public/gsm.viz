@@ -1,0 +1,39 @@
+.study-proportion__note {
+    max-width: 60em;
+    margin: 0 auto;
+    padding: 8px 16px;
+    text-align: center;
+    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+.study-proportion__panels {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    gap: 16px;
+}
+
+.study-proportion__panel {
+    border-radius: 6px;
+    padding: 12px 16px;
+}
+
+.study-proportion__panel h2 {
+    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    margin: 0 0 8px;
+}
+
+.study-proportion__panel--light {
+    background: #f4f7f5;
+    color: #1f2623;
+}
+
+.study-proportion__panel--dark {
+    background: #141917;
+    color: #e6ebe8;
+}
+
+.study-proportion__chart {
+    height: 320px;
+}
