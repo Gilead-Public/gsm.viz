@@ -65,9 +65,17 @@ jobs:
     if: >-
       github.event_name == 'push' ||
       github.event.pull_request.head.repo.full_name == github.repository
-    # Concurrency key prevents parallel deploys to the same ref, which would
-    # race on the gh-pages branch and potentially corrupt it.
-    concurrency: ci-${{ github.ref }}
+    # Concurrency key serializes every run (push and PR) across all refs —
+    # not just the same ref — because the final step always re-checks-out
+    # and republishes the gh-pages branch's full merged contents. Two runs
+    # for different refs (e.g. a dev push and a PR preview) interleaving
+    # could otherwise upload/deploy an older snapshot after a newer one,
+    # restoring stale pages or deleted previews. `cancel-in-progress: false`
+    # queues runs instead of cancelling them, so every push/PR update still
+    # gets published, just one at a time.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     # Required by actions/deploy-pages; exposes the published Pages URL.
     environment:

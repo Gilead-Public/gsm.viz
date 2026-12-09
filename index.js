@@ -33754,6 +33754,7 @@ var gsmViz = (() => {
             return {
               datasetIndex: i,
               fillStyle: dataset.backgroundColor,
+              fontColor: labelStyle.color,
               lineWidth: dataset.legendLineWidth ?? (dataset.label !== "Study Average" ? 1 : 3),
               lineDash: dataset.borderDash,
               pointStyle: dataset.pointStyle,
