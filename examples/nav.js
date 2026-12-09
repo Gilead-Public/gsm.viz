@@ -38,6 +38,7 @@
                 { label: 'Sparkline', href: root + 'sparkline/' },
                 { label: 'Time Series', href: root + 'timeSeriesContinuous/' },
                 { label: 'Time Series (with CI)', href: root + 'timeSeriesWithCI/' },
+                { label: 'Time Series (Study proportion)', href: root + 'timeSeriesStudyProportion/' },
             ],
         },
     ];
