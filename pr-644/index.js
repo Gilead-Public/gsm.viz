@@ -25223,18 +25223,6 @@ var gsmViz = (() => {
       }
     }
     const minBarLength = spec.theme?.minBarLength;
-    if (minBarLength > 0 && ["stack", "fill"].includes(spec.position)) {
-      const nonzeroCategories = new Set(
-        datasets.flatMap(
-          (ds) => ds.data.filter((point) => point && point.y !== 0).map((point) => point.x)
-        )
-      );
-      datasets.forEach((ds) => {
-        ds.data = ds.data.filter(
-          (point) => !point || point.y !== 0 || !nonzeroCategories.has(point.x)
-        );
-      });
-    }
     if (minBarLength !== void 0) {
       datasets.forEach((ds) => {
         ds.minBarLength = minBarLength;
@@ -25859,8 +25847,8 @@ var gsmViz = (() => {
     const base = {
       enabled: true,
       ...rest,
-      // Alignment placeholders stand in for absent rows; never describe them.
-      filter: (item, ...args) => !item.raw?._placeholder && (typeof filter2 !== "function" || filter2(item, ...args))
+      // Exclude absent or currently suppressed segments.
+      filter: (item, ...args) => !item.raw?._placeholder && !item.element?.skip && (typeof filter2 !== "function" || filter2(item, ...args))
     };
     if (ticks?.maxLength && !base.callbacks?.title) {
       base.callbacks = {
@@ -26471,6 +26459,62 @@ var gsmViz = (() => {
     };
   }
 
+  // src/bars/suppressZeroSegments.js
+  function suppressZeroSegments() {
+    let suppressed = [];
+    let nonzeroCategories;
+    let categoryKey;
+    let valueKey;
+    return {
+      id: "suppressZeroSegments",
+      beforeUpdate() {
+        suppressed.forEach(({ parsed, valueKey: valueKey2, element }) => {
+          parsed[valueKey2] = 0;
+          element.skip = false;
+        });
+        suppressed = [];
+      },
+      beforeDatasetsUpdate(chart) {
+        const spec = chart.data._spec_;
+        nonzeroCategories = null;
+        if (!(spec.theme?.minBarLength > 0) || !["stack", "fill"].includes(spec.position)) {
+          return;
+        }
+        const horizontal = spec.orientation === "horizontal";
+        categoryKey = horizontal ? "y" : "x";
+        valueKey = horizontal ? "x" : "y";
+        const visible = chart.data.datasets.filter(
+          (_, index3) => chart.isDatasetVisible(index3)
+        );
+        nonzeroCategories = /* @__PURE__ */ new Set();
+        visible.forEach((dataset) => {
+          dataset.data.forEach((point) => {
+            if (point && !point._placeholder && (point._rawY ?? point[valueKey]) !== 0) {
+              nonzeroCategories.add(point[categoryKey]);
+            }
+          });
+        });
+      },
+      afterDatasetUpdate(chart, { index: datasetIndex, meta }) {
+        if (!nonzeroCategories || !chart.isDatasetVisible(datasetIndex)) {
+          return;
+        }
+        chart.data.datasets[datasetIndex].data.forEach((point, index3) => {
+          if (!point || point._placeholder || (point._rawY ?? point[valueKey]) !== 0 || !nonzeroCategories.has(point[categoryKey])) {
+            return;
+          }
+          const parsed = meta.controller.getParsed(index3);
+          const element = meta.data[index3];
+          if (parsed && element) {
+            parsed[valueKey] = null;
+            element.skip = true;
+            suppressed.push({ parsed, valueKey, element });
+          }
+        });
+      }
+    };
+  }
+
   // src/bars/hiddenGroups.js
   function getHiddenGroups(chart) {
     return new Set(
@@ -26937,6 +26981,7 @@ var gsmViz = (() => {
       },
       options,
       plugins: [
+        suppressZeroSegments(),
         plugin2,
         displayWhiteBackground(),
         nCategoriesToggle(),

@@ -176,10 +176,11 @@ The spec mirrors ggplot2's `aes()` + `geom_bar()` + `scale_*` + `labs()` + `them
 | `legend.dense`                              | `false`                                                       |
 
 `theme.minBarLength` keeps zero-value bars hoverable. For stacked and
-proportional (`fill`) bars, a zero segment is omitted when its category also
-contains nonzero data, avoiding a misleading sliver; all-zero categories keep
-their zero-value hit areas. Set `theme.minBarLength: 0` to disable these hit
-areas.
+proportional (`fill`) bars, a zero segment is hidden while its category also
+contains visible nonzero data, avoiding a misleading sliver. If those nonzero
+groups are hidden via the legend, the zero segment and its hit area return;
+the observation remains available to the dynamic category axis. Set
+`theme.minBarLength: 0` to disable minimum-length hit areas.
 
 ### Mapping modes
 
