@@ -9,6 +9,8 @@ describe('configuration', () => {
         expect(settings).toEqual(
             [
                 'GroupLevel',
+                'ComparisonRiskScoreMetricID',
+                'ComparisonRiskScoreLabel',
                 'SiteRiskScoreMetricID',
                 'SiteRiskScoreURL',
                 'groupLabelKey',
@@ -19,5 +21,17 @@ describe('configuration', () => {
                 'metricClickCallback',
             ].sort()
         );
+    });
+
+    test('ComparisonRiskScoreMetricID and ComparisonRiskScoreLabel default to null / a sensible label and can be overridden', () => {
+        expect(config.ComparisonRiskScoreMetricID).toBeNull();
+        expect(config.ComparisonRiskScoreLabel).toBe('Adjusted Risk Score');
+
+        const overridden = configure({
+            ComparisonRiskScoreMetricID: 'Analysis_srs0002',
+            ComparisonRiskScoreLabel: 'Comparison Score',
+        });
+        expect(overridden.ComparisonRiskScoreMetricID).toBe('Analysis_srs0002');
+        expect(overridden.ComparisonRiskScoreLabel).toBe('Comparison Score');
     });
 });

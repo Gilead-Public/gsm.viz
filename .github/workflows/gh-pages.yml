@@ -15,6 +15,15 @@
 #     updated in-place on subsequent pushes (no duplicate comments)
 #   - Cleaned up (folder deleted from gh-pages) when the PR is closed
 #
+# The `gh-pages` branch remains the source of truth for the merged site (all
+# three targets coexist as sibling folders there), but the branch is no
+# longer served via GitHub's legacy automatic Jekyll build — that build step
+# has been unreliable (see #649). Instead, the last step of this workflow
+# re-checks-out the just-updated `gh-pages` branch and publishes it as a
+# GitHub Actions Pages deployment (`actions/deploy-pages`), which bypasses
+# the legacy build pipeline entirely. Requires the repo's Pages source to be
+# set to "GitHub Actions" (`build_type: workflow`).
+#
 # =============================================================================
 
 name: Build and Deploy
@@ -60,6 +69,10 @@ jobs:
     # race on the gh-pages branch and potentially corrupt it.
     concurrency: ci-${{ github.ref }}
     runs-on: ubuntu-latest
+    # Required by actions/deploy-pages; exposes the published Pages URL.
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
       # -----------------------------------------------------------------------
@@ -281,3 +294,30 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git commit -m "chore: remove preview for PR #${{ github.event.number }}"
           git push origin gh-pages
+
+      # -----------------------------------------------------------------------
+      # 11. PUBLISH via GitHub Actions Pages deployment
+      #
+      #    Re-checks-out the `gh-pages` branch (now updated by whichever of
+      #    steps 6-10 ran above) and publishes its full, merged contents
+      #    (root + /dev + every /pr-{number}) as a GitHub Actions Pages
+      #    deployment. This replaces reliance on GitHub's legacy automatic
+      #    Jekyll build, which was failing consistently (#649) and left the
+      #    live site stuck on stale content despite the branch itself being
+      #    correct. Runs on every trigger so the published site always
+      #    reflects the branch's current state, including after cleanup.
+      # -----------------------------------------------------------------------
+      - name: Fetch updated gh-pages content 📥
+        uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: gh-pages-content
+
+      - name: Upload Pages artifact 📦
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: gh-pages-content
+
+      - name: Deploy to GitHub Pages 🚀
+        id: deployment
+        uses: actions/deploy-pages@v4
