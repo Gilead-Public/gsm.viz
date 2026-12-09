@@ -31,6 +31,16 @@
 
 - Add `theme.dynamicValueAxis` so the value axis of `fill` and percent bar charts fits the visible categories instead of a fixed 0–100% (#606).
 
+### `timeSeries`
+
+- Add `metricFormat`, a d3 format (e.g. `'.1%'`) for the y-axis ticks and the tooltip's metric value and interval bounds in Study metric charts (`GroupLevel: 'Study'`, `y: 'Metric'`). It needs a numeric y-axis and has no effect on other charts; an invalid specifier throws (#645).
+- Add `displayLegend` (default `true`); `false` hides the legend (#645).
+- Document `distributionDisplay: 'none'` as the way to draw no distribution (#645).
+- Add `theme` to style the selected line, points and legend swatch, text, grid, fonts, tooltip and background, including `backgroundColor: 'transparent'`. Unknown keys and wrong types throw (#645).
+- **Behaviour change:** a Study tooltip leaves out the confidence-interval line when both bounds are missing, instead of showing "(NaN, NaN)", and shows `—` for one missing bound. A blank or non-finite bound counts as missing instead of being shown as 0.000 (#645).
+- **Behaviour change:** in a Study metric chart, a missing `Metric` leaves a gap in the selected line instead of being drawn as 0. The selected line in Study charts of `Score` or `Numerator`, and in Site and Country charts, still draws missing values as before (#645).
+- Correct the documented `updateData` signature, which takes the chart as its first argument, and add a light and dark Study proportion example (#645).
+
 ## gsm.viz 2.4.1
 
 ### Bug Fixes

@@ -11,5 +11,10 @@ export default function getPlugins(config) {
         legend: legend(config),
         title: title(config),
         tooltip: tooltip(config),
+        ...(config.theme.backgroundColor !== undefined && {
+            customCanvasBackgroundColor: {
+                color: config.theme.backgroundColor,
+            },
+        }),
     };
 }

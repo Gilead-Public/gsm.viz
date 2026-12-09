@@ -66,6 +66,8 @@ export default function structureData(
         }
         // time series (continuous)
         else {
+            const { lineColor, lineWidth } = config.theme;
+
             datasets = [
                 ...getSelectedGroupLine(results, config, labels),
                 {
@@ -77,9 +79,12 @@ export default function structureData(
                     pointStyle: 'line',
                     pointStyleWidth: 24,
                     boxWidth: 24,
-                    backgroundColor: 'rgba(0,0,0,.5)',
-                    borderColor: 'rgba(0,0,0,.5)',
-                    borderWidth: 3,
+                    backgroundColor: lineColor ?? 'rgba(0,0,0,.5)',
+                    borderColor: lineColor ?? 'rgba(0,0,0,.5)',
+                    borderWidth: lineWidth ?? 3,
+                    ...(lineWidth !== undefined && {
+                        legendLineWidth: lineWidth,
+                    }),
                 },
                 ...colorScheme.map((color) => ({
                     type: 'bar',

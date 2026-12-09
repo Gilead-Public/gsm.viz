@@ -42,6 +42,7 @@
     -   [Sparkline](sparkline/ ':ignore')
     -   [Time Series](timeSeriesContinuous/ ':ignore')
     -   [Time Series (with CI)](timeSeriesWithCI/ ':ignore')
+    -   [Time Series (Study proportion)](timeSeriesStudyProportion/ ':ignore')
 
 ---
 
