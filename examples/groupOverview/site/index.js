@@ -77,6 +77,22 @@ Promise.all(dataPromises)
             Study: 'nickname',
         };
 
+        const SiteRiskScoreMetricID = 'srs0001';
+        const ComparisonRiskScoreMetricID = 'srs0001-adjusted';
+
+        // Demonstrates the optional comparison risk score column by deriving
+        // a synthetic "adjusted" score from each site's baseline SRS result.
+        // A real integration would instead supply its own comparison metric
+        // (e.g. an alternate risk model) as additional result rows.
+        const comparisonResults = results
+            .filter((d) => d.MetricID === SiteRiskScoreMetricID)
+            .map((d) => ({
+                ...d,
+                MetricID: ComparisonRiskScoreMetricID,
+                Score: (parseFloat(d.Score) * 0.85).toFixed(2),
+            }));
+        results.push(...comparisonResults);
+
         const instance = gsmViz.default.groupOverview(
             document.getElementById('container'),
             results.filter((d) => groupSubset.includes(d.GroupID)),
@@ -84,7 +100,9 @@ Promise.all(dataPromises)
                 GroupLevel,
                 groupLabelKey: groupLabelKey[GroupLevel],
                 groupTooltipKeys: groupTooltipKeys[GroupLevel],
-                SiteRiskScoreMetricID: 'srs0001',
+                SiteRiskScoreMetricID,
+                ComparisonRiskScoreMetricID,
+                ComparisonRiskScoreLabel: 'Adjusted Risk Score',
                 //groupClickCallback: function (datum) {
                 //},
                 //metricClickCallback: function (datum) {

@@ -29,15 +29,22 @@ gsmViz.groupOverview(element, results, config, groupMetadata, metricMetadata);
 
 All properties are optional and merged with the defaults shown below.
 
-| Key                        | Type           | Default                                        | Description                                              |
-| -------------------------- | -------------- | ---------------------------------------------- | -------------------------------------------------------- |
-| `GroupLevel`               | `string`       | `'Site'`                                       | Group level label — drives table heading and row labels  |
-| `groupLabelKey`            | `string\|null` | `null`                                         | Field in `groupMetadata` used as the group display label |
-| `groupParticipantCountKey` | `string`       | `'ParticipantCount'`                           | Field holding participant count                          |
-| `groupTooltipKeys`         | `Array\|null`  | `null`                                         | Extra fields shown in the group tooltip                  |
-| `resultTooltipKeys`        | `Array`        | `['Score','Metric','Numerator','Denominator']` | Fields shown in the metric cell tooltip                  |
-| `SiteRiskScoreMetricID`    | `string`       | `'Analysis_srs0001'`                           | Metric ID used to compute the site risk score column     |
-| `SiteRiskScoreURL`         | `string`       | _(Gilead docs URL)_                            | Link target for the site risk score column header        |
+| Key                           | Type           | Default                                        | Description                                                                                                                                                              |
+| ----------------------------- | -------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `GroupLevel`                  | `string`       | `'Site'`                                       | Group level label — drives table heading and row labels                                                                                                                  |
+| `groupLabelKey`               | `string\|null` | `null`                                         | Field in `groupMetadata` used as the group display label                                                                                                                 |
+| `groupParticipantCountKey`    | `string`       | `'ParticipantCount'`                           | Field holding participant count                                                                                                                                          |
+| `groupTooltipKeys`            | `Array\|null`  | `null`                                         | Extra fields shown in the group tooltip                                                                                                                                  |
+| `resultTooltipKeys`           | `Array`        | `['Score','Metric','Numerator','Denominator']` | Fields shown in the metric cell tooltip                                                                                                                                  |
+| `SiteRiskScoreMetricID`       | `string`       | `'Analysis_srs0001'`                           | Metric ID used to compute the site risk score column                                                                                                                     |
+| `SiteRiskScoreURL`            | `string`       | _(Gilead docs URL)_                            | Link target for the site risk score column header                                                                                                                        |
+| `ComparisonRiskScoreMetricID` | `string\|null` | `null`                                         | Metric ID used to compute an optional comparison risk score column, shown alongside the site risk score (Site-level only, added when the metric is present in `results`) |
+| `ComparisonRiskScoreLabel`    | `string`       | `'Adjusted Risk Score'`                        | Column header label for the comparison risk score column                                                                                                                 |
+
+Result rows for `SiteRiskScoreMetricID` and `ComparisonRiskScoreMetricID` are
+excluded from each group's red/amber/green flag counts and from the signal
+tooltips of other metric cells, since they represent an overall score rather
+than an individual KRI signal.
 
 ### Callbacks
 
