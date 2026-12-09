@@ -113,7 +113,7 @@ The spec mirrors ggplot2's `aes()` + `geom_bar()` + `scale_*` + `labs()` + `them
         dynamicCategoryAxis: false,  // legend toggles remove categories that are only present in hidden fill groups
         dynamicValueAxis: false,     // percent modes: value axis fits visible stacks instead of fixed 0–100%
         pxPerCategory: 30,           // pixels allocated per category when dynamicSizing is true
-        minBarLength: 2,             // minimum rendered bar length in px so zero-value bars stay visible and hoverable; 0 disables
+        minBarLength: 2,             // minimum rendered bar length in px; 0 disables
     },
     zoom: {
         enabled: false,       // true | false — enable/disable zoom & pan
@@ -174,6 +174,12 @@ The spec mirrors ggplot2's `aes()` + `geom_bar()` + `scale_*` + `labs()` + `them
 | `zoom.wheel`                                | `true`                                                        |
 | `zoom.pinch`                                | `true`                                                        |
 | `legend.dense`                              | `false`                                                       |
+
+`theme.minBarLength` keeps zero-value bars hoverable. For stacked and
+proportional (`fill`) bars, a zero segment is omitted when its category also
+contains nonzero data, avoiding a misleading sliver; all-zero categories keep
+their zero-value hit areas. Set `theme.minBarLength: 0` to disable these hit
+areas.
 
 ### Mapping modes
 
