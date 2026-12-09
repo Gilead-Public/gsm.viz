@@ -249,6 +249,151 @@ describe('bars zero-value bars (#564)', () => {
         }
     );
 
+    test.each([
+        ['stack', 'vertical', true],
+        ['stack', 'horizontal', true],
+        ['fill', 'vertical', true],
+        ['fill', 'horizontal', true],
+        ['stack', 'vertical', false],
+        ['fill', 'horizontal', false],
+    ])(
+        'zero observations follow visible groups (%s, %s, dynamic %s)',
+        (position, orientation, dynamicCategoryAxis) => {
+            const onClick = jest.fn();
+            const chart = bars(
+                sizedContainer(),
+                [
+                    { category: 'A', value: 0, group: 'X' },
+                    { category: 'A', value: 5, group: 'Y' },
+                    { category: 'B', value: 2, group: 'X' },
+                ],
+                {
+                    mapping: { x: 'category', y: 'value', fill: 'group' },
+                    position,
+                    orientation,
+                    theme: { dynamicCategoryAxis, animation: false },
+                    callbacks: { onClick },
+                }
+            );
+            const x = chart.data.datasets.findIndex((ds) => ds.label === 'X');
+            const y = chart.data.datasets.findIndex((ds) => ds.label === 'Y');
+            const categoryKey = orientation === 'horizontal' ? 'y' : 'x';
+            const zeroIndex = () =>
+                chart.data.datasets[x].data.findIndex(
+                    (point) => point[categoryKey] === 'A' && point._datum
+                );
+            const zeroLength = () => {
+                const element = chart.getDatasetMeta(x).data[zeroIndex()];
+                return Math.abs(
+                    orientation === 'horizontal'
+                        ? element.width
+                        : element.height
+                );
+            };
+            const toggleY = () =>
+                chart.options.plugins.legend.onClick(
+                    {},
+                    { datasetIndex: y },
+                    { chart }
+                );
+            const expectSuppressed = () => {
+                const index = zeroIndex();
+                expect(index).toBeGreaterThanOrEqual(0);
+                const element = chart.getDatasetMeta(x).data[index];
+                expect(element.skip).toBe(true);
+                expect(
+                    chart.data.datasets[x].data[index][
+                        orientation === 'horizontal' ? 'x' : 'y'
+                    ]
+                ).toBe(0);
+                expect(
+                    chart.getDatasetMeta(x).controller.getParsed(index)[
+                        orientation === 'horizontal' ? 'x' : 'y'
+                    ]
+                ).toBeNull();
+                expect(
+                    chart.options.plugins.tooltip.filter({
+                        raw: chart.data.datasets[x].data[index],
+                        element,
+                    })
+                ).toBe(false);
+            };
+
+            expectSuppressed();
+
+            toggleY();
+            expect(chart.data.labels).toContain('A');
+            expect(zeroIndex()).toBeGreaterThanOrEqual(0);
+            expect(zeroLength()).toBeGreaterThan(1);
+            const element = chart.getDatasetMeta(x).data[zeroIndex()];
+            const center = element.getCenterPoint();
+            const active = chart.getElementsAtEventForMode(
+                { native: {}, ...center },
+                'nearest',
+                { intersect: true, includeInvisible: true },
+                false
+            );
+            expect(active).toEqual(
+                expect.arrayContaining([
+                    expect.objectContaining({
+                        datasetIndex: x,
+                        index: zeroIndex(),
+                    }),
+                ])
+            );
+            chart.options.onClick({}, active, chart);
+            expect(onClick).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    _datum: { category: 'A', value: 0, group: 'X' },
+                }),
+                expect.anything()
+            );
+
+            toggleY();
+            expectSuppressed();
+            chart.destroy();
+        }
+    );
+
+    test('zero-only groups survive data updates while other groups are hidden', () => {
+        const chartSpec = {
+            mapping: { x: 'category', y: 'value', fill: 'group' },
+            theme: { dynamicCategoryAxis: true },
+        };
+        const rows = [
+            { category: 'A', value: 0, group: 'X' },
+            { category: 'A', value: 5, group: 'Y' },
+        ];
+        const chart = bars(sizedContainer(), rows, chartSpec);
+        const toggleY = () => {
+            const datasetIndex = chart.data.datasets.findIndex(
+                (ds) => ds.label === 'Y'
+            );
+            chart.options.plugins.legend.onClick(
+                {},
+                { datasetIndex },
+                { chart }
+            );
+        };
+        toggleY();
+        chart.helpers.updateData(chart, rows, chartSpec);
+        const x = chart.data.datasets.findIndex((ds) => ds.label === 'X');
+        expect(chart.data.labels).toContain('A');
+        expect(chart.data.datasets[x].data[0]._datum).toEqual(rows[0]);
+        expect(chart.getDatasetMeta(x).data[0].skip).not.toBe(true);
+        expect(
+            Math.abs(chart.getDatasetMeta(x).data[0].height)
+        ).toBeGreaterThan(1);
+        toggleY();
+        expect(chart.getDatasetMeta(x).data[0].skip).toBe(true);
+        chart.helpers.updateSpec(chart, { position: 'dodge' });
+        expect(chart.getDatasetMeta(x).data[0].skip).not.toBe(true);
+        expect(
+            Math.abs(chart.getDatasetMeta(x).data[0].height)
+        ).toBeGreaterThan(1);
+        chart.destroy();
+    });
+
     test('alignment placeholders for absent groups stay empty', () => {
         const chart = bars(
             sizedContainer(),

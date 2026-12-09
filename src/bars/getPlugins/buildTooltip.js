@@ -33,9 +33,10 @@ export default function buildTooltip(tooltip, position, stat, ticks) {
     const base = {
         enabled: true,
         ...rest,
-        // Alignment placeholders stand in for absent rows; never describe them.
+        // Exclude absent or currently suppressed segments.
         filter: (item, ...args) =>
             !item.raw?._placeholder &&
+            !item.element?.skip &&
             (typeof filter !== 'function' || filter(item, ...args)),
     };
 

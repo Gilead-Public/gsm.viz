@@ -1760,7 +1760,7 @@ describe('bars/structureData – theme.minBarLength (#564)', () => {
     });
 
     test.each(['stack', 'fill'])(
-        'omits explicit zero segments only when their stack category has nonzero data (%s)',
+        'preserves explicit zero observations in mixed and all-zero categories (%s)',
         (position) => {
             const result = structureData({
                 data: [
@@ -1789,7 +1789,7 @@ describe('bars/structureData – theme.minBarLength (#564)', () => {
                 points.filter(
                     (point) => point.x === 'A' && point._datum.val === 0
                 )
-            ).toHaveLength(0);
+            ).toHaveLength(1);
             expect(
                 points.filter(
                     (point) => point.x === 'B' && point._datum.val === 0

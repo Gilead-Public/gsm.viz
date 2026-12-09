@@ -11,6 +11,7 @@ import addCanvas from './util/addCanvas.js';
 import displayWhiteBackground from './util/displayWhiteBackground.js';
 import nCategoriesToggle from './bars/getPlugins/nCategoriesToggle.js';
 import positionToggle from './bars/getPlugins/positionToggle.js';
+import suppressZeroSegments from './bars/suppressZeroSegments.js';
 
 // update methods
 import updateData from './bars/updateData.js';
@@ -107,6 +108,7 @@ export default function bars(element = 'body', data = [], spec = {}) {
         },
         options,
         plugins: [
+            suppressZeroSegments(),
             ChartDataLabels,
             displayWhiteBackground(),
             nCategoriesToggle(),

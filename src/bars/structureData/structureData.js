@@ -190,22 +190,6 @@ export default function structureData(spec) {
     }
 
     const minBarLength = spec.theme?.minBarLength;
-    if (minBarLength > 0 && ['stack', 'fill'].includes(spec.position)) {
-        const nonzeroCategories = new Set(
-            datasets.flatMap((ds) =>
-                ds.data
-                    .filter((point) => point && point.y !== 0)
-                    .map((point) => point.x)
-            )
-        );
-        datasets.forEach((ds) => {
-            ds.data = ds.data.filter(
-                (point) =>
-                    !point || point.y !== 0 || !nonzeroCategories.has(point.x)
-            );
-        });
-    }
-
     if (minBarLength !== undefined) {
         datasets.forEach((ds) => {
             ds.minBarLength = minBarLength;
