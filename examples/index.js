@@ -25578,9 +25578,7 @@ var gsmViz = (() => {
     const category = point?.[categoryKey];
     const start2 = chart.data.datasets.slice(0, context.datasetIndex).reduce((sum, dataset, i) => {
       if (dataset._backup_ || !chart.isDatasetVisible(i)) return sum;
-      const match = dataset.data.find(
-        (p) => p?.[categoryKey] === category
-      );
+      const match = dataset.data.find((p) => p?.[categoryKey] === category);
       const segment = Number(match?.[valueKey]) || 0;
       return segment > 0 ? sum + segment : sum;
     }, 0);
@@ -25617,6 +25615,12 @@ var gsmViz = (() => {
   var PENDING = /* @__PURE__ */ Symbol("pending");
   var measuredTotals = /* @__PURE__ */ new WeakMap();
   var settlingCharts = /* @__PURE__ */ new WeakSet();
+  function settlingKey(chart, totalsKey) {
+    const area = chart.chartArea;
+    const width = area ? area.width : 0;
+    const height = area ? area.height : 0;
+    return `${width}x${height}|${totalsKey}`;
+  }
   var totalLabelSpacePlugin = {
     id: "gsmVizTotalLabelSpace",
     afterUpdate(chart) {
@@ -25627,7 +25631,11 @@ var gsmViz = (() => {
         const spec = chart.data._spec_;
         const options = spec?.annotations?.labels?.total;
         if (!options) return;
-        if (displayedTotalsKey(chart, options, spec) === measured) return;
+        const current = settlingKey(
+          chart,
+          displayedTotalsKey(chart, options, spec)
+        );
+        if (current === measured) return;
       }
       settlingCharts.add(chart);
       try {
@@ -25687,7 +25695,7 @@ var gsmViz = (() => {
           );
         });
       });
-      measuredTotals.set(chart, measured.join(","));
+      measuredTotals.set(chart, settlingKey(chart, measured.join(",")));
       if (requiredMax > max3) {
         scale.max = requiredMax;
       }
