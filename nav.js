@@ -22,6 +22,8 @@
             items: [
                 { label: 'Bar Chart', href: root + 'bars/' },
                 { label: 'Bar Chart Builder', href: root + 'bars/builder.html' },
+                { label: 'Points', href: root + 'points/' },
+                { label: 'Faceted Points', href: root + 'facetPoints/' },
             ],
         },
         {
@@ -30,10 +32,13 @@
                 { label: 'Bar Chart', href: root + 'barChart/' },
                 { label: 'Group Overview — Country', href: root + 'groupOverview/country/' },
                 { label: 'Group Overview — Site', href: root + 'groupOverview/site/' },
+                { label: 'Metric Distribution', href: root + 'metricDistribution/' },
+                { label: 'Metric Overview', href: root + 'metricOverview/' },
                 { label: 'Scatter Plot', href: root + 'scatterPlot/' },
                 { label: 'Sparkline', href: root + 'sparkline/' },
                 { label: 'Time Series', href: root + 'timeSeriesContinuous/' },
                 { label: 'Time Series (with CI)', href: root + 'timeSeriesWithCI/' },
+                { label: 'Time Series (Study proportion)', href: root + 'timeSeriesStudyProportion/' },
             ],
         },
     ];
@@ -43,6 +48,8 @@
             label: 'Generics',
             items: [
                 { label: 'bars', href: root + '#/docs/bars' },
+                { label: 'points', href: root + '#/docs/points' },
+                { label: 'facetPoints', href: root + '#/docs/facetPoints' },
             ],
         },
         {
@@ -50,6 +57,8 @@
             items: [
                 { label: 'barChart', href: root + '#/docs/barChart' },
                 { label: 'groupOverview', href: root + '#/docs/groupOverview' },
+                { label: 'metricDistribution', href: root + '#/docs/metricDistribution' },
+                { label: 'metricOverview', href: root + '#/docs/metricOverview' },
                 { label: 'scatterPlot', href: root + '#/docs/scatterPlot' },
                 { label: 'sparkline', href: root + '#/docs/sparkline' },
                 { label: 'timeSeries', href: root + '#/docs/timeSeries' },
