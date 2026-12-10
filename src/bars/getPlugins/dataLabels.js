@@ -1,4 +1,5 @@
 import { format as d3Format } from 'd3';
+import { toFont } from 'chart.js/helpers';
 import getContrastColor from '../structureData/getContrastColor.js';
 
 function getValueKey(context) {
@@ -205,7 +206,7 @@ function hasVisibleValueForCategory(context, datasetIndex, category) {
     return Math.abs(getRawValue(point, context)) > 0;
 }
 
-function isLastVisibleDatasetForCategory(context) {
+export function isLastVisibleDatasetForCategory(context) {
     const point = getPoint(context);
     const category = getCategory(point, context);
 
@@ -273,7 +274,7 @@ function resolveFontString(font) {
 // Resolves and caches the label text for a given render context so that the
 // same text isn't computed twice (once by the category-overlap check, once
 // by the datalabels plugin's own `formatter`) for the same label render.
-function resolveLabelText(context, options, mode, spec) {
+export function resolveLabelText(context, options, mode, spec) {
     const cacheKey = `_${mode}LabelText`;
     if (Object.prototype.hasOwnProperty.call(context, cacheKey)) {
         return context[cacheKey];
@@ -285,11 +286,63 @@ function resolveLabelText(context, options, mode, spec) {
     return text;
 }
 
-// Guards against a label being wider than the bar itself along the category
-// axis (see #547). Measures the resolved label text with the canvas so no
-// per-chart tuning is required. Opt out via `options.avoidCategoryOverlap =
-// false`. Falls back to "fits" (no-op) whenever the heuristic can't be
-// evaluated, so it never hides a label it isn't confident about.
+// chartjs-plugin-datalabels reuses the same context object across renders of
+// the same label (e.g. when only `context.active` changes on hover), so a
+// text cached by `resolveLabelText` on a previous render would otherwise
+// survive and be reused forever. Clear it at the start of each overlap
+// evaluation (the first thing `display()` does on every render) so the text
+// is recomputed once per render, then still reused by the immediately
+// following `formatter()` call for that same render.
+function clearLabelTextCache(context, mode) {
+    delete context[`_${mode}LabelText`];
+}
+
+// Splits a label's rendered content into the lines chartjs-plugin-datalabels
+// will actually draw: a formatter may return an array, rendered as one line
+// per entry, and each entry (or a plain string) may itself contain embedded
+// newlines. Mirrors the line splitting in `reserveTotalLabelSpace.js` so
+// segment and total labels are measured consistently.
+function toTextLines(text) {
+    return []
+        .concat(text)
+        .flatMap((line) =>
+            line === undefined || line === null ? [] : String(line).split('\n')
+        );
+}
+
+// Measures the rendered width of the widest line of `text` using the canvas.
+function measureTextWidth(ctx, text) {
+    return toTextLines(text).reduce(
+        (max, line) => Math.max(max, ctx.measureText(line).width),
+        0
+    );
+}
+
+// Approximates the rendered height of `text` from the resolved font size and
+// line height — via Chart.js's own `toFont`, which normalizes every
+// lineHeight form Chart.js accepts ('normal', a multiplier, '16px', '150%')
+// — and the number of lines, since canvas TextMetrics does not reliably
+// expose line-box height across environments. A scriptable `font` is
+// resolved against `context` first, mirroring how `reserveTotalLabelSpace.js`
+// resolves total-label fonts.
+function measureTextHeight(context, font, text) {
+    const resolved = typeof font === 'function' ? font(context) : font;
+    const { lineHeight } = toFont(
+        typeof resolved === 'object' && resolved !== null ? resolved : {}
+    );
+    const lineCount = toTextLines(text).length || 1;
+
+    return lineHeight * lineCount;
+}
+
+// Guards against a label overflowing the bar along the category axis (see
+// #547). For vertical bars the category axis is horizontal, so the label's
+// measured width is compared against the bar's width; for horizontal bars
+// the category axis is vertical, so the label's measured height (accounting
+// for line height and multiple lines) is compared against the bar's height.
+// Opt out via `options.avoidCategoryOverlap = false`. Falls back to "fits"
+// (no-op) whenever the heuristic can't be evaluated, so it never hides a
+// label it isn't confident about.
 function fitsCategoryAxis(context, options, mode, spec) {
     if (options.avoidCategoryOverlap === false) return true;
 
@@ -305,13 +358,19 @@ function fitsCategoryAxis(context, options, mode, spec) {
     const text = resolveLabelText(context, options, mode, spec);
     if (text === undefined || text === null) return true;
 
+    const isHorizontal = context.chart.options?.indexAxis === 'y';
+
+    if (isHorizontal) {
+        return measureTextHeight(context, options.font, text) <= thickness;
+    }
+
     const font = resolveFontString(options.font);
     const previousFont = font !== undefined ? ctx.font : undefined;
     if (font !== undefined) {
         ctx.font = font;
     }
 
-    const { width: textWidth } = ctx.measureText(String(text));
+    const textWidth = measureTextWidth(ctx, text);
 
     if (font !== undefined) {
         ctx.font = previousFont;
@@ -321,13 +380,15 @@ function fitsCategoryAxis(context, options, mode, spec) {
 }
 
 function isLargeEnoughForSegment(context, options, spec) {
+    clearLabelTextCache(context, 'segment');
     return (
         isLargeEnoughForValueAxis(context, options) &&
         fitsCategoryAxis(context, options, 'segment', spec)
     );
 }
 
-function isLargeEnoughForTotal(context, options, spec) {
+export function isLargeEnoughForTotal(context, options, spec) {
+    clearLabelTextCache(context, 'total');
     return (
         isLastVisibleDatasetForCategory(context) &&
         fitsCategoryAxis(context, options, 'total', spec)
@@ -377,6 +438,10 @@ function buildSegmentLabel(options, spec) {
     return config;
 }
 
+// Offset from the bar end set on total labels below; reused by
+// reserveTotalLabelSpace to keep outside labels inside the chart.
+export const TOTAL_LABEL_OFFSET = 4;
+
 function buildTotalLabel(options, spec) {
     const placement = options.placement ?? 'outside';
     const align = placement === 'inside' ? () => 'start' : () => 'end';
@@ -388,7 +453,7 @@ function buildTotalLabel(options, spec) {
                 resolveLabelText(context, options, 'total', spec),
             anchor: () => 'end',
             align,
-            offset: 4,
+            offset: TOTAL_LABEL_OFFSET,
         },
         options
     );

@@ -2,10 +2,7 @@ import mergeSpec from './mergeSpec.js';
 import structureData from './structureData.js';
 import getScales from './getScales.js';
 import getPlugins from './getPlugins.js';
-import initializeDynamicCategoryData from './getPlugins/initializeDynamicCategoryData.js';
-import getVisibleCategories from './getPlugins/getVisibleCategories.js';
-import getAllLabels from './getPlugins/getAllLabels.js';
-import refreshDynamicCategoryData from './getPlugins/refreshDynamicCategoryData.js';
+import { getHiddenGroups, restoreHiddenGroups } from './hiddenGroups.js';
 import mergeDeep from '../util/merge.js';
 
 /**
@@ -40,11 +37,7 @@ export default function updateSpec(chart, spec) {
     merged._nRowsExcluded = nRowsExcluded;
     const scalesConfig = getScales(merged);
 
-    const hiddenLabels = new Set(
-        chart.data.datasets
-            .filter((_, i) => !chart.isDatasetVisible(i))
-            .map((ds) => ds.label)
-    );
+    const hiddenLabels = getHiddenGroups(chart);
 
     chart.data.datasets = datasets;
     chart.data.labels = labels;
@@ -58,22 +51,7 @@ export default function updateSpec(chart, spec) {
     };
     chart.options.plugins = getPlugins(merged);
 
-    datasets.forEach((ds, i) => {
-        if (hiddenLabels.has(ds.label)) {
-            chart.setDatasetVisibility(i, false);
-        }
-    });
-
-    if (merged.theme?.dynamicCategoryAxis && hiddenLabels.size > 0) {
-        const catKey = merged.orientation === 'horizontal' ? 'y' : 'x';
-        const valKey = catKey === 'x' ? 'y' : 'x';
-        initializeDynamicCategoryData(datasets);
-        const visibleCats = getVisibleCategories(chart, catKey);
-        chart.data.labels = getAllLabels(chart, visibleCats).filter((cat) =>
-            visibleCats.has(cat)
-        );
-        refreshDynamicCategoryData(chart, chart.data.labels, catKey, valKey);
-    }
+    restoreHiddenGroups(chart, hiddenLabels);
 
     chart.update();
 

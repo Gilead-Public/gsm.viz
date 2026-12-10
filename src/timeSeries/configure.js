@@ -4,6 +4,8 @@ import checkSelectedGroupIDs from '../util/checkSelectedGroupIDs.js';
 import checkThresholds from '../util/checkThresholds.js';
 import updateSelectedGroupDatum from '../util/updateSelectedGroupDatum.js';
 import getCallbackWrapper from '../util/addCanvas/getCallbackWrapper.js';
+import compileMetricFormat from './compileMetricFormat.js';
+import checkTheme from './checkTheme.js';
 
 export default function configure(
     _config_,
@@ -28,6 +30,7 @@ export default function configure(
     defaults.discreteUnit = null;
 
     defaults.distributionDisplay = 'boxplot';
+    defaults.metricFormat = null;
 
     // horizontal
     defaults.x = 'SnapshotDate';
@@ -49,6 +52,7 @@ export default function configure(
     // miscellaneous
     defaults.aggregateLabel = 'Study';
     defaults.annotateThreshold = _thresholds_ !== null;
+    defaults.displayLegend = true;
     defaults.displayTitle = false;
     defaults.maintainAspectRatio = false;
     //defaults.displayBoxplots = true;
@@ -74,6 +78,14 @@ export default function configure(
         ),
         thresholds: checkThresholds.bind(null, _config_, _thresholds_),
     });
+
+    if (typeof config.displayLegend !== 'boolean')
+        throw new Error(
+            `timeSeries: displayLegend must be a boolean, but received ${typeof config.displayLegend}.`
+        );
+
+    config.metricFormatter = compileMetricFormat(config);
+    config.theme = checkTheme(config.theme);
 
     // Update selected group datum.
     config.selectedGroupDatum = updateSelectedGroupDatum(

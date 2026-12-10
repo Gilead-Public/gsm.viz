@@ -35,7 +35,6 @@ Promise.all(dataPromises)
             regex.test(d.MetricID)
         );
         const groupMetadata = datasets[2];
-        const groupSubset = getGroups(results);
 
         // transpose [ metricMetadata ] to one row per:
         // - MetricID
@@ -77,32 +76,75 @@ Promise.all(dataPromises)
             Study: 'nickname',
         };
 
-        const instance = gsmViz.default.groupOverview(
-            document.getElementById('container'),
-            results.filter((d) => groupSubset.includes(d.GroupID)),
-            {
-                GroupLevel,
-                groupLabelKey: groupLabelKey[GroupLevel],
-                groupTooltipKeys: groupTooltipKeys[GroupLevel],
-                SiteRiskScoreMetricID: 'srs0001',
-                //groupClickCallback: function (datum) {
-                //},
-                //metricClickCallback: function (datum) {
-                //},
-            },
-            groupMetadata,
-            metricMetadata
+        const SiteRiskScoreMetricID = 'srs0001';
+        const ComparisonRiskScoreMetricID = 'srs0001-adjusted';
+
+        // Demonstrates the optional comparison risk score column by deriving
+        // a synthetic "adjusted" score from each site's baseline SRS result.
+        // A real integration would instead supply its own comparison metric
+        // (e.g. an alternate risk model) as additional result rows.
+        const comparisonResults = results
+            .filter((d) => d.MetricID === SiteRiskScoreMetricID)
+            .map((d) => ({
+                ...d,
+                MetricID: ComparisonRiskScoreMetricID,
+                Score: (parseFloat(d.Score) * 0.85).toFixed(2),
+            }));
+
+        const toggleAdjustedScore = document.querySelector(
+            '#toggle-adjusted-score'
         );
+        const container = document.getElementById('container');
+
+        function getFilteredResults() {
+            const groupSubset = getGroups(results);
+            const rows = toggleAdjustedScore.checked
+                ? results.concat(comparisonResults)
+                : results;
+
+            return rows.filter((d) => groupSubset.includes(d.GroupID));
+        }
+
+        // Whether the comparison column itself is displayed is decided once,
+        // from the result rows an instance was created with (see
+        // `updateTable`'s alignment behavior in docs/groupOverview.md).
+        // Toggling the "Show adjusted risk score" control therefore
+        // re-creates the table from scratch instead of calling
+        // `updateTable`, so the comparison column is fully hidden (not just
+        // its data) when unchecked.
+        let instance;
+        function render() {
+            d3.select(container).selectAll('*').remove();
+            instance = gsmViz.default.groupOverview(
+                container,
+                getFilteredResults(),
+                {
+                    GroupLevel,
+                    groupLabelKey: groupLabelKey[GroupLevel],
+                    groupTooltipKeys: groupTooltipKeys[GroupLevel],
+                    SiteRiskScoreMetricID,
+                    ComparisonRiskScoreMetricID,
+                    ComparisonRiskScoreLabel: 'Adjusted Risk Score',
+                    //groupClickCallback: function (datum) {
+                    //},
+                    //metricClickCallback: function (datum) {
+                    //},
+                },
+                groupMetadata,
+                metricMetadata
+            );
+        }
+
+        render();
 
         addEventListener('riskSignalSelected');
         addEventListener('groupSelected');
 
         document.querySelector('#group-subset').onchange = function () {
-            const groupSubset = getGroups(results);
-            const updatedResults = results.filter((d) =>
-                groupSubset.includes(d.GroupID)
-            );
+            instance.updateTable(getFilteredResults());
+        };
 
-            instance.updateTable(updatedResults);
+        toggleAdjustedScore.onchange = function () {
+            render();
         };
     });

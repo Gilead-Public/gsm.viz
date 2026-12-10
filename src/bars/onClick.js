@@ -1,4 +1,5 @@
 import { selectCategory, clearSelection, getSelection } from './selection.js';
+import withoutPlaceholders from './withoutPlaceholders.js';
 
 /**
  * Chart.js onClick handler for the bars module.
@@ -11,8 +12,9 @@ import { selectCategory, clearSelection, getSelection } from './selection.js';
  * @param {Array}  activeElements - Chart.js active element descriptors
  * @param {Object} chart - Chart.js chart instance
  */
-export default function onClick(event, activeElements, chart) {
+export default function onClick(event, allActiveElements, chart) {
     const spec = chart.data._spec_;
+    const activeElements = withoutPlaceholders(allActiveElements, chart);
 
     // Handle click on empty space — clear selection if enabled.
     if (!activeElements.length) {

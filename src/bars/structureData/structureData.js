@@ -189,6 +189,13 @@ export default function structureData(spec) {
         }
     }
 
+    const minBarLength = spec.theme?.minBarLength;
+    if (minBarLength !== undefined) {
+        datasets.forEach((ds) => {
+            ds.minBarLength = minBarLength;
+        });
+    }
+
     if (orientation === 'horizontal') {
         swapPointAxes(datasets);
     }

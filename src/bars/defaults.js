@@ -89,7 +89,11 @@ const defaults = {
         animation: false,
         dynamicSizing: false,
         dynamicCategoryAxis: false,
+        dynamicValueAxis: false,
         pxPerCategory: 30,
+        // Pixel floor for bar length so zero-value bars stay visible and
+        // interactive; matches the legacy barChart module.
+        minBarLength: 2,
     },
     zoom: {
         enabled: false,

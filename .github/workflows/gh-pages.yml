@@ -15,6 +15,22 @@
 #     updated in-place on subsequent pushes (no duplicate comments)
 #   - Cleaned up (folder deleted from gh-pages) when the PR is closed
 #
+# The `gh-pages` branch remains the source of truth for the merged site (all
+# three targets coexist as sibling folders there), but the branch is no
+# longer served via GitHub's legacy automatic Jekyll build — that build step
+# has been unreliable (see #649). Instead, a second `publish-pages` job
+# re-checks-out the just-updated `gh-pages` branch and publishes it as a
+# GitHub Actions Pages deployment (`actions/deploy-pages`), which bypasses
+# the legacy build pipeline entirely. Requires the repo's Pages source to be
+# set to "GitHub Actions" (`build_type: workflow`).
+#
+# Two jobs, two concurrency scopes:
+#   - build-and-deploy: serialized per-ref (`ci-${{ github.ref }}`) so two
+#     runs for the same ref never race on the gh-pages branch's git history.
+#   - publish-pages: serialized repo-wide (`pages`) so two runs for
+#     different refs never interleave their Pages deployments. Depends on
+#     build-and-deploy so it always publishes after the branch is updated.
+#
 # =============================================================================
 
 name: Build and Deploy
@@ -56,9 +72,16 @@ jobs:
     if: >-
       github.event_name == 'push' ||
       github.event.pull_request.head.repo.full_name == github.repository
-    # Concurrency key prevents parallel deploys to the same ref, which would
-    # race on the gh-pages branch and potentially corrupt it.
-    concurrency: ci-${{ github.ref }}
+    # Serializes runs for the same ref only. A repo-wide group here would
+    # risk dropping a queued run's gh-pages writes (its /dev, /pr-N, or
+    # cleanup step), since GitHub keeps only one pending run per
+    # concurrency group and cancels the rest. The publish job below is
+    # where cross-ref serialization actually matters, and it tolerates a
+    # dropped pending run because it always republishes the latest
+    # gh-pages branch content regardless of which run triggered it.
+    concurrency:
+      group: ci-${{ github.ref }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
 
     steps:
@@ -281,3 +304,56 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git commit -m "chore: remove preview for PR #${{ github.event.number }}"
           git push origin gh-pages
+
+  # ---------------------------------------------------------------------------
+  # PUBLISH via GitHub Actions Pages deployment
+  #
+  # Runs after build-and-deploy (whose steps may have updated gh-pages via
+  # one of the deploy/cleanup steps above) and re-checks-out the `gh-pages`
+  # branch to publish its full, merged contents (root + /dev + every
+  # /pr-{number}) as a GitHub Actions Pages deployment. This replaces
+  # reliance on GitHub's legacy automatic Jekyll build, which was failing
+  # consistently (#649) and left the live site stuck on stale content
+  # despite the branch itself being correct.
+  #
+  # This is a separate job — rather than the last step of build-and-deploy —
+  # so it can use its own repo-wide concurrency group without serializing
+  # the (ref-scoped) build/deploy work above. Dropping a queued *publish* is
+  # harmless: the next publish that runs always checks out the latest
+  # gh-pages branch, so no content is lost, only an intermediate publish is
+  # skipped.
+  #
+  # The artifact is named per run-attempt (`github.run_attempt`) so that
+  # re-running a failed workflow run doesn't collide with the original
+  # attempt's artifact — `actions/deploy-pages` fails outright if more than
+  # one `github-pages`-named artifact exists for the same run.
+  # ---------------------------------------------------------------------------
+  publish-pages:
+    needs: build-and-deploy
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    # Required by actions/deploy-pages; exposes the published Pages URL.
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Fetch updated gh-pages content 📥
+        uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: gh-pages-content
+
+      - name: Upload Pages artifact 📦
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: gh-pages-content
+          name: github-pages-${{ github.run_attempt }}
+
+      - name: Deploy to GitHub Pages 🚀
+        id: deployment
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
