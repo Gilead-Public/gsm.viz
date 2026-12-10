@@ -127,6 +127,8 @@ describe('points/getScales', () => {
         });
         const chartScale = {
             ticks: [{ value: 0 }, { value: 50 }],
+            min: 1,
+            max: 100,
         };
 
         result.x.afterBuildTicks(chartScale);
@@ -139,6 +141,48 @@ describe('points/getScales', () => {
         expect(result.x.ticks.callback(1)).toBe('One');
         expect(result.x.ticks.callback('10')).toBe('Ten');
         expect(result.x.ticks.callback(50)).toBeNull();
+    });
+
+    test('restricts explicit breaks to the zoomed viewport', () => {
+        const result = getScales({
+            ...spec,
+            scales: {
+                ...spec.scales,
+                x: {
+                    ...spec.scales.x,
+                    breaks: [0, 5, 10],
+                    labels: ['Zero', 'Five', 'Ten'],
+                },
+            },
+        });
+        const chartScale = { ticks: [], min: 2, max: 8 };
+
+        result.x.afterBuildTicks(chartScale);
+
+        expect(chartScale.ticks).toEqual([{ value: 5 }]);
+    });
+
+    test('keeps every break when the scale has no min/max yet', () => {
+        const result = getScales({
+            ...spec,
+            scales: {
+                ...spec.scales,
+                x: {
+                    ...spec.scales.x,
+                    breaks: [0, 5, 10],
+                    labels: ['Zero', 'Five', 'Ten'],
+                },
+            },
+        });
+        const chartScale = { ticks: [] };
+
+        result.x.afterBuildTicks(chartScale);
+
+        expect(chartScale.ticks).toEqual([
+            { value: 0 },
+            { value: 5 },
+            { value: 10 },
+        ]);
     });
 
     test('keeps all explicit breaks and extends automatic domains to include them', () => {

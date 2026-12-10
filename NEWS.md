@@ -1,6 +1,6 @@
 # NEWS
 
-## gsm.viz 2.5.0 (Development)
+## gsm.viz 2.5.0 (Release Candidate)
 
 ### New: `points` Module
 
@@ -34,6 +34,12 @@
 - Extend the value axis so outside total labels on the longest bar are no longer clipped at the chart edge (#565).
 - Keep fill groups hidden via the legend hidden after `updateData`, including dynamic category axis filtering (#616).
 - Re-run the total-label layout pass after a resize even when the same labels stay displayed, so a layout-dependent `font` or `formatter` callback is remeasured against the chart's new size instead of clipping (#644).
+- Fix the `avoidCategoryOverlap` datalabel heuristic: compare label height (not width) to bar height on horizontal bars; stop reusing a stale cached datalabel text across renders so an active-state-dependent `formatter` updates on hover; normalize string `lineHeight` forms (`'normal'`, `'16px'`, `'150%'`) the same way Chart.js's `toFont()` does; resolve scriptable (function) `font` values before measuring height; and measure multi-line `formatter` results (arrays or embedded newlines) as that many lines instead of one (#650).
+
+### `groupOverview`
+
+- Add an optional comparison risk score column (`ComparisonRiskScoreMetricID`, `ComparisonRiskScoreLabel`) shown alongside the Site-level Risk Score column when the metric is present in `results`, so current and action-weighted site risk scores can be rendered side by side (#620).
+- Fix the default `SiteRiskScoreURL` (and its fallback in the risk score tooltip), which still pointed at the pre-rename `gilead-biostats.github.io` host, to `gilead-public.github.io` (#566).
 
 ### `timeSeries`
 
@@ -44,6 +50,14 @@
 - **Behaviour change:** a Study tooltip leaves out the confidence-interval line when both bounds are missing, instead of showing "(NaN, NaN)", and shows `—` for one missing bound. A blank or non-finite bound counts as missing instead of being shown as 0.000 (#645).
 - **Behaviour change:** in a Study metric chart, a missing `Metric` leaves a gap in the selected line instead of being drawn as 0. The selected line in Study charts of `Score` or `Numerator`, and in Site and Country charts, still draws missing values as before (#645).
 - Correct the documented `updateData` signature, which takes the chart as its first argument, and add a light and dark Study proportion example (#645).
+
+### Examples & Documentation
+
+- Rework the `points` examples into a tabbed page: a `scatterPlot`-equivalent scatter demo, a `facetPoints` demo faceted by `MetricID` with fixed/free scales and linked site selection, and a Gapminder-style bubble chart with a year slider and a selectable size metric (#612).
+
+### Infrastructure & Chores
+
+- Migrate GitHub Pages deployment from the legacy branch-based build to the GitHub Actions-based Pages deployment, resolving consistently failing Pages builds that left the live site and PR previews serving stale content (#649).
 
 ## gsm.viz 2.4.1
 

@@ -10,7 +10,7 @@ import metricMetadata from '../../examples/data/metricMetadata.json';
 
 import configure from '../../src/timeSeries/configure.js';
 import { STUDY_ID, studyConfig, studyRow } from './fixtures/study.js';
-import { backgroundColor, renderSized } from './helpers.js';
+import { backgroundColor, legendItem, renderSized } from './helpers.js';
 
 const FAMILY = '"Source Sans 3", sans-serif';
 const TEXT = '#55605b';
@@ -144,6 +144,12 @@ describe('legend and chart title', () => {
 
         expect(labels.color).toBe(TEXT);
         expect(fontOf(labels.font)).toEqual({ family: FAMILY, size: 11 });
+    });
+
+    test('styles each generated Study legend item, not just the legend-wide label options', () => {
+        const chart = chartWith(FULL_THEME);
+
+        expect(legendItem(chart, `Study ${STUDY_ID}`).fontColor).toBe(TEXT);
     });
 
     test('style the chart title', () => {

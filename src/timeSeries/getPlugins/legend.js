@@ -29,6 +29,7 @@ export default function legend(config) {
                         return {
                             datasetIndex: i,
                             fillStyle: dataset.backgroundColor,
+                            fontColor: labelStyle.color,
                             lineWidth:
                                 dataset.legendLineWidth ??
                                 (dataset.label !== 'Study Average' ? 1 : 3),

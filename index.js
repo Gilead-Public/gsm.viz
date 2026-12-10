@@ -30974,7 +30974,9 @@ var gsmViz = (() => {
         breaks.map((value, index3) => [value, scale.labels[index3]])
       );
       axis.afterBuildTicks = (chartScale) => {
-        chartScale.ticks = breaks.map((value) => ({ value }));
+        const min3 = chartScale.min ?? -Infinity;
+        const max3 = chartScale.max ?? Infinity;
+        chartScale.ticks = breaks.filter((value) => value >= min3 && value <= max3).map((value) => ({ value }));
       };
       axis.ticks = {
         autoSkip: false,
@@ -33754,6 +33756,7 @@ var gsmViz = (() => {
             return {
               datasetIndex: i,
               fillStyle: dataset.backgroundColor,
+              fontColor: labelStyle.color,
               lineWidth: dataset.legendLineWidth ?? (dataset.label !== "Study Average" ? 1 : 3),
               lineDash: dataset.borderDash,
               pointStyle: dataset.pointStyle,
