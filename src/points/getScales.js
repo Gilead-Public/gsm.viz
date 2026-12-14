@@ -21,7 +21,12 @@ function getAxisScale(scale, mapping) {
         );
 
         axis.afterBuildTicks = (chartScale) => {
-            chartScale.ticks = breaks.map((value) => ({ value }));
+            const min = chartScale.min ?? -Infinity;
+            const max = chartScale.max ?? Infinity;
+
+            chartScale.ticks = breaks
+                .filter((value) => value >= min && value <= max)
+                .map((value) => ({ value }));
         };
         axis.ticks = {
             autoSkip: false,
